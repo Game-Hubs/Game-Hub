@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Free real-time voice changer for Roblox developers and streamers. Robot, echo, radio, megaphone, demon effects. Record and download in browser.">
+    <title>Roblox Voice Changer (BETA) — Free Real-Time Mic Effects | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <meta property="og:title" content="Roblox Voice Changer (BETA) — Free Real-Time Mic Effects | Game-Hub">
+    <meta property="og:description" content="Free real-time voice changer for Roblox developers and streamers. Robot, echo, radio, megaphone, demon effects. Record and download in browser.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/voice.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Voice Changer (BETA) — Free Real-Time Mic Effects | Game-Hub">
+    <meta name="twitter:description" content="Free real-time voice changer for Roblox developers and streamers. Robot, echo, radio, megaphone, demon effects. Record and download in browser.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+    <style>
+        .vc-container { max-width: 900px; margin: 0 auto; padding: 6rem 1.5rem 3rem; }
+
+        .beta-banner {
+            background: linear-gradient(135deg, rgba(255,170,0,0.12), rgba(255,90,90,0.10));
+            border: 1px solid rgba(255,170,0,0.35);
+            border-radius: 12px;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex; align-items: center; gap: 0.7rem;
+            font-size: 0.85rem; color: #ffd47a;
+        }
+        .beta-badge {
+            background: #ffaa00; color: #1a1a2e;
+            padding: 0.2rem 0.55rem; border-radius: 4px;
+            font-weight: 800; font-size: 0.7rem; letter-spacing: 0.5px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .vc-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.4rem;
+        }
+        .vc-sub { color: #888; font-size: 1rem; margin-bottom: 2rem; }
+
+        .vc-warn {
+            background: rgba(231,76,60,0.08);
+            border-left: 3px solid #e74c3c;
+            padding: 0.7rem 1rem; border-radius: 6px;
+            color: #e08080; font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .vc-mic-control {
+            display: flex; flex-direction: column; align-items: center;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 2rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .vc-mic-btn {
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            border: none;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem; font-weight: 700;
+            padding: 1rem 2.5rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s;
+            letter-spacing: 0.5px;
+        }
+        .vc-mic-btn:hover { transform: scale(1.04); box-shadow: 0 0 30px rgba(108,92,231,0.4); }
+        .vc-mic-btn.active { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .vc-mic-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .vc-mic-status { color: #888; font-size: 0.85rem; margin-top: 1rem; min-height: 1.2rem; }
+
+        .vc-meter-wrap { width: 100%; max-width: 280px; margin-top: 1rem; }
+        .vc-meter {
+            height: 8px; background: rgba(255,255,255,0.06);
+            border-radius: 4px; overflow: hidden;
+        }
+        .vc-meter-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #00cec9, #6c5ce7, #ff5722);
+            transition: width 60ms linear;
+        }
+        .vc-meter-label { color: #555; font-size: 0.7rem; text-align: center; margin-top: 0.25rem; }
+
+        .vc-effects-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.7rem; margin-bottom: 1.5rem;
+        }
+        .vc-fx-btn {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #ccc;
+            padding: 1rem 0.5rem;
+            border-radius: 10px; cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem; font-weight: 600;
+            text-align: center;
+            transition: all 0.2s;
+            display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+        }
+        .vc-fx-btn:hover { border-color: rgba(108,92,231,0.4); color: #fff; }
+        .vc-fx-btn.active {
+            background: rgba(108,92,231,0.18);
+            border-color: rgba(108,92,231,0.6);
+            color: #fff;
+            box-shadow: 0 0 18px rgba(108,92,231,0.2);
+        }
+        .vc-fx-emoji { font-size: 1.4rem; }
+        .vc-fx-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .vc-section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .vc-section-title {
+            font-family: 'Orbitron', sans-serif;
+            color: #fff; font-size: 0.85rem;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .vc-slider-row { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.5rem; }
+        .vc-slider-row label { color: #888; font-size: 0.85rem; min-width: 80px; }
+        .vc-slider-row input[type="range"] { flex: 1; }
+        .vc-slider-row .vc-val { color: #00cec9; font-size: 0.8rem; min-width: 36px; text-align: right; font-family: monospace; }
+        .vc-checkbox { display: inline-flex; align-items: center; gap: 0.4rem; color: #aaa; font-size: 0.85rem; cursor: pointer; }
+        .vc-checkbox input { accent-color: #6c5ce7; cursor: pointer; }
+
+        .vc-record-controls { display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: center; }
+        .vc-rec-btn {
+            background: rgba(231,76,60,0.15);
+            border: 1px solid rgba(231,76,60,0.4);
+            color: #e74c3c;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px; cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .vc-rec-btn:hover:not(:disabled) { background: rgba(231,76,60,0.25); }
+        .vc-rec-btn.recording { background: #e74c3c; color: #fff; animation: vcPulse 1.4s infinite; }
+        .vc-rec-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        @keyframes vcPulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+
+        .vc-rec-info { color: #888; font-size: 0.8rem; }
+
+        .vc-rec-list { margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0.4rem; }
+        .vc-rec-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            padding: 0.6rem 0.9rem;
+            display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+        }
+        .vc-rec-name { color: #ccc; font-size: 0.85rem; flex: 1; min-width: 140px; }
+        .vc-rec-actions { display: flex; gap: 0.5rem; }
+        .vc-rec-actions a, .vc-rec-actions button {
+            background: rgba(108,92,231,0.15);
+            border: 1px solid rgba(108,92,231,0.3);
+            color: #a29bfe;
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.75rem; cursor: pointer;
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .vc-rec-actions a:hover, .vc-rec-actions button:hover { background: rgba(108,92,231,0.25); color: #fff; }
+
+        .vc-howto {
+            background: rgba(0,206,201,0.06);
+            border: 1px solid rgba(0,206,201,0.2);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-top: 1.5rem;
+            color: #aaa;
+            font-size: 0.85rem;
+            line-height: 1.7;
+        }
+        .vc-howto h3 {
+            color: #00cec9;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            margin-bottom: 0.6rem;
+        }
+        .vc-howto ol { padding-left: 1.3rem; margin-top: 0.3rem; }
+        .vc-howto code { background: rgba(0,0,0,0.3); padding: 0.1rem 0.35rem; border-radius: 4px; color: #00cec9; font-size: 0.8rem; }
+        .vc-howto a { color: #a29bfe; text-decoration: none; }
+        .vc-howto a:hover { text-decoration: underline; }
+
+        @media (max-width: 600px) {
+            .vc-container { padding: 5rem 1rem 2rem; }
+            .vc-title { font-size: 1.4rem; }
+            .vc-mic-btn { padding: 0.85rem 2rem; font-size: 0.9rem; }
+        }
+
+        .vc-fx-btn.vc-pro::after {
+            content: 'PRO';
+            position: absolute; top: 4px; right: 4px;
+            background: linear-gradient(135deg, #ffc107, #ff6b00);
+            color: #1a1a2e; font-size: 0.55rem;
+            font-weight: 800; padding: 1px 5px; border-radius: 8px;
+            font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px;
+        }
+        .vc-fx-btn.vc-pro { position: relative; }
+        .vc-fx-btn.vc-locked { opacity: 0.55; cursor: not-allowed; }
+        .vc-fx-btn.vc-locked:hover { border-color: rgba(255,170,0,0.4); color: #ffd47a; opacity: 0.7; }
+        .vc-fx-btn.vc-locked::before {
+            content: '🔒'; position: absolute; left: 6px; top: 6px;
+            font-size: 0.7rem;
+        }
+
+        .vc-pro-modal-bg {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+            display: none; align-items: center; justify-content: center;
+            z-index: 1000; padding: 1rem;
+        }
+        .vc-pro-modal-bg.show { display: flex; }
+        .vc-pro-modal {
+            background: #16162a; border: 1px solid rgba(255,170,0,0.4);
+            border-radius: 14px; padding: 2rem 1.5rem; max-width: 460px;
+            text-align: center;
+        }
+        .vc-pro-modal h3 {
+            font-family: 'Orbitron', sans-serif; color: #ffaa00;
+            margin: 0 0 0.6rem;
+        }
+        .vc-pro-modal p { color: #ccc; font-size: 0.9rem; margin: 0.5rem 0; }
+        .vc-pro-modal-btn {
+            display: inline-block; margin: 0.5rem 0.3rem 0;
+            padding: 0.6rem 1.2rem; border-radius: 8px;
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            text-decoration: none; cursor: pointer; border: none;
+            font-size: 0.85rem;
+        }
+        .vc-pro-modal-donate {
+            background: linear-gradient(135deg, #ffc107, #ff6b00);
+            color: #1a1a2e;
+        }
+        .vc-pro-modal-close {
+            background: rgba(255,255,255,0.08); color: #aaa;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .vc-access-tag {
+            display: inline-block; margin-left: 0.6rem;
+            padding: 0.15rem 0.55rem; border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px;
+        }
+        .vc-access-tag.pro { background: linear-gradient(135deg, #ffc107, #ff6b00); color: #1a1a2e; }
+        .vc-access-tag.free { background: rgba(255,255,255,0.1); color: #888; }
+    </style>
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="vc-container">
+        <div class="beta-banner">
+            <span class="beta-badge">BETA v0.1</span>
+            <span>Browser-only preview. Live mic into Discord/Roblox isn't supported yet — see "How to use live" below.</span>
+        </div>
+
+        <h1 class="vc-title">Voice Changer</h1>
+        <p class="vc-sub">8 live audio effects. Speak into your mic and hear yourself transformed. Record any clip and download it as a file.</p>
+
+        <div class="vc-warn">⚠️ <strong>Use headphones.</strong> Without them, your speakers will feed back into your mic and create a screech loop.</div>
+
+        <div class="vc-mic-control">
+            <button class="vc-mic-btn" id="micBtn" onclick="toggleMic()">Start Mic</button>
+            <div class="vc-mic-status" id="micStatus">Click "Start Mic" to begin. Browser will ask for microphone permission.</div>
+            <div class="vc-meter-wrap" id="meterWrap" style="display:none;">
+                <div class="vc-meter"><div class="vc-meter-fill" id="meterFill"></div></div>
+                <div class="vc-meter-label">input level</div>
+            </div>
+        </div>
+
+        <div class="vc-section">
+            <div class="vc-section-title">Effects <span class="vc-access-tag" id="accessTag">…</span></div>
+            <div class="vc-effects-grid" id="fxGrid">
+                <button class="vc-fx-btn active" data-fx="none"   disabled><span class="vc-fx-emoji">🎤</span>Off (Clean)</button>
+                <button class="vc-fx-btn" data-fx="deep"          disabled><span class="vc-fx-emoji">🔉</span>Deep Voice</button>
+                <button class="vc-fx-btn" data-fx="helium"        disabled><span class="vc-fx-emoji">🎈</span>Helium</button>
+                <button class="vc-fx-btn" data-fx="robot"         disabled><span class="vc-fx-emoji">🤖</span>Robot</button>
+                <button class="vc-fx-btn" data-fx="underwater"    disabled><span class="vc-fx-emoji">🌊</span>Underwater</button>
+                <button class="vc-fx-btn" data-fx="radio"         disabled><span class="vc-fx-emoji">📻</span>Radio</button>
+                <button class="vc-fx-btn" data-fx="megaphone"     disabled><span class="vc-fx-emoji">📣</span>Megaphone</button>
+                <button class="vc-fx-btn" data-fx="telephone"     disabled><span class="vc-fx-emoji">📞</span>Telephone</button>
+                <button class="vc-fx-btn" data-fx="demon"         disabled><span class="vc-fx-emoji">👹</span>Demon</button>
+                <button class="vc-fx-btn" data-fx="whisper"       disabled><span class="vc-fx-emoji">🤫</span>Whisper</button>
+                <button class="vc-fx-btn" data-fx="shout"         disabled><span class="vc-fx-emoji">📢</span>Shout</button>
+                <button class="vc-fx-btn" data-fx="walkie"        disabled><span class="vc-fx-emoji">📡</span>Walkie-Talkie</button>
+                <button class="vc-fx-btn" data-fx="wobble"        disabled><span class="vc-fx-emoji">🌫️</span>Wobble</button>
+                <button class="vc-fx-btn vc-pro" data-fx="echo"   disabled><span class="vc-fx-emoji">🌀</span>Echo</button>
+                <button class="vc-fx-btn vc-pro" data-fx="cave"   disabled><span class="vc-fx-emoji">🕳️</span>Cave</button>
+                <button class="vc-fx-btn vc-pro" data-fx="studio"  disabled><span class="vc-fx-emoji">🎙️</span>Studio Voice</button>
+                <button class="vc-fx-btn vc-pro" data-fx="chorus"  disabled><span class="vc-fx-emoji">🎼</span>Chorus</button>
+                <button class="vc-fx-btn vc-pro" data-fx="widestereo" disabled><span class="vc-fx-emoji">🎧</span>Wide Stereo</button>
+                <button class="vc-fx-btn vc-pro" data-fx="phaser"  disabled><span class="vc-fx-emoji">🌈</span>Phaser</button>
+            </div>
+        </div>
+
+        <div class="vc-pro-modal-bg" id="proModal">
+            <div class="vc-pro-modal">
+                <h3>💎 Pro Effect</h3>
+                <p id="proModalMsg">Pro effects are unlocked by donating any amount through the donation hub, or by being granted access by an admin.</p>
+                <a class="vc-pro-modal-btn vc-pro-modal-donate" href="https://www.roblox.com/games/132517408476944" target="_blank">Donate to unlock</a>
+                <button class="vc-pro-modal-btn vc-pro-modal-close" onclick="closeProModal()">Close</button>
+                <p id="proModalSignIn" style="font-size:0.8rem;color:#888;margin-top:0.8rem;display:none;">Already donated? <a href="/auth/login" style="color:#a29bfe;">Sign in with Roblox</a> so we can see your account.</p>
+            </div>
+        </div>
+
+        <div class="vc-section">
+            <div class="vc-section-title">Controls</div>
+            <div class="vc-slider-row">
+                <label for="intensity">Intensity</label>
+                <input type="range" id="intensity" min="0" max="100" value="70" disabled oninput="updateIntensity(this.value)">
+                <span class="vc-val" id="intensityVal">70%</span>
+            </div>
+            <div class="vc-slider-row">
+                <label for="output">Output</label>
+                <input type="range" id="output" min="0" max="100" value="80" disabled oninput="updateOutput(this.value)">
+                <span class="vc-val" id="outputVal">80%</span>
+            </div>
+            <label class="vc-checkbox" style="margin-top:0.4rem;">
+                <input type="checkbox" id="muteSelf" onchange="updateMute(this.checked)">
+                Mute output (still records — for live monitoring without echo)
+            </label>
+        </div>
+
+        <div class="vc-section">
+            <div class="vc-section-title">Record</div>
+            <div class="vc-record-controls">
+                <button class="vc-rec-btn" id="recBtn" disabled onclick="toggleRecord()">● Record</button>
+                <span class="vc-rec-info" id="recInfo">Start mic first</span>
+            </div>
+            <div class="vc-rec-list" id="recList"></div>
+        </div>
+
+        <div class="vc-howto" style="background:rgba(108,92,231,0.06); border-color:rgba(108,92,231,0.25);">
+            <h3 style="color:#a29bfe;">🖥️ Desktop App for Windows — Available Now</h3>
+            <p>The desktop version adds an <strong>Output Device picker</strong>, so routing audio into Discord, Roblox, Zoom or OBS is one click instead of fiddling with Windows sound settings. Works alongside <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener noreferrer">VB-CABLE</a>.</p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin:1.2rem 0 0.8rem;">
+                <a href="/downloads/gamehub-voice-changer-0.1.0-beta-setup.exe" download style="display:inline-flex; align-items:center; gap:0.5rem; background:linear-gradient(135deg,#6c5ce7,#00cec9); color:#fff; padding:0.85rem 1.6rem; border-radius:10px; font-weight:600; text-decoration:none; font-size:0.95rem;">
+                    ⬇ Download for Windows
+                </a>
+                <span style="color:#888; font-size:0.85rem;">v0.1.0-beta &middot; 91.7 MB &middot; Windows 10/11 (64-bit)</span>
+            </div>
+
+            <details style="margin-top:0.5rem;">
+                <summary style="color:#888; font-size:0.85rem; cursor:pointer;">Verify the download (SHA-256)</summary>
+                <p style="color:#888; font-size:0.8rem; margin:0.5rem 0 0.2rem;">After downloading, run this in PowerShell to confirm the file wasn't tampered with:</p>
+                <code style="display:block; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:0.6rem 0.8rem; font-size:0.78rem; color:#00cec9; overflow-x:auto;">Get-FileHash gamehub-voice-changer-0.1.0-beta-setup.exe -Algorithm SHA256</code>
+                <p style="color:#888; font-size:0.8rem; margin:0.5rem 0 0.2rem;">Hash should match:</p>
+                <code style="display:block; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:0.6rem 0.8rem; font-size:0.72rem; color:#00cec9; word-break:break-all;">c7427b84b3f58e1e57a2fdf059c82ced9a399a82530ce688b33d6f6ae93f8b8f</code>
+            </details>
+
+            <p style="margin-top:1rem; color:#ffaa00; font-size:0.85rem;"><strong>⚠ Unsigned build:</strong> Windows will show "Windows protected your PC" because we don't have a code-signing cert yet. Click <strong>More info → Run anyway</strong> to proceed. (Verify the SHA-256 above first if you're cautious.)</p>
+        </div>
+
+        <div class="vc-howto" style="background:rgba(255,170,0,0.06); border-color:rgba(255,170,0,0.2);">
+            <h3 style="color:#ffaa00;">🚀 Use the WEB version live in Discord / Roblox / Zoom (workaround)</h3>
+            <p>While the desktop app builds, here's the workaround using free tools:</p>
+            <ol>
+                <li>Install <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener noreferrer">VB-CABLE</a> (free virtual audio cable, Windows & Mac)</li>
+                <li>Set Windows default output to <strong>CABLE Input</strong> while using this page</li>
+                <li>In Discord / Roblox / Zoom mic settings, pick <strong>CABLE Output</strong> as your mic</li>
+                <li>Speak — they hear the processed audio</li>
+            </ol>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="/lamejs.min.js"></script>
+    <script>
+        // === Voice Changer v0.1 ===
+        let audioCtx = null;
+        let micStream = null;
+        let sourceNode = null;
+        let outputGain = null;
+        let monitorGain = null;
+        let analyser = null;
+        let currentChain = null;     // active processing chain {input, output, cleanup}
+        let activeFx = 'none';
+        let intensity = 0.7;
+        let outputVol = 0.8;
+        let muted = false;
+        let meterRAF = null;
+
+        // Recording
+        let mediaRecorder = null;
+        let recChunks = [];
+        let recStream = null;
+        let recStartTime = 0;
+        let recTimer = null;
+        const recordings = [];
+
+        const btn = (id) => document.getElementById(id);
+
+        function setStatus(msg) { btn('micStatus').textContent = msg; }
+
+        async function toggleMic() {
+            if (audioCtx && audioCtx.state !== 'closed') {
+                await stopMic();
+                return;
+            }
+            try {
+                setStatus('Requesting microphone access...');
+                micStream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+                });
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                await loadPitchWorklet(audioCtx);
+                sourceNode = audioCtx.createMediaStreamSource(micStream);
+
+                // Split: outputGain handles volume (drives recording too, never muted),
+                // monitorGain handles mute for live preview only. Recording bypasses monitorGain.
+                outputGain = audioCtx.createGain();
+                outputGain.gain.value = outputVol;
+                monitorGain = audioCtx.createGain();
+                monitorGain.gain.value = muted ? 0 : 1;
+
+                // Analyser for the level meter (taps the source, not the FX output)
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 512;
+                sourceNode.connect(analyser);
+
+                // Output goes to speakers + to a MediaStreamDestination for recording
+                recStream = audioCtx.createMediaStreamDestination();
+
+                // Build initial chain (clean)
+                rebuildChain();
+
+                // Enable UI
+                btn('micBtn').textContent = 'Stop Mic';
+                btn('micBtn').classList.add('active');
+                document.querySelectorAll('.vc-fx-btn').forEach(b => b.disabled = false);
+                btn('intensity').disabled = false;
+                btn('output').disabled = false;
+                btn('recBtn').disabled = false;
+                btn('meterWrap').style.display = 'block';
+                btn('recInfo').textContent = 'Ready to record';
+                setStatus('Mic active — pick an effect above');
+                startMeter();
+            } catch (e) {
+                setStatus('Mic access denied or unavailable: ' + (e.message || e.name));
+            }
+        }
+
+        async function stopMic() {
+            stopMeter();
+            if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+            if (currentChain) { try { currentChain.cleanup(); } catch {} currentChain = null; }
+            if (micStream) micStream.getTracks().forEach(t => t.stop());
+            if (audioCtx) { try { await audioCtx.close(); } catch {} }
+            audioCtx = null; micStream = null; sourceNode = null;
+
+            btn('micBtn').textContent = 'Start Mic';
+            btn('micBtn').classList.remove('active');
+            document.querySelectorAll('.vc-fx-btn').forEach(b => b.disabled = true);
+            btn('intensity').disabled = true;
+            btn('output').disabled = true;
+            btn('recBtn').disabled = true;
+            btn('meterWrap').style.display = 'none';
+            btn('recInfo').textContent = 'Start mic first';
+            setStatus('Mic stopped.');
+        }
+
+        // === FX chains ===
+        // Each returns { input, output, cleanup } — sourceNode connects to input, output connects to destination.
+        function fxClean() {
+            const g = audioCtx.createGain();
+            return { input: g, output: g, cleanup: () => g.disconnect() };
+        }
+
+        function fxRobot() {
+            // Ring modulator: multiply signal by a sine wave (~50Hz for low robotic buzz)
+            const osc = audioCtx.createOscillator();
+            osc.frequency.value = 50 + intensity * 100; // 50-150Hz
+            osc.type = 'sine';
+            const oscGain = audioCtx.createGain();
+            oscGain.gain.value = 1;
+            const ringMod = audioCtx.createGain();
+            ringMod.gain.value = 0;
+            osc.connect(oscGain);
+            oscGain.connect(ringMod.gain); // modulate gain
+            const input = audioCtx.createGain();
+            input.connect(ringMod);
+            osc.start();
+            return { input, output: ringMod, cleanup: () => { try { osc.stop(); } catch {} ; input.disconnect(); ringMod.disconnect(); } };
+        }
+
+        function fxEcho() {
+            const input = audioCtx.createGain();
+            const delay = audioCtx.createDelay(2.0);
+            delay.delayTime.value = 0.18 + intensity * 0.35; // 0.18-0.53s
+            const feedback = audioCtx.createGain();
+            feedback.gain.value = 0.25 + intensity * 0.45;   // 0.25-0.70
+            const wet = audioCtx.createGain();
+            wet.gain.value = 0.6;
+            const dry = audioCtx.createGain();
+            dry.gain.value = 1.0;
+            const out = audioCtx.createGain();
+            input.connect(dry).connect(out);
+            input.connect(delay);
+            delay.connect(feedback).connect(delay);
+            delay.connect(wet).connect(out);
+            return { input, output: out, cleanup: () => [input, delay, feedback, wet, dry, out].forEach(n => n.disconnect()) };
+        }
+
+        function fxUnderwater() {
+            const input = audioCtx.createGain();
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 600 - intensity * 350; // 250-600Hz
+            lp.Q.value = 4;
+            const wobble = audioCtx.createOscillator();
+            wobble.frequency.value = 2;
+            const wobbleGain = audioCtx.createGain();
+            wobbleGain.gain.value = 100;
+            wobble.connect(wobbleGain).connect(lp.frequency);
+            wobble.start();
+            input.connect(lp);
+            return { input, output: lp, cleanup: () => { try { wobble.stop(); } catch {}; [input, lp, wobbleGain].forEach(n => n.disconnect()); } };
+        }
+
+        function fxRadio() {
+            const input = audioCtx.createGain();
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1800;
+            bp.Q.value = 1.5 + intensity * 2;
+            const dist = audioCtx.createWaveShaper();
+            dist.curve = makeDistortionCurve(60 + intensity * 80);
+            const out = audioCtx.createGain();
+            out.gain.value = 1.3;
+            input.connect(bp).connect(dist).connect(out);
+            return { input, output: out, cleanup: () => [input, bp, dist, out].forEach(n => n.disconnect()) };
+        }
+
+        function fxMegaphone() {
+            const input = audioCtx.createGain();
+            const hp = audioCtx.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = 800;
+            const peak = audioCtx.createBiquadFilter();
+            peak.type = 'peaking'; peak.frequency.value = 2500; peak.gain.value = 12; peak.Q.value = 3;
+            const dist = audioCtx.createWaveShaper();
+            dist.curve = makeDistortionCurve(80 + intensity * 60);
+            const out = audioCtx.createGain(); out.gain.value = 1.4;
+            input.connect(hp).connect(peak).connect(dist).connect(out);
+            return { input, output: out, cleanup: () => [input, hp, peak, dist, out].forEach(n => n.disconnect()) };
+        }
+
+        function fxTelephone() {
+            const input = audioCtx.createGain();
+            const hp = audioCtx.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = 500;
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.value = 2800;
+            const dist = audioCtx.createWaveShaper();
+            dist.curve = makeDistortionCurve(20 + intensity * 30);
+            const out = audioCtx.createGain(); out.gain.value = 1.2;
+            input.connect(hp).connect(lp).connect(dist).connect(out);
+            return { input, output: out, cleanup: () => [input, hp, lp, dist, out].forEach(n => n.disconnect()) };
+        }
+
+        function fxCave() {
+            const input = audioCtx.createGain();
+            const delay1 = audioCtx.createDelay(2);
+            delay1.delayTime.value = 0.07;
+            const delay2 = audioCtx.createDelay(2);
+            delay2.delayTime.value = 0.13 + intensity * 0.1;
+            const feedback = audioCtx.createGain();
+            feedback.gain.value = 0.5 + intensity * 0.3;
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.value = 3000;
+            const wet = audioCtx.createGain(); wet.gain.value = 0.55;
+            const dry = audioCtx.createGain(); dry.gain.value = 0.7;
+            const out = audioCtx.createGain();
+            input.connect(dry).connect(out);
+            input.connect(delay1).connect(delay2).connect(feedback).connect(lp).connect(delay1);
+            delay1.connect(wet).connect(out);
+            return { input, output: out, cleanup: () => [input, delay1, delay2, feedback, lp, wet, dry, out].forEach(n => n.disconnect()) };
+        }
+
+        function fxDemon() {
+            // Aggressive ring mod + distortion + low band emphasis = monster voice
+            const input = audioCtx.createGain();
+            const osc = audioCtx.createOscillator();
+            osc.frequency.value = 15 + intensity * 30; // very low
+            osc.type = 'sawtooth';
+            const oscGain = audioCtx.createGain(); oscGain.gain.value = 1;
+            const ringMod = audioCtx.createGain(); ringMod.gain.value = 0;
+            osc.connect(oscGain).connect(ringMod.gain);
+            input.connect(ringMod);
+            const dist = audioCtx.createWaveShaper();
+            dist.curve = makeDistortionCurve(120 + intensity * 80);
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.value = 2200;
+            const out = audioCtx.createGain(); out.gain.value = 1.3;
+            ringMod.connect(dist).connect(lp).connect(out);
+            osc.start();
+            return { input, output: out, cleanup: () => { try { osc.stop(); } catch {}; [input, ringMod, dist, lp, out].forEach(n => n.disconnect()); } };
+        }
+
+        function makeDistortionCurve(amount) {
+            const n = 256, curve = new Float32Array(n);
+            const k = amount;
+            for (let i = 0; i < n; i++) {
+                const x = (i * 2) / n - 1;
+                curve[i] = ((3 + k) * x * 20 * Math.PI / 180) / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+
+        // ===== Additional free effects =====
+        function fxWhisper() {
+            const input = audioCtx.createGain();
+            const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 600 + intensity * 400;
+            const compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -40; compressor.ratio.value = 8; compressor.attack.value = 0.005; compressor.release.value = 0.1;
+            const out = audioCtx.createGain(); out.gain.value = 0.6 + intensity * 0.6;
+            // Mix in a touch of pink-ish noise via a buffer source
+            const noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 1, audioCtx.sampleRate);
+            const nd = noiseBuf.getChannelData(0);
+            for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * 0.05;
+            const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuf; noise.loop = true;
+            const noiseGain = audioCtx.createGain(); noiseGain.gain.value = 0.15 * intensity;
+            const noiseBp = audioCtx.createBiquadFilter(); noiseBp.type = 'bandpass'; noiseBp.frequency.value = 4000; noiseBp.Q.value = 0.6;
+            input.connect(hp).connect(compressor).connect(out);
+            noise.connect(noiseBp).connect(noiseGain).connect(out);
+            noise.start();
+            return { input, output: out, cleanup: () => { try { noise.stop(); } catch {} [input, hp, compressor, out, noiseGain, noiseBp].forEach(n => n.disconnect()); } };
+        }
+        function fxShout() {
+            const input = audioCtx.createGain();
+            const compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -30; compressor.knee.value = 5; compressor.ratio.value = 12; compressor.attack.value = 0.001; compressor.release.value = 0.05;
+            const boost = audioCtx.createGain(); boost.gain.value = 2.5;
+            const presence = audioCtx.createBiquadFilter(); presence.type = 'peaking'; presence.frequency.value = 3500; presence.gain.value = 6 + intensity * 4; presence.Q.value = 1.5;
+            const dist = audioCtx.createWaveShaper(); dist.curve = makeDistortionCurve(40 + intensity * 60);
+            const out = audioCtx.createGain(); out.gain.value = 0.8;
+            input.connect(compressor).connect(boost).connect(presence).connect(dist).connect(out);
+            return { input, output: out, cleanup: () => [input, compressor, boost, presence, dist, out].forEach(n => n.disconnect()) };
+        }
+        function fxWalkie() {
+            const input = audioCtx.createGain();
+            const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 2.5;
+            const dist = audioCtx.createWaveShaper(); dist.curve = makeDistortionCurve(80 + intensity * 80);
+            // Squelch: rapid amplitude wobble for static feel
+            const squelch = audioCtx.createGain(); squelch.gain.value = 1;
+            const squelchLfo = audioCtx.createOscillator(); squelchLfo.type = 'square'; squelchLfo.frequency.value = 0.5;
+            const squelchLfoGain = audioCtx.createGain(); squelchLfoGain.gain.value = 0.15;
+            squelchLfo.connect(squelchLfoGain).connect(squelch.gain);
+            squelchLfo.start();
+            const out = audioCtx.createGain(); out.gain.value = 1.2;
+            input.connect(bp).connect(dist).connect(squelch).connect(out);
+            return { input, output: out, cleanup: () => { try { squelchLfo.stop(); } catch {} [input, bp, dist, squelch, squelchLfoGain, out].forEach(n => n.disconnect()); } };
+        }
+        function fxWobble() {
+            const input = audioCtx.createGain();
+            const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 800; lp.Q.value = 8;
+            const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 4 + intensity * 6;
+            const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 600;
+            lfo.connect(lfoGain).connect(lp.frequency);
+            lfo.start();
+            const out = audioCtx.createGain(); out.gain.value = 1.4;
+            input.connect(lp).connect(out);
+            return { input, output: out, cleanup: () => { try { lfo.stop(); } catch {} [input, lp, lfoGain, out].forEach(n => n.disconnect()); } };
+        }
+
+        // ===== Pro effects =====
+        function fxStudio() {
+            const input = audioCtx.createGain();
+            const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 90;
+            const lowShelf = audioCtx.createBiquadFilter(); lowShelf.type = 'lowshelf'; lowShelf.frequency.value = 180; lowShelf.gain.value = -3;
+            const presence = audioCtx.createBiquadFilter(); presence.type = 'peaking'; presence.frequency.value = 3200; presence.gain.value = 3 + intensity * 2; presence.Q.value = 1.2;
+            const air = audioCtx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 10000; air.gain.value = 4 + intensity * 2;
+            const comp = audioCtx.createDynamicsCompressor();
+            comp.threshold.value = -22; comp.knee.value = 12; comp.ratio.value = 3.5; comp.attack.value = 0.01; comp.release.value = 0.15;
+            const delay = audioCtx.createDelay(0.3); delay.delayTime.value = 0.03;
+            const reverbWet = audioCtx.createGain(); reverbWet.gain.value = 0.1 + intensity * 0.15;
+            const out = audioCtx.createGain(); out.gain.value = 1.1;
+            input.connect(hp).connect(lowShelf).connect(presence).connect(air).connect(comp).connect(out);
+            comp.connect(delay).connect(reverbWet).connect(out);
+            return { input, output: out, cleanup: () => [input, hp, lowShelf, presence, air, comp, delay, reverbWet, out].forEach(n => n.disconnect()) };
+        }
+        function fxChorus() {
+            const input = audioCtx.createGain();
+            const out = audioCtx.createGain();
+            const dry = audioCtx.createGain(); dry.gain.value = 0.55;
+            input.connect(dry).connect(out);
+            const lfos = []; const delays = []; const gains = [];
+            const cfg = [
+                { base: 0.015, depth: 0.004, rate: 0.6 },
+                { base: 0.022, depth: 0.005, rate: 0.8 },
+                { base: 0.028, depth: 0.006, rate: 1.1 }
+            ];
+            cfg.forEach((c) => {
+                const d = audioCtx.createDelay(0.1); d.delayTime.value = c.base;
+                const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = c.rate;
+                const lfoGain = audioCtx.createGain(); lfoGain.gain.value = c.depth * (0.5 + intensity);
+                lfo.connect(lfoGain).connect(d.delayTime);
+                const g = audioCtx.createGain(); g.gain.value = 0.3;
+                input.connect(d).connect(g).connect(out);
+                lfo.start();
+                lfos.push(lfo); delays.push(d); gains.push(g, lfoGain);
+            });
+            return { input, output: out, cleanup: () => { lfos.forEach(l => { try { l.stop(); } catch {} }); [input, dry, out, ...delays, ...gains].forEach(n => n.disconnect()); } };
+        }
+        function fxWideStereo() {
+            const input = audioCtx.createGain();
+            const splitter = audioCtx.createChannelSplitter(2);
+            const merger = audioCtx.createChannelMerger(2);
+            const leftDelay = audioCtx.createDelay(0.05); leftDelay.delayTime.value = 0; // dry on left
+            const rightDelay = audioCtx.createDelay(0.05); rightDelay.delayTime.value = 0.018 + intensity * 0.012; // Haas effect
+            const leftGain = audioCtx.createGain(); leftGain.gain.value = 1;
+            const rightGain = audioCtx.createGain(); rightGain.gain.value = 1;
+            input.connect(splitter);
+            splitter.connect(leftDelay, 0).connect(leftGain).connect(merger, 0, 0);
+            splitter.connect(rightDelay, 0).connect(rightGain).connect(merger, 0, 1);
+            const out = audioCtx.createGain(); out.gain.value = 1.0;
+            merger.connect(out);
+            return { input, output: out, cleanup: () => [input, splitter, merger, leftDelay, rightDelay, leftGain, rightGain, out].forEach(n => n.disconnect()) };
+        }
+        function fxPhaser() {
+            const input = audioCtx.createGain();
+            const stages = [];
+            let prev = input;
+            for (let i = 0; i < 4; i++) {
+                const ap = audioCtx.createBiquadFilter();
+                ap.type = 'allpass';
+                ap.frequency.value = 400 + i * 300;
+                ap.Q.value = 0.7;
+                prev.connect(ap);
+                stages.push(ap);
+                prev = ap;
+            }
+            const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.4 + intensity * 1.2;
+            const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 600;
+            stages.forEach((ap) => lfo.connect(lfoGain).connect(ap.frequency));
+            const wet = audioCtx.createGain(); wet.gain.value = 0.55 + intensity * 0.25;
+            const dry = audioCtx.createGain(); dry.gain.value = 0.55;
+            const out = audioCtx.createGain();
+            input.connect(dry).connect(out);
+            prev.connect(wet).connect(out);
+            lfo.start();
+            return { input, output: out, cleanup: () => { try { lfo.stop(); } catch {} [input, dry, wet, out, lfoGain, ...stages].forEach(n => n.disconnect()); } };
+        }
+
+        // ===== Pitch-shift effects (AudioWorklet) =====
+        // ratio < 1 = lower pitch, > 1 = higher pitch
+        function fxPitch(ratio) {
+            // try/catch handles "worklet not loaded on this context" gracefully
+            try {
+                const input = audioCtx.createGain();
+                const shifter = new AudioWorkletNode(audioCtx, 'pitch-shift');
+                shifter.parameters.get('pitchRatio').value = ratio;
+                const out = audioCtx.createGain();
+                input.connect(shifter).connect(out);
+                return { input, output: out, cleanup: () => { shifter.disconnect(); input.disconnect(); out.disconnect(); } };
+            } catch (e) {
+                console.warn('Pitch shift unavailable, falling back to clean:', e.message);
+                return fxClean();
+            }
+        }
+        function fxDeep()   { return fxPitch(0.65 - intensity * 0.15); }  // 0.50..0.65 (deeper at higher intensity)
+        function fxHelium() { return fxPitch(1.35 + intensity * 0.35); }  // 1.35..1.70
+
+        const FX_MAP = {
+            none: fxClean, robot: fxRobot, echo: fxEcho, underwater: fxUnderwater,
+            radio: fxRadio, megaphone: fxMegaphone, telephone: fxTelephone,
+            cave: fxCave, demon: fxDemon,
+            whisper: fxWhisper, shout: fxShout, walkie: fxWalkie, wobble: fxWobble,
+            deep: fxDeep, helium: fxHelium,
+            studio: fxStudio, chorus: fxChorus, widestereo: fxWideStereo, phaser: fxPhaser
+        };
+        const PRO_FX = new Set(['echo', 'cave', 'studio', 'chorus', 'widestereo', 'phaser']);
+        let pitchWorkletReady = false;
+
+        // Loads the pitch-shift AudioWorklet onto the given AudioContext.
+        // Safe to call multiple times — addModule resolves immediately if already loaded.
+        async function loadPitchWorklet(ctx) {
+            try {
+                await ctx.audioWorklet.addModule('/pitch-shift-processor.js');
+                pitchWorkletReady = true;
+            } catch (e) {
+                console.warn('Pitch worklet failed to load:', e);
+                pitchWorkletReady = false;
+            }
+        }
+        let userAccess = 'free';
+
+        // Fetch access tier on load
+        (async () => {
+            try {
+                const r = await fetch('/api/voice-access');
+                const data = await r.json();
+                userAccess = data.access || 'free';
+                const tag = document.getElementById('accessTag');
+                if (tag) {
+                    tag.textContent = userAccess === 'pro' ? 'PRO unlocked' : 'FREE';
+                    tag.className = 'vc-access-tag ' + userAccess;
+                }
+                applyLockState();
+                // Show sign-in nudge if user not signed in
+                if (data.reason === 'not_signed_in') {
+                    document.getElementById('proModalSignIn').style.display = 'block';
+                }
+            } catch {}
+        })();
+
+        function applyLockState() {
+            document.querySelectorAll('.vc-fx-btn.vc-pro').forEach(b => {
+                if (userAccess === 'pro') b.classList.remove('vc-locked');
+                else b.classList.add('vc-locked');
+            });
+        }
+
+        function openProModal() {
+            document.getElementById('proModal').classList.add('show');
+        }
+        function closeProModal() {
+            document.getElementById('proModal').classList.remove('show');
+        }
+        document.getElementById('proModal').addEventListener('click', (e) => {
+            if (e.target.id === 'proModal') closeProModal();
+        });
+
+        function rebuildChain() {
+            if (!audioCtx) return;
+            try { if (currentChain) currentChain.cleanup(); } catch {}
+            try { sourceNode.disconnect(); } catch {}
+            try { outputGain.disconnect(); } catch {}
+            try { monitorGain.disconnect(); } catch {}
+            sourceNode.connect(analyser); // re-attach analyser (cheap)
+
+            currentChain = (FX_MAP[activeFx] || fxClean)();
+            sourceNode.connect(currentChain.input);
+            currentChain.output.connect(outputGain);
+            // Recording always flows from outputGain (bypasses mute)
+            outputGain.connect(recStream);
+            // Live preview flows through monitorGain (mute-able)
+            outputGain.connect(monitorGain).connect(audioCtx.destination);
+        }
+
+        // === UI hooks ===
+        document.querySelectorAll('.vc-fx-btn').forEach(btnEl => {
+            btnEl.addEventListener('click', () => {
+                if (!audioCtx) return;
+                const fx = btnEl.dataset.fx;
+                // Gate Pro effects
+                if (PRO_FX.has(fx) && userAccess !== 'pro') {
+                    openProModal();
+                    return;
+                }
+                document.querySelectorAll('.vc-fx-btn').forEach(b => b.classList.remove('active'));
+                btnEl.classList.add('active');
+                activeFx = fx;
+                rebuildChain();
+            });
+        });
+
+        function updateIntensity(v) {
+            intensity = v / 100;
+            btn('intensityVal').textContent = v + '%';
+            if (audioCtx && activeFx !== 'none') rebuildChain();
+        }
+
+        function updateOutput(v) {
+            outputVol = v / 100;
+            btn('outputVal').textContent = v + '%';
+            // outputGain drives recording too, so it stays at outputVol regardless of mute
+            if (outputGain) outputGain.gain.value = outputVol;
+        }
+
+        function updateMute(checked) {
+            muted = checked;
+            // monitorGain only affects live preview, not recording
+            if (monitorGain) monitorGain.gain.value = muted ? 0 : 1;
+        }
+
+        // === Recording (PCM tap → lamejs → MP3) ===
+        let recPcmChunks = [];
+        let recScriptNode = null;
+        let recSilentSink = null;
+        let recActive = false;
+        let recSampleRate = 44100;
+
+        function floatTo16(samples) {
+            const out = new Int16Array(samples.length);
+            for (let i = 0; i < samples.length; i++) {
+                const s = Math.max(-1, Math.min(1, samples[i]));
+                out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            }
+            return out;
+        }
+
+        function encodeMp3(chunks, sampleRate) {
+            if (typeof lamejs === 'undefined' || !lamejs.Mp3Encoder) {
+                throw new Error('MP3 encoder not loaded');
+            }
+            const enc = new lamejs.Mp3Encoder(1, sampleRate, 128);
+            const out = [];
+            const blockSize = 1152;
+            for (const chunk of chunks) {
+                const i16 = floatTo16(chunk);
+                for (let off = 0; off < i16.length; off += blockSize) {
+                    const slice = i16.subarray(off, Math.min(off + blockSize, i16.length));
+                    const buf = enc.encodeBuffer(slice);
+                    if (buf.length > 0) out.push(new Uint8Array(buf));
+                }
+            }
+            const tail = enc.flush();
+            if (tail.length > 0) out.push(new Uint8Array(tail));
+            return new Blob(out, { type: 'audio/mpeg' });
+        }
+
+        function startRecTap() {
+            if (recScriptNode) return;
+            recSampleRate = audioCtx.sampleRate;
+            recPcmChunks = [];
+            recActive = true;
+            recScriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+            recScriptNode.onaudioprocess = (e) => {
+                if (!recActive) return;
+                recPcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+                e.outputBuffer.getChannelData(0).fill(0);
+            };
+            recSilentSink = audioCtx.createGain();
+            recSilentSink.gain.value = 0;
+            outputGain.connect(recScriptNode);
+            recScriptNode.connect(recSilentSink).connect(audioCtx.destination);
+        }
+        function stopRecTap() {
+            recActive = false;
+            if (recScriptNode) {
+                try { recScriptNode.disconnect(); } catch {}
+                try { outputGain.disconnect(recScriptNode); } catch {}
+                recScriptNode.onaudioprocess = null;
+            }
+            if (recSilentSink) { try { recSilentSink.disconnect(); } catch {} }
+            recScriptNode = null;
+            recSilentSink = null;
+        }
+
+        function toggleRecord() {
+            if (!audioCtx) return;
+            if (recActive) {
+                stopRecTap();
+                clearInterval(recTimer);
+                btn('recBtn').textContent = '● Record';
+                btn('recBtn').classList.remove('recording');
+                try {
+                    const blob = encodeMp3(recPcmChunks, recSampleRate);
+                    const url = URL.createObjectURL(blob);
+                    const fxLabel = activeFx === 'none' ? 'clean' : activeFx;
+                    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                    const name = `voice-${fxLabel}-${ts}.mp3`;
+                    recordings.push({ name, url });
+                    renderRecList();
+                    btn('recInfo').textContent = `Saved ${name}`;
+                } catch (err) {
+                    btn('recInfo').textContent = 'MP3 encode failed: ' + err.message;
+                }
+                recPcmChunks = [];
+                return;
+            }
+            startRecTap();
+            recStartTime = Date.now();
+            btn('recBtn').textContent = '■ Stop';
+            btn('recBtn').classList.add('recording');
+            recTimer = setInterval(() => {
+                const s = ((Date.now() - recStartTime) / 1000).toFixed(1);
+                btn('recInfo').textContent = `Recording... ${s}s`;
+            }, 100);
+        }
+
+        function renderRecList() {
+            const list = btn('recList');
+            list.innerHTML = recordings.slice().reverse().map((r, i) => {
+                const idx = recordings.length - 1 - i;
+                return `<div class="vc-rec-item">
+                    <span class="vc-rec-name">${escapeHtmlLocal(r.name)}</span>
+                    <audio src="${r.url}" controls style="height:32px;"></audio>
+                    <div class="vc-rec-actions">
+                        <a href="${r.url}" download="${escapeHtmlLocal(r.name)}">Download</a>
+                        <button onclick="deleteRec(${idx})">Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        function escapeHtmlLocal(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+        function deleteRec(idx) {
+            const r = recordings[idx];
+            if (r) URL.revokeObjectURL(r.url);
+            recordings.splice(idx, 1);
+            renderRecList();
+        }
+
+        // === Level meter ===
+        function startMeter() {
+            const buf = new Uint8Array(analyser.fftSize);
+            const tick = () => {
+                analyser.getByteTimeDomainData(buf);
+                let peak = 0;
+                for (let i = 0; i < buf.length; i++) {
+                    const v = Math.abs(buf[i] - 128) / 128;
+                    if (v > peak) peak = v;
+                }
+                btn('meterFill').style.width = Math.min(100, peak * 200).toFixed(0) + '%';
+                meterRAF = requestAnimationFrame(tick);
+            };
+            tick();
+        }
+        function stopMeter() {
+            if (meterRAF) cancelAnimationFrame(meterRAF);
+            meterRAF = null;
+            btn('meterFill').style.width = '0%';
+        }
+
+        // Stop mic if user leaves the page
+        window.addEventListener('beforeunload', () => { if (audioCtx) stopMic(); });
+    </script>
+</body>
+</html>

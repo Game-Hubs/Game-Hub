@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Show off your Roblox badges and game achievements. Free Roblox badge showcase gallery for the developer community.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Badge Showcase — Game Achievements Gallery | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .showcase-container { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .showcase-header { text-align: center; margin-bottom: 2.5rem; }
+        .showcase-title { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; background: linear-gradient(135deg, #6c5ce7, #00cec9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.5rem; }
+        .showcase-subtitle { color: #888; font-size: 1rem; }
+
+        .showcase-tabs { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 2rem; }
+        .showcase-tab { padding: 0.5rem 1.2rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #888; cursor: pointer; font-size: 0.85rem; font-family: 'Inter', sans-serif; transition: all 0.3s; }
+        .showcase-tab.active { background: rgba(108,92,231,0.2); border-color: rgba(108,92,231,0.4); color: #fff; }
+        .showcase-tab:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+
+        .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; margin-bottom: 3rem; }
+        .badge-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 1.5rem; text-align: center; transition: all 0.3s; position: relative; }
+        .badge-card:hover { border-color: rgba(108,92,231,0.3); transform: translateY(-3px); box-shadow: 0 8px 25px rgba(108,92,231,0.1); }
+        .badge-card.earned { border-color: rgba(108,92,231,0.4); background: rgba(108,92,231,0.06); }
+        .badge-card.locked { opacity: 0.5; }
+        .badge-icon { font-size: 2.8rem; margin-bottom: 0.8rem; display: block; }
+        .badge-card.locked .badge-icon { filter: grayscale(1); }
+        .badge-name { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: #fff; margin-bottom: 0.4rem; }
+        .badge-desc { color: #888; font-size: 0.8rem; line-height: 1.5; margin-bottom: 0.6rem; }
+        .badge-earned-count { color: #555; font-size: 0.75rem; }
+        .badge-earned-label { position: absolute; top: 0.8rem; right: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.65rem; font-weight: 700; background: rgba(0,206,201,0.15); color: #00cec9; text-transform: uppercase; }
+
+        .leaderboard-section { margin-top: 1rem; }
+        .leaderboard-title { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: #a29bfe; margin-bottom: 1.2rem; text-transform: uppercase; letter-spacing: 1px; }
+        .leaderboard-list { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; overflow: hidden; }
+        .leaderboard-row { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .leaderboard-row:last-child { border-bottom: none; }
+        .leaderboard-rank { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: #a29bfe; min-width: 2rem; text-align: center; }
+        .leaderboard-rank.gold { color: #ffd700; }
+        .leaderboard-rank.silver { color: #c0c0c0; }
+        .leaderboard-rank.bronze { color: #cd7f32; }
+        .leaderboard-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+        .leaderboard-name { color: #e0e0e0; font-size: 0.9rem; flex: 1; }
+        .leaderboard-score { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: #00cec9; }
+        .leaderboard-empty { text-align: center; padding: 2rem; color: #555; font-size: 0.9rem; }
+
+        .showcase-loading { text-align: center; padding: 3rem; color: #555; }
+
+        [data-theme="light"] .showcase-subtitle { color: #666 !important; }
+        [data-theme="light"] .badge-card { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .badge-card:hover { box-shadow: 0 8px 25px rgba(108,92,231,0.1) !important; }
+        [data-theme="light"] .badge-card.earned { background: rgba(108,92,231,0.04) !important; border-color: rgba(108,92,231,0.3) !important; }
+        [data-theme="light"] .badge-name { color: #1a1a2e !important; }
+        [data-theme="light"] .badge-desc { color: #666 !important; }
+        [data-theme="light"] .badge-earned-count { color: #999 !important; }
+        [data-theme="light"] .leaderboard-list { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; }
+        [data-theme="light"] .leaderboard-row { border-bottom-color: rgba(0,0,0,0.06) !important; }
+        [data-theme="light"] .leaderboard-name { color: #333 !important; }
+        [data-theme="light"] .leaderboard-title { color: #6c5ce7 !important; }
+        [data-theme="light"] .showcase-tab { background: #f0f0f5 !important; border-color: rgba(0,0,0,0.1) !important; color: #666 !important; }
+        [data-theme="light"] .showcase-tab.active { background: rgba(108,92,231,0.15) !important; color: #6c5ce7 !important; }
+
+        @media (max-width: 768px) {
+            .showcase-container { padding: 5rem 1rem 2rem; }
+            .badge-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+        }
+    </style>
+    <meta property="og:title" content="Roblox Badge Showcase — Game Achievements Gallery | Game-Hub">
+    <meta property="og:description" content="Show off your Roblox badges and game achievements. Free Roblox badge showcase gallery for the developer community.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/showcase.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Badge Showcase — Game Achievements Gallery | Game-Hub">
+    <meta name="twitter:description" content="Show off your Roblox badges and game achievements. Free Roblox badge showcase gallery for the developer community.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="showcase-container">
+        <div class="showcase-header">
+            <h1 class="showcase-title">Badge Showcase</h1>
+            <p class="showcase-subtitle">Collect achievements as you learn, build, and contribute</p>
+        </div>
+
+        <div class="showcase-tabs">
+            <button class="showcase-tab active" onclick="switchShowcaseTab('badges')">All Badges</button>
+            <button class="showcase-tab" onclick="switchShowcaseTab('leaderboard')">Leaderboard</button>
+        </div>
+
+        <div id="badgesView">
+            <div class="badge-grid" id="badgeGrid">
+                <div class="showcase-loading">Loading achievements...</div>
+            </div>
+        </div>
+
+        <div id="leaderboardView" style="display:none;">
+            <div class="leaderboard-section">
+                <h3 class="leaderboard-title">Top Achievers</h3>
+                <div class="leaderboard-list" id="leaderboardList">
+                    <div class="leaderboard-empty">Loading leaderboard...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/challenges.html">Challenges</a>
+                <a href="/profile.html">Profile</a>
+                <a href="/dashboard.html">Dashboard</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        var allAchievements = [
+            { id: 'first_login', icon: '&#127942;', name: 'First Steps', description: 'Log in to Game - Hub for the first time', earnedCount: 0 },
+            { id: 'complete_course', icon: '&#127891;', name: 'Scholar', description: 'Complete your first learning course', earnedCount: 0 },
+            { id: 'five_courses', icon: '&#128218;', name: 'Bookworm', description: 'Complete 5 learning courses', earnedCount: 0 },
+            { id: 'first_challenge', icon: '&#9889;', name: 'Challenger', description: 'Solve your first code challenge', earnedCount: 0 },
+            { id: 'ten_challenges', icon: '&#128293;', name: 'On Fire', description: 'Solve 10 code challenges', earnedCount: 0 },
+            { id: 'all_challenges', icon: '&#127775;', name: 'Challenge Master', description: 'Complete all code challenges', earnedCount: 0 },
+            { id: 'first_snippet', icon: '&#128221;', name: 'Code Sharer', description: 'Submit your first code snippet', earnedCount: 0 },
+            { id: 'first_idea', icon: '&#128161;', name: 'Idea Spark', description: 'Submit your first idea on the Ideas Board', earnedCount: 0 },
+            { id: 'ten_votes', icon: '&#128077;', name: 'Voter', description: 'Cast 10 votes on community content', earnedCount: 0 },
+            { id: 'first_qa', icon: '&#10067;', name: 'Curious Mind', description: 'Ask your first question on the Q&A board', earnedCount: 0 },
+            { id: 'helpful_answer', icon: '&#9989;', name: 'Helpful', description: 'Have an answer accepted on the Q&A board', earnedCount: 0 },
+            { id: 'design_template', icon: '&#127912;', name: 'Designer', description: 'Create a design template', earnedCount: 0 },
+            { id: 'arcade_master', icon: '&#127918;', name: 'Arcade Pro', description: 'Achieve a high score in any arcade game', earnedCount: 0 },
+            { id: 'community_script', icon: '&#128187;', name: 'Contributor', description: 'Submit a community script', earnedCount: 0 },
+            { id: 'profile_complete', icon: '&#128100;', name: 'Identity', description: 'Complete your profile setup', earnedCount: 0 },
+            { id: 'week_streak', icon: '&#128170;', name: 'Dedicated', description: 'Visit Game - Hub 7 days in a row', earnedCount: 0 },
+            { id: 'first_bookmark', icon: '&#128278;', name: 'Collector', description: 'Bookmark your first item', earnedCount: 0 },
+            { id: 'playground_run', icon: '&#9654;', name: 'Experimenter', description: 'Run code in the playground for the first time', earnedCount: 0 },
+            { id: 'error_decode', icon: '&#128270;', name: 'Debugger', description: 'Decode your first error message', earnedCount: 0 },
+            { id: 'game_jam', icon: '&#127919;', name: 'Jam Participant', description: 'Submit an entry to a game jam', earnedCount: 0 }
+        ];
+
+        var userEarned = [];
+        var leaderboardData = [];
+
+        function switchShowcaseTab(tab) {
+            document.querySelectorAll('.showcase-tab').forEach(function(t) { t.classList.remove('active'); });
+            if (tab === 'badges') {
+                document.getElementById('badgesView').style.display = 'block';
+                document.getElementById('leaderboardView').style.display = 'none';
+                document.querySelectorAll('.showcase-tab')[0].classList.add('active');
+            } else {
+                document.getElementById('badgesView').style.display = 'none';
+                document.getElementById('leaderboardView').style.display = 'block';
+                document.querySelectorAll('.showcase-tab')[1].classList.add('active');
+            }
+        }
+
+        function renderBadges(achievements, earned) {
+            var grid = document.getElementById('badgeGrid');
+            grid.innerHTML = achievements.map(function(a) {
+                var isEarned = earned.indexOf(a.id) !== -1;
+                var cardClass = 'badge-card' + (isEarned ? ' earned' : (earned.length > 0 ? ' locked' : ''));
+                return '<div class="' + cardClass + '">' +
+                    (isEarned ? '<span class="badge-earned-label">Earned</span>' : '') +
+                    '<span class="badge-icon">' + a.icon + '</span>' +
+                    '<div class="badge-name">' + a.name + '</div>' +
+                    '<div class="badge-desc">' + a.description + '</div>' +
+                    '<div class="badge-earned-count">' + a.earnedCount + ' users earned this</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function renderLeaderboard(data) {
+            var list = document.getElementById('leaderboardList');
+            if (!data || data.length === 0) {
+                list.innerHTML = '<div class="leaderboard-empty">No leaderboard data available yet. Earn achievements to appear here!</div>';
+                return;
+            }
+            list.innerHTML = data.map(function(entry, i) {
+                var rankClass = 'leaderboard-rank';
+                if (i === 0) rankClass += ' gold';
+                else if (i === 1) rankClass += ' silver';
+                else if (i === 2) rankClass += ' bronze';
+                var avatarHtml = entry.avatar ? '<img src="' + entry.avatar + '" alt="" class="leaderboard-avatar">' : '';
+                return '<div class="leaderboard-row">' +
+                    '<span class="' + rankClass + '">#' + (i + 1) + '</span>' +
+                    avatarHtml +
+                    '<span class="leaderboard-name">' + (entry.displayName || entry.name || 'Player') + '</span>' +
+                    '<span class="leaderboard-score">' + entry.count + ' badges</span>' +
+                '</div>';
+            }).join('');
+        }
+
+        async function loadShowcase() {
+            try {
+                var res = await fetch('/api/showcase');
+                if (res.ok) {
+                    var data = await res.json();
+                    if (data.achievements) {
+                        data.achievements.forEach(function(serverA) {
+                            var local = allAchievements.find(function(a) { return a.id === serverA.id; });
+                            if (local) {
+                                local.earnedCount = serverA.earnedCount || 0;
+                            }
+                        });
+                    }
+                    if (data.userEarned) {
+                        userEarned = data.userEarned;
+                    }
+                    if (data.leaderboard) {
+                        leaderboardData = data.leaderboard;
+                    }
+                }
+            } catch {}
+
+            renderBadges(allAchievements, userEarned);
+            renderLeaderboard(leaderboardData);
+        }
+
+        loadShowcase();
+    </script>
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free Roblox game cost calculator. Estimate Robux spend, dev hours, asset costs, and total project budget for your Roblox game.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Game Cost Calculator — Estimate Robux & Dev Budget | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .calc-container { max-width: 1000px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .calc-header { text-align: center; margin-bottom: 2.5rem; }
+        .calc-header .section-title { margin-bottom: 0.5rem; }
+        .calc-subtitle { color: #888; font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .calc-note { color: #00cec9; font-size: 0.85rem; max-width: 600px; margin: 0.75rem auto 0; line-height: 1.6; background: rgba(0,206,201,0.08); border: 1px solid rgba(0,206,201,0.15); border-radius: 8px; padding: 0.8rem 1.2rem; }
+
+        .calc-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media (max-width: 768px) { .calc-layout { grid-template-columns: 1fr; } }
+
+        .calc-form { display: flex; flex-direction: column; gap: 1.5rem; }
+        .form-section { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.2rem 1.5rem; }
+        .form-section-title { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #a29bfe; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .form-group { margin-bottom: 0.8rem; }
+        .form-group label { display: block; color: #888; font-size: 0.82rem; margin-bottom: 0.3rem; }
+        .form-group select {
+            width: 100%; padding: 0.55rem 1rem; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff;
+            font-size: 0.88rem; font-family: 'Inter', sans-serif; outline: none; cursor: pointer;
+        }
+        .form-group select option { background: #1a1a2e; color: #fff; }
+        .form-group select:focus { border-color: rgba(108,92,231,0.5); }
+
+        .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+        @media (max-width: 500px) { .checkbox-grid { grid-template-columns: 1fr; } }
+        .checkbox-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+        .checkbox-item:hover { background: rgba(255,255,255,0.04); }
+        .checkbox-item input[type="checkbox"] { accent-color: #6c5ce7; width: 16px; height: 16px; cursor: pointer; }
+        .checkbox-item span { color: #bbb; font-size: 0.82rem; }
+
+        .slider-group { margin-bottom: 0.5rem; }
+        .slider-group label { display: flex; justify-content: space-between; color: #888; font-size: 0.82rem; margin-bottom: 0.5rem; }
+        .slider-group label span { color: #00cec9; font-weight: 600; }
+        .slider-group input[type="range"] {
+            width: 100%; height: 6px; -webkit-appearance: none; appearance: none;
+            background: rgba(255,255,255,0.1); border-radius: 3px; outline: none;
+        }
+        .slider-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9); cursor: pointer;
+        }
+
+        /* Results panel */
+        .results-panel { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.2rem; }
+        .result-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.2rem 1.5rem; }
+        .result-card-title { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #a29bfe; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .total-range { text-align: center; margin-bottom: 0.5rem; }
+        .total-label { color: #888; font-size: 0.8rem; margin-bottom: 0.3rem; }
+        .total-value { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: #fff; }
+        .total-value .free { color: #00cec9; }
+        .total-subtext { color: #666; font-size: 0.78rem; margin-top: 0.3rem; }
+
+        .breakdown-item { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .breakdown-item:last-child { border-bottom: none; }
+        .breakdown-label { color: #bbb; font-size: 0.85rem; }
+        .breakdown-value { color: #e0e0e0; font-size: 0.85rem; font-weight: 600; }
+        .breakdown-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-top: 0.3rem; }
+        .breakdown-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #6c5ce7, #00cec9); transition: width 0.5s ease; }
+
+        .free-alt { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .free-alt:last-child { border-bottom: none; }
+        .free-alt-icon { color: #00cec9; font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
+        .free-alt-text { flex: 1; }
+        .free-alt-paid { color: #888; font-size: 0.78rem; text-decoration: line-through; }
+        .free-alt-free { color: #00cec9; font-size: 0.82rem; font-weight: 600; }
+        .free-alt-desc { color: #666; font-size: 0.75rem; margin-top: 0.15rem; }
+
+        .tip-item { color: #bbb; font-size: 0.82rem; line-height: 1.6; padding: 0.3rem 0; padding-left: 0.8rem; border-left: 2px solid rgba(108,92,231,0.3); margin-bottom: 0.5rem; }
+
+        .diy-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; }
+        .diy-check { color: #00b894; font-weight: bold; }
+        .diy-text { color: #bbb; font-size: 0.82rem; }
+        /* Light theme overrides */
+        [data-theme="light"] .calc-subtitle { color: #666; }
+        [data-theme="light"] .form-section { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .form-group label { color: #666; }
+        [data-theme="light"] .form-group select { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+        [data-theme="light"] .form-group select option { background: #fff; color: #1a1a2e; }
+        [data-theme="light"] .checkbox-item:hover { background: rgba(0,0,0,0.03); }
+        [data-theme="light"] .checkbox-item span { color: #444; }
+        [data-theme="light"] .slider-group label { color: #666; }
+        [data-theme="light"] .slider-group input[type="range"] { background: rgba(0,0,0,0.08); }
+        [data-theme="light"] .result-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .total-label { color: #666; }
+        [data-theme="light"] .total-value { color: #1a1a2e; }
+        [data-theme="light"] .total-subtext { color: #777; }
+        [data-theme="light"] .breakdown-item { border-bottom-color: rgba(0,0,0,0.06); }
+        [data-theme="light"] .breakdown-label { color: #444; }
+        [data-theme="light"] .breakdown-value { color: #1a1a2e; }
+        [data-theme="light"] .breakdown-bar { background: rgba(0,0,0,0.06); }
+        [data-theme="light"] .free-alt { border-bottom-color: rgba(0,0,0,0.06); }
+        [data-theme="light"] .free-alt-paid { color: #999; }
+        [data-theme="light"] .free-alt-desc { color: #777; }
+        [data-theme="light"] .tip-item { color: #444; border-left-color: rgba(108,92,231,0.4); }
+        [data-theme="light"] .diy-text { color: #444; }
+    </style>
+    <meta property="og:title" content="Roblox Game Cost Calculator — Estimate Robux & Dev Budget | Game-Hub">
+    <meta property="og:description" content="Free Roblox game cost calculator. Estimate Robux spend, dev hours, asset costs, and total project budget for your Roblox game.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/cost-calculator.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Game Cost Calculator — Estimate Robux & Dev Budget | Game-Hub">
+    <meta name="twitter:description" content="Free Roblox game cost calculator. Estimate Robux spend, dev hours, asset costs, and total project budget for your Roblox game.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="calc-container">
+        <div class="calc-header">
+            <h1 class="section-title">Cost Calculator</h1>
+            <p class="calc-subtitle">Estimate how much your Roblox game will cost to make</p>
+            <p class="calc-note">Most Roblox games can be made entirely for FREE. This calculator helps you understand where costs come from and how to avoid them.</p>
+        </div>
+
+        <div class="calc-layout">
+            <!-- Left: Form -->
+            <div class="calc-form">
+                <div class="form-section">
+                    <div class="form-section-title">Game Type</div>
+                    <div class="form-group">
+                        <label>What kind of game are you making?</label>
+                        <select id="gameType" onchange="recalculate()">
+                            <option value="obby">Obby</option>
+                            <option value="tycoon">Tycoon</option>
+                            <option value="simulator" selected>Simulator</option>
+                            <option value="rpg">RPG</option>
+                            <option value="fps">FPS / Combat</option>
+                            <option value="social">Social / Hangout</option>
+                            <option value="custom">Custom / Complex</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Team Size</div>
+                    <div class="form-group">
+                        <label>How many people are working on this?</label>
+                        <select id="teamSize" onchange="recalculate()">
+                            <option value="solo" selected>Solo (just me)</option>
+                            <option value="small">Small team (2-3 people)</option>
+                            <option value="medium">Medium team (4-6 people)</option>
+                            <option value="large">Large team (7+ people)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Features</div>
+                    <div class="checkbox-grid" id="featuresGrid">
+                        <label class="checkbox-item"><input type="checkbox" value="custom_ui" onchange="recalculate()"><span>Custom UI</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="datastore" onchange="recalculate()"><span>DataStore Saving</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="combat" onchange="recalculate()"><span>Combat System</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="inventory" onchange="recalculate()"><span>Inventory System</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="shop" onchange="recalculate()"><span>Shop / Gamepasses</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="models" onchange="recalculate()"><span>Custom Models</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="animations" onchange="recalculate()"><span>Animations</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="sound" onchange="recalculate()"><span>Sound Effects</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="anticheat" onchange="recalculate()"><span>Anti-cheat</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="mobile" onchange="recalculate()"><span>Mobile Support</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="vip" onchange="recalculate()"><span>VIP Servers</span></label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Development Time</div>
+                    <div class="slider-group">
+                        <label>Estimated timeline <span id="timeDisplay">3 months</span></label>
+                        <input type="range" id="devTime" min="1" max="12" value="3" oninput="updateTimeDisplay(); recalculate();">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Monetization</div>
+                    <div class="form-group">
+                        <label>How will you monetize?</label>
+                        <select id="monetization" onchange="recalculate()">
+                            <option value="none">None (free to play, no purchases)</option>
+                            <option value="gamepasses">Gamepasses only</option>
+                            <option value="devproducts" selected>Developer Products (in-game currency)</option>
+                            <option value="robux">Full Robux shop</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Results -->
+            <div class="results-panel" id="resultsPanel">
+                <div class="result-card">
+                    <div class="result-card-title">Estimated Total Cost</div>
+                    <div class="total-range">
+                        <div class="total-label">If you hire freelancers for everything:</div>
+                        <div class="total-value" id="totalCost">$150 - $600</div>
+                        <div class="total-subtext" id="totalNote">But you can do most of this for free!</div>
+                    </div>
+                    <div class="total-range" style="margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid rgba(255,255,255,0.06);">
+                        <div class="total-label">If you learn and do it yourself:</div>
+                        <div class="total-value"><span class="free">$0</span> - <span id="diyMax">$50</span></div>
+                        <div class="total-subtext">Only pay for optional assets you cannot make</div>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-card-title">Cost Breakdown</div>
+                    <div id="breakdownList"></div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-card-title">Free Alternatives</div>
+                    <div id="freeAltList"></div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-card-title">Tips to Save Money</div>
+                    <div id="tipsList"></div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-card-title">What You Can Do Yourself for Free</div>
+                    <div id="diyList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    // Base costs by game type (low, high) in USD for full freelancer hiring
+    const GAME_TYPE_COSTS = {
+        obby:      { scripting: [30, 100],  building: [20, 80],   ui: [10, 40],  sound: [0, 20],  testing: [0, 15],  marketing: [0, 20] },
+        tycoon:    { scripting: [60, 200],  building: [30, 120],  ui: [20, 60],  sound: [5, 25],  testing: [5, 20],  marketing: [0, 30] },
+        simulator: { scripting: [80, 300],  building: [40, 150],  ui: [25, 80],  sound: [5, 30],  testing: [10, 30], marketing: [0, 40] },
+        rpg:       { scripting: [150, 500], building: [80, 300],  ui: [40, 120], sound: [15, 50], testing: [15, 50], marketing: [10, 50] },
+        fps:       { scripting: [120, 400], building: [60, 200],  ui: [30, 80],  sound: [15, 50], testing: [15, 50], marketing: [10, 40] },
+        social:    { scripting: [30, 120],  building: [30, 120],  ui: [15, 50],  sound: [5, 25],  testing: [0, 15],  marketing: [0, 20] },
+        custom:    { scripting: [100, 500], building: [60, 250],  ui: [30, 100], sound: [10, 40], testing: [10, 40], marketing: [10, 50] }
+    };
+
+    // Feature cost additions (low, high)
+    const FEATURE_COSTS = {
+        custom_ui:  { scripting: [10, 30],  ui: [15, 50] },
+        datastore:  { scripting: [15, 50] },
+        combat:     { scripting: [30, 100], sound: [5, 15] },
+        inventory:  { scripting: [20, 60],  ui: [10, 30] },
+        shop:       { scripting: [20, 70],  ui: [10, 30] },
+        models:     { building: [30, 150] },
+        animations: { building: [20, 80] },
+        sound:      { sound: [10, 40] },
+        anticheat:  { scripting: [25, 100] },
+        mobile:     { scripting: [10, 40],  ui: [10, 30] },
+        vip:        { scripting: [5, 20] }
+    };
+
+    // Team size multipliers
+    const TEAM_MULTIPLIERS = {
+        solo: 1.0,
+        small: 0.6,   // cost per person drops but total stays about same
+        medium: 0.45,
+        large: 0.35
+    };
+
+    // Time multiplier: longer projects cost more
+    function timeMultiplier(months) {
+        if (months <= 1) return 0.5;
+        if (months <= 3) return 1.0;
+        if (months <= 6) return 1.5;
+        return 2.0;
+    }
+
+    // Monetization adds some design/scripting cost
+    const MONETIZATION_COSTS = {
+        none:        { scripting: [0, 0],  ui: [0, 0] },
+        gamepasses:  { scripting: [5, 20], ui: [5, 15] },
+        devproducts: { scripting: [15, 50], ui: [10, 30] },
+        robux:       { scripting: [25, 80], ui: [15, 40] }
+    };
+
+    const FREE_ALTERNATIVES = {
+        scripting: {
+            paid: "Hire a scripter ($5-50/hr)",
+            free: "Learn Luau yourself",
+            desc: "Free tutorials on DevForum, YouTube, and our Learn page"
+        },
+        building: {
+            paid: "Hire a builder ($5-30/hr)",
+            free: "Build in Roblox Studio",
+            desc: "Studio has free modeling tools. Use free models from the Toolbox"
+        },
+        ui: {
+            paid: "Hire a UI designer ($10-40/hr)",
+            free: "Design UI in Studio",
+            desc: "Studio UI editor is free. Copy layouts from open-source games"
+        },
+        sound: {
+            paid: "Buy sound packs ($5-40)",
+            free: "Use free sounds",
+            desc: "Roblox has a free sound library. Also try freesound.org (CC0)"
+        },
+        testing: {
+            paid: "Hire QA testers ($5-20/hr)",
+            free: "Test with friends",
+            desc: "Invite friends to playtest. Use Studio's built-in testing tools"
+        },
+        marketing: {
+            paid: "Pay for ads/promotion ($10-50+)",
+            free: "Grow organically",
+            desc: "Post on social media, DevForum, Discord servers for free"
+        }
+    };
+
+    const CATEGORY_LABELS = {
+        scripting: "Scripting",
+        building: "Building / Modeling",
+        ui: "UI Design",
+        sound: "Sound / Music",
+        testing: "Testing / QA",
+        marketing: "Marketing"
+    };
+
+    function getCheckedFeatures() {
+        const checkboxes = document.querySelectorAll('#featuresGrid input[type="checkbox"]:checked');
+        return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    function updateTimeDisplay() {
+        const val = document.getElementById('devTime').value;
+        document.getElementById('timeDisplay').textContent = val + (val === '1' ? ' month' : ' months');
+    }
+
+    function recalculate() {
+        const gameType = document.getElementById('gameType').value;
+        const teamSize = document.getElementById('teamSize').value;
+        const features = getCheckedFeatures();
+        const months = parseInt(document.getElementById('devTime').value);
+        const monetization = document.getElementById('monetization').value;
+
+        // Calculate costs per category
+        const costs = {};
+        const categories = ['scripting', 'building', 'ui', 'sound', 'testing', 'marketing'];
+
+        for (const cat of categories) {
+            const base = GAME_TYPE_COSTS[gameType][cat] || [0, 0];
+            costs[cat] = [base[0], base[1]];
+        }
+
+        // Add feature costs
+        for (const feat of features) {
+            const fc = FEATURE_COSTS[feat];
+            if (fc) {
+                for (const cat in fc) {
+                    if (costs[cat]) {
+                        costs[cat][0] += fc[cat][0];
+                        costs[cat][1] += fc[cat][1];
+                    }
+                }
+            }
+        }
+
+        // Add monetization costs
+        const mc = MONETIZATION_COSTS[monetization];
+        if (mc) {
+            for (const cat in mc) {
+                if (costs[cat]) {
+                    costs[cat][0] += mc[cat][0];
+                    costs[cat][1] += mc[cat][1];
+                }
+            }
+        }
+
+        // Apply time multiplier
+        const timeMult = timeMultiplier(months);
+        for (const cat of categories) {
+            costs[cat][0] = Math.round(costs[cat][0] * timeMult);
+            costs[cat][1] = Math.round(costs[cat][1] * timeMult);
+        }
+
+        // Team multiplier affects what you would pay (solo = full cost, team = shared labor)
+        const teamMult = TEAM_MULTIPLIERS[teamSize];
+
+        // Total
+        let totalLow = 0, totalHigh = 0;
+        let maxCatHigh = 0;
+        for (const cat of categories) {
+            totalLow += costs[cat][0];
+            totalHigh += costs[cat][1];
+            if (costs[cat][1] > maxCatHigh) maxCatHigh = costs[cat][1];
+        }
+
+        // Team multiplier: with a team, you do more yourself
+        totalLow = Math.round(totalLow * teamMult);
+        totalHigh = Math.round(totalHigh * teamMult);
+
+        // DIY max: only things hard to do yourself (models, sound, marketing)
+        let diyMax = 0;
+        if (features.includes('models')) diyMax += 20;
+        if (features.includes('sound')) diyMax += 10;
+        if (features.includes('animations')) diyMax += 15;
+        diyMax = Math.round(diyMax * timeMult * 0.3);
+
+        // Update total display
+        document.getElementById('totalCost').textContent = '$' + totalLow + ' - $' + totalHigh;
+        document.getElementById('diyMax').textContent = '$' + diyMax;
+
+        if (totalHigh === 0) {
+            document.getElementById('totalNote').textContent = 'This project is completely free to make!';
+        } else if (totalHigh < 100) {
+            document.getElementById('totalNote').textContent = 'Very affordable - and you can do it all for free!';
+        } else if (totalHigh < 500) {
+            document.getElementById('totalNote').textContent = 'But you can do most of this for free with learning!';
+        } else {
+            document.getElementById('totalNote').textContent = 'Sounds expensive, but almost all of it can be done free!';
+        }
+
+        // Breakdown
+        const breakdownEl = document.getElementById('breakdownList');
+        breakdownEl.innerHTML = '';
+        for (const cat of categories) {
+            const low = Math.round(costs[cat][0] * teamMult);
+            const high = Math.round(costs[cat][1] * teamMult);
+            if (high === 0 && low === 0) continue;
+            const pct = totalHigh > 0 ? Math.round((high / totalHigh) * 100) : 0;
+            breakdownEl.innerHTML += `
+                <div class="breakdown-item">
+                    <span class="breakdown-label">${CATEGORY_LABELS[cat]}</span>
+                    <span class="breakdown-value">$${low} - $${high}</span>
+                </div>
+                <div class="breakdown-bar"><div class="breakdown-fill" style="width: ${pct}%"></div></div>
+            `;
+        }
+
+        // Free alternatives
+        const freeAltEl = document.getElementById('freeAltList');
+        freeAltEl.innerHTML = '';
+        for (const cat of categories) {
+            const high = Math.round(costs[cat][1] * teamMult);
+            if (high === 0) continue;
+            const alt = FREE_ALTERNATIVES[cat];
+            freeAltEl.innerHTML += `
+                <div class="free-alt">
+                    <div class="free-alt-icon">&#10003;</div>
+                    <div class="free-alt-text">
+                        <div class="free-alt-paid">${alt.paid}</div>
+                        <div class="free-alt-free">${alt.free}</div>
+                        <div class="free-alt-desc">${alt.desc}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Tips
+        const tipsEl = document.getElementById('tipsList');
+        const tips = [];
+        tips.push("Learn Luau scripting from free tutorials - it is the single biggest cost saver.");
+        tips.push("Use Roblox Studio's built-in tools for building, UI, and terrain. They are free and powerful.");
+        if (features.includes('models')) {
+            tips.push("Browse the free Toolbox models before paying for custom ones. Many high-quality models are free.");
+        }
+        if (features.includes('sound')) {
+            tips.push("Roblox's audio library has thousands of free sounds. Check freesound.org for CC0 audio.");
+        }
+        if (months > 3) {
+            tips.push("Start with a minimum viable product (MVP) and add features over time, instead of building everything at once.");
+        }
+        if (teamSize === 'solo') {
+            tips.push("Join Roblox development Discord servers to find collaborators who will work for rev-share (no upfront cost).");
+        }
+        if (features.includes('anticheat')) {
+            tips.push("Basic anti-cheat (server-side validation) is free to implement yourself. Only pay for advanced solutions.");
+        }
+        tips.push("Use open-source modules from the DevForum - many developers share their code for free.");
+        if (monetization !== 'none') {
+            tips.push("Set up monetization yourself using Roblox's built-in gamepass/product system. No need to hire someone for this.");
+        }
+
+        tipsEl.innerHTML = tips.map(t => `<div class="tip-item">${t}</div>`).join('');
+
+        // DIY section
+        const diyEl = document.getElementById('diyList');
+        const diyItems = [
+            "Scripting - Learn Luau from free resources (our Learn page, DevForum, YouTube)",
+            "Building - Model directly in Roblox Studio using parts and meshes",
+            "UI Design - Use Studio's UI editor with frames, labels, and buttons",
+            "Game Design - Plan your game with free tools like pen and paper or Google Docs",
+            "Testing - Playtest in Studio, invite friends for feedback",
+            "Publishing - Publishing to Roblox is completely free",
+            "Gamepasses - Create and configure through the Roblox website for free",
+            "DataStore - Built into Roblox at no cost, just needs scripting knowledge"
+        ];
+        if (features.includes('mobile')) {
+            diyItems.push("Mobile Support - Use Studio's device emulator to test and adjust UI scaling");
+        }
+        if (features.includes('vip')) {
+            diyItems.push("VIP Servers - Enable through game settings, no scripting required");
+        }
+
+        diyEl.innerHTML = diyItems.map(item => `
+            <div class="diy-item">
+                <span class="diy-check">&#10003;</span>
+                <span class="diy-text">${item}</span>
+            </div>
+        `).join('');
+    }
+
+    // Initial calculation
+    recalculate();
+    </script>
+</body>
+</html>

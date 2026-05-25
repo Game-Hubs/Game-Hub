@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="description" content="Free Roblox developer tools, Lua tutorials, code snippets, GUI designer and community. Everything Roblox devs need in one place.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Game Hub">
+    <title>Game-Hub — Free Roblox Game Development Tools, Tutorials & Community</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <meta property="og:title" content="Game-Hub — Free Roblox Game Development Tools, Tutorials & Community">
+    <meta property="og:description" content="Free Roblox developer tools, Lua tutorials, code snippets, GUI designer and community. Everything Roblox devs need in one place.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Game-Hub — Free Roblox Game Development Tools, Tutorials & Community">
+    <meta name="twitter:description" content="Free Roblox developer tools, Lua tutorials, code snippets, GUI designer and community. Everything Roblox devs need in one place.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Game - Hub",
+      "alternateName": "GameHubs",
+      "url": "https://gamehubsofficial.com/",
+      "logo": "https://gamehubsofficial.com/logo.webp",
+      "sameAs": [
+        "https://www.youtube.com/channel/UCFYuc-1Y--khjOofJEPAaxg",
+        "https://www.roblox.com/communities/1101700227"
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Game - Hub",
+      "alternateName": "GameHubs",
+      "url": "https://gamehubsofficial.com/",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Game - Hub",
+        "url": "https://gamehubsofficial.com/"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "Game - Hub site sections",
+      "itemListElement": [
+        { "@type": "SiteNavigationElement", "position": 1, "name": "Tutorials",   "url": "https://gamehubsofficial.com/tutorials.html" },
+        { "@type": "SiteNavigationElement", "position": 2, "name": "Docs",        "url": "https://gamehubsofficial.com/docs.html" },
+        { "@type": "SiteNavigationElement", "position": 3, "name": "Learn",       "url": "https://gamehubsofficial.com/learn.html" },
+        { "@type": "SiteNavigationElement", "position": 4, "name": "Design",      "url": "https://gamehubsofficial.com/design.html" },
+        { "@type": "SiteNavigationElement", "position": 5, "name": "Play",        "url": "https://gamehubsofficial.com/play.html" },
+        { "@type": "SiteNavigationElement", "position": 6, "name": "Ideas",       "url": "https://gamehubsofficial.com/ideas.html" },
+        { "@type": "SiteNavigationElement", "position": 7, "name": "Commissions", "url": "https://gamehubsofficial.com/commissions.html" },
+        { "@type": "SiteNavigationElement", "position": 8, "name": "Claude AI",   "url": "https://gamehubsofficial.com/chatbot.html" }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <span class="brand-text">Game - Hub</span>
+        </div>
+        <div class="nav-links">
+            <a href="#home" class="nav-link active">Home</a>
+            <a href="#games" class="nav-link">Games</a>
+            <a href="#events" class="nav-link">Events</a>
+            <a href="#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-particles"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">GAME - HUB</h1>
+            <p class="hero-subtitle">Your gateway to immersive Roblox experiences</p>
+            <div class="hero-stats">
+                <div class="stat-box">
+                    <span class="stat-number" id="memberCount">--</span>
+                    <span class="stat-label">Members</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="gameCount">2</span>
+                    <span class="stat-label">Games</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="eventCount">0</span>
+                    <span class="stat-label">Upcoming Events</span>
+                </div>
+            </div>
+            <div class="hero-about">
+                <h2 class="hero-about-title">About Us</h2>
+                <p class="hero-about-desc">Game - Hub is a gaming community founded by <strong>MonoMagic1</strong> in 2026. Our mission is to create fun, free-to-play Roblox games and build a welcoming community of players and developers around them.</p>
+                <h2 class="hero-about-title" style="margin-top:1.5rem;">Core Values</h2>
+                <div class="hero-about-grid">
+                    <div class="hero-about-card">
+                        <div class="hero-about-icon">🛡️</div>
+                        <h3>Safe Atmosphere</h3>
+                        <p>For all players, we aim to create a safe and enjoyable atmosphere that brings them joy.</p>
+                    </div>
+                    <div class="hero-about-card">
+                        <div class="hero-about-icon">🎮</div>
+                        <h3>Free To Play</h3>
+                        <p>We value free, easy-to-play games that allow all, not just the rich, to play and find joy in our games.</p>
+                    </div>
+                    <div class="hero-about-card">
+                        <div class="hero-about-icon">💬</div>
+                        <h3>Player Feedback</h3>
+                        <p>We value our community's support and feedback. We have people both in-game and online reading and responding to you.</p>
+                    </div>
+                    <div class="hero-about-card">
+                        <div class="hero-about-icon">💻</div>
+                        <h3>Learn to Code</h3>
+                        <p>We believe coding should be accessible to everyone. We provide free courses, tools, and resources to help you start building.</p>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+                <a href="https://www.roblox.com/groups" target="_blank" class="btn btn-primary">Join the Group</a>
+                <a href="/commissions.html" class="btn btn-primary" style="background:linear-gradient(135deg,#00cec9,#6c5ce7);">Commissions</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Game of the Week -->
+    <div id="gotwContainer" style="display:none;"></div>
+
+    <!-- Weekly Tip -->
+    <div style="max-width:800px; margin:1.5rem auto; padding:0 2rem; position:relative; z-index:1;">
+        <div id="weeklyTip" style="background:linear-gradient(135deg, rgba(108,92,231,0.1), rgba(0,206,201,0.1)); border:1px solid rgba(108,92,231,0.2); border-radius:12px; padding:1.2rem 1.5rem; display:flex; align-items:center; gap:1rem;">
+            <span style="font-size:1.8rem; flex-shrink:0;">&#128161;</span>
+            <div>
+                <div style="font-family:'Orbitron',sans-serif; font-size:0.7rem; color:#00cec9; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.3rem;">Tip of the Week</div>
+                <div id="tipText" style="color:#ccc; font-size:0.9rem; line-height:1.5;"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+    (function() {
+        var tips = [
+            'Use <code>task.wait()</code> instead of <code>wait()</code> — it\'s more precise and the modern Luau standard.',
+            'Wrap DataStore calls in <code>pcall()</code> to prevent your game from breaking when Roblox servers hiccup.',
+            'Use <code>CollectionService</code> tags instead of naming conventions to group similar objects. It\'s faster and cleaner.',
+            'Always validate RemoteEvent data on the server — never trust the client. Exploiters can send anything.',
+            'Use <code>Debris:AddItem(part, 5)</code> to auto-clean temporary parts after 5 seconds. Prevents memory leaks.',
+            'Store your game\'s settings in a ModuleScript so you can change values in one place instead of hunting through scripts.',
+            'Use <code>:Clone()</code> on a template object instead of creating new instances from scratch — it\'s much faster.',
+            'Profile your game with the MicroProfiler (Ctrl+F6 in Studio) to find what\'s actually causing lag.',
+            'Keep your client and server scripts separate — use ServerScriptService for server, StarterPlayerScripts for client.',
+            'Use <code>RunService.Heartbeat</code> for smooth animations instead of <code>while true</code> loops with <code>wait()</code>.',
+            'The <code>#</code> operator only counts array-style tables. Use a manual count or loop for dictionaries.',
+            'Test your game on mobile early — touch controls and small screens catch many design issues.',
+        ];
+        var weekNum = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
+        var tip = tips[weekNum % tips.length];
+        var el = document.getElementById('tipText');
+        if (el) el.innerHTML = tip;
+    })();
+    </script>
+
+    <!-- Games Section -->
+    <section id="games" class="section">
+        <h2 class="section-title">Our Games</h2>
+        <div class="games-grid">
+            <div class="game-card">
+                <div class="game-banner">
+                    <div class="game-banner-bg freeform-bg"></div>
+                </div>
+                <div class="game-info">
+                    <h3>FreeForm</h3>
+                    <p>A creative sandbox where you can build, explore, and express yourself freely.</p>
+                    <div class="game-tags">
+                        <span class="tag">Sandbox</span>
+                        <span class="tag">Creative</span>
+                        <span class="tag">Building</span>
+                    </div>
+                    <a href="https://www.roblox.com/games/102861599388142" target="_blank" class="btn btn-play">Play Now</a>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <div class="game-banner">
+                    <div class="game-banner-bg dronewars-bg"></div>
+                </div>
+                <div class="game-info">
+                    <h3>Drone Wars</h3>
+                    <p>Take to the skies in intense drone combat. Outmaneuver and outgun your opponents.</p>
+                    <div class="game-tags">
+                        <span class="tag">Combat</span>
+                        <span class="tag">PvP</span>
+                        <span class="tag">Action</span>
+                    </div>
+                    <div class="game-data-panel" data-universe="9725411399"></div>
+                    <div class="player-stats-panel" data-universe="9725411399"></div>
+                    <a href="https://www.roblox.com/games/108751123143574" target="_blank" class="btn btn-play">Play Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events Section -->
+    <section id="events" class="section section-dark">
+        <h2 class="section-title">Events</h2>
+        <div class="events-container">
+            <div class="events-list" id="eventsList">
+                <!-- Events loaded dynamically -->
+            </div>
+            <div class="no-events" id="noEvents">
+                <div class="no-events-icon">📅</div>
+                <p>No upcoming events scheduled</p>
+                <p class="sub">Check back soon!</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Tools Section -->
+    <section id="tools" class="section">
+        <h2 class="section-title">Tools</h2>
+        <p class="section-desc">Handy generators for Roblox game development</p>
+        <div class="tools-grid">
+
+            <div class="tool-card">
+                <div class="tool-icon">🎤</div>
+                <h3>Voice Changer <span style="background:#ffaa00;color:#1a1a2e;padding:0.1rem 0.4rem;border-radius:4px;font-size:0.65rem;font-weight:800;letter-spacing:0.5px;margin-left:0.4rem;font-family:'Orbitron',sans-serif;">BETA</span></h3>
+                <p class="tool-desc">8 live effects (Robot, Echo, Radio, Demon...). Hear yourself transformed, record & download.</p>
+                <a href="/voice.html" class="btn btn-tool" style="display:inline-block;text-decoration:none;text-align:center;">Open Voice Changer</a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">💡</div>
+                <h3>Game Idea Generator</h3>
+                <p class="tool-desc">Pick a theme and get a unique game concept</p>
+                <select id="themeSelect" class="tool-select">
+                    <option value="">Random Theme</option>
+                    <option value="Abandoned Mall">Abandoned Mall</option>
+                    <option value="Alien Planet">Alien Planet</option>
+                    <option value="Ancient Egypt">Ancient Egypt</option>
+                    <option value="Arctic">Arctic</option>
+                    <option value="Candy World">Candy World</option>
+                    <option value="Cloud Kingdom">Cloud Kingdom</option>
+                    <option value="Crystal Caves">Crystal Caves</option>
+                    <option value="Cyberpunk">Cyberpunk</option>
+                    <option value="Deep Space Station">Deep Space Station</option>
+                    <option value="Desert Ruins">Desert Ruins</option>
+                    <option value="Dinosaur Era">Dinosaur Era</option>
+                    <option value="Dream World">Dream World</option>
+                    <option value="Enchanted Forest">Enchanted Forest</option>
+                    <option value="Fantasy">Fantasy</option>
+                    <option value="Floating Fortress">Floating Fortress</option>
+                    <option value="Haunted">Haunted</option>
+                    <option value="Haunted Carnival">Haunted Carnival</option>
+                    <option value="Hospital">Hospital</option>
+                    <option value="Jungle">Jungle</option>
+                    <option value="Medieval">Medieval</option>
+                    <option value="Neon City">Neon City</option>
+                    <option value="Parallel Universe">Parallel Universe</option>
+                    <option value="Pirate">Pirate</option>
+                    <option value="Post-Apocalyptic">Post-Apocalyptic</option>
+                    <option value="Prison">Prison</option>
+                    <option value="Robot Factory">Robot Factory</option>
+                    <option value="Samurai">Samurai</option>
+                    <option value="School">School</option>
+                    <option value="Sky Islands">Sky Islands</option>
+                    <option value="Space">Space</option>
+                    <option value="Steampunk">Steampunk</option>
+                    <option value="Sunken City">Sunken City</option>
+                    <option value="Time Travel">Time Travel</option>
+                    <option value="Toy World">Toy World</option>
+                    <option value="Underground Bunker">Underground Bunker</option>
+                    <option value="Underwater">Underwater</option>
+                    <option value="Viking">Viking</option>
+                    <option value="Volcanic">Volcanic</option>
+                    <option value="Wild West">Wild West</option>
+                    <option value="Zombie Wasteland">Zombie Wasteland</option>
+                </select>
+                <div class="tool-output" id="ideaOutput"></div>
+                <button class="btn btn-tool" onclick="generateIdea()">Generate Idea</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">🏷️</div>
+                <h3>Game Name Generator</h3>
+                <p class="tool-desc">Describe your game and get name suggestions</p>
+                <input type="text" id="nameDesc" class="tool-input" placeholder="e.g. a space shooter with drones" autocomplete="off">
+                <div class="tool-output" id="nameOutput"></div>
+                <button class="btn btn-tool" onclick="generateName()">Generate Names</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">🎭</div>
+                <h3>Genre Mashup</h3>
+                <p class="tool-desc">Combine two random genres for a unique game concept</p>
+                <div class="tool-output" id="genreOutput"></div>
+                <button class="btn btn-tool" onclick="generateGenreMashup()">Mashup</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">🎨</div>
+                <h3>Color Picker</h3>
+                <p class="tool-desc">Pick a color and get Luau Color3 code</p>
+                <input type="color" id="colorPicker" class="tool-input" value="#6c5ce7" style="height:40px; padding:2px; cursor:pointer;">
+                <div class="tool-output" id="colorOutput"></div>
+                <button class="btn btn-tool" onclick="generateColor()">Get Code</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">🔧</div>
+                <h3>CFrame Builder</h3>
+                <p class="tool-desc">Generate CFrame constructor code from position and rotation</p>
+                <label class="tool-label">Position (X, Y, Z)</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; margin-bottom:0.5rem;">
+                    <input type="number" id="cfX" class="tool-input" placeholder="X" value="0">
+                    <input type="number" id="cfY" class="tool-input" placeholder="Y" value="5">
+                    <input type="number" id="cfZ" class="tool-input" placeholder="Z" value="0">
+                </div>
+                <label class="tool-label">Rotation (degrees)</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem;">
+                    <input type="number" id="cfRX" class="tool-input" placeholder="RotX" value="0">
+                    <input type="number" id="cfRY" class="tool-input" placeholder="RotY" value="0">
+                    <input type="number" id="cfRZ" class="tool-input" placeholder="RotZ" value="0">
+                </div>
+                <div class="tool-output" id="cframeOutput"></div>
+                <button class="btn btn-tool" onclick="generateCFrame()">Generate</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">✨</div>
+                <h3>Tween Generator</h3>
+                <p class="tool-desc">Generate TweenService code with custom easing</p>
+                <label class="tool-label">Easing Style</label>
+                <select id="tweenStyle" class="tool-select">
+                    <option value="Enum.EasingStyle.Quad">Quad</option>
+                    <option value="Enum.EasingStyle.Linear">Linear</option>
+                    <option value="Enum.EasingStyle.Sine">Sine</option>
+                    <option value="Enum.EasingStyle.Back">Back</option>
+                    <option value="Enum.EasingStyle.Bounce">Bounce</option>
+                    <option value="Enum.EasingStyle.Elastic">Elastic</option>
+                    <option value="Enum.EasingStyle.Exponential">Exponential</option>
+                    <option value="Enum.EasingStyle.Cubic">Cubic</option>
+                </select>
+                <label class="tool-label">Easing Direction</label>
+                <select id="tweenDir" class="tool-select" style="margin-top:0.5rem;">
+                    <option value="Enum.EasingDirection.Out">Out</option>
+                    <option value="Enum.EasingDirection.In">In</option>
+                    <option value="Enum.EasingDirection.InOut">InOut</option>
+                </select>
+                <label class="tool-label">Duration (seconds)</label>
+                <input type="number" id="tweenDur" class="tool-input" placeholder="Duration (seconds)" value="1" min="0.1" step="0.1" style="margin-top:0.5rem;">
+                <label class="tool-label">Property to Tween</label>
+                <input type="text" id="tweenProp" class="tool-input" placeholder="Property (e.g. Position)" value="Position" style="margin-top:0.5rem;">
+                <div class="tool-output" id="tweenOutput" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem;"></div>
+                <button class="btn btn-tool" onclick="generateTween()">Generate</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📡</div>
+                <h3>RemoteEvent Template</h3>
+                <p class="tool-desc">Get client/server RemoteEvent boilerplate</p>
+                <label class="tool-label">Remote Name</label>
+                <input type="text" id="remoteName" class="tool-input" placeholder="Remote name (e.g. BuyItem)" value="BuyItem">
+                <label class="tool-label">Direction</label>
+                <select id="remoteDir" class="tool-select" style="margin-top:0.5rem;">
+                    <option value="client-to-server">Client to Server</option>
+                    <option value="server-to-client">Server to Client</option>
+                </select>
+                <div class="tool-output" id="remoteOutput" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem;"></div>
+                <button class="btn btn-tool" onclick="generateRemote()">Generate</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">💰</div>
+                <h3>Economy Calculator</h3>
+                <p class="tool-desc">Check if your game economy is balanced</p>
+                <label class="tool-label">Coins earned per minute</label>
+                <input type="number" id="econRate" class="tool-input" placeholder="e.g. 10" value="10">
+                <label class="tool-label">Item prices (comma separated)</label>
+                <input type="text" id="econItems" class="tool-input" placeholder="e.g. 100, 500, 1000, 5000" value="100, 500, 1000, 5000" style="margin-top:0.5rem;">
+                <div class="tool-output" id="econOutput"></div>
+                <button class="btn btn-tool" onclick="calculateEconomy()">Calculate</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">🎲</div>
+                <h3>Loot Table Simulator</h3>
+                <p class="tool-desc">Test your drop rates with 1000 simulated drops</p>
+                <label class="tool-label">Item names (comma separated)</label>
+                <input type="text" id="lootItems" class="tool-input" placeholder="e.g. Common, Rare, Epic, Legendary" value="Common, Rare, Epic, Legendary">
+                <label class="tool-label">Drop chance % (comma separated)</label>
+                <input type="text" id="lootRates" class="tool-input" placeholder="e.g. 60, 25, 12, 3" value="60, 25, 12, 3" style="margin-top:0.5rem;">
+                <div class="tool-output" id="lootOutput"></div>
+                <button class="btn btn-tool" onclick="simulateLoot()">Simulate 1000 Drops</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">💾</div>
+                <h3>DataStore Size Estimator</h3>
+                <p class="tool-desc">Estimate your player data size vs the 4MB limit</p>
+                <label class="tool-label">Your data structure (JSON)</label>
+                <textarea id="dsInput" class="tool-input" placeholder='e.g. {"Coins":0,"Level":1,"Inventory":["Sword","Shield"]}' rows="4" style="resize:vertical; font-family:monospace; font-size:0.8rem;"></textarea>
+                <div class="tool-output" id="dsOutput"></div>
+                <button class="btn btn-tool" onclick="estimateDataStore()">Estimate</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📋</div>
+                <h3>Script Snippets</h3>
+                <p class="tool-desc">Common Roblox script snippets ready to copy</p>
+                <label class="tool-label">Choose a snippet</label>
+                <select id="snippetSelect" class="tool-select">
+                    <option value="killbrick">Kill Brick</option>
+                    <option value="teleporter">Teleporter</option>
+                    <option value="leaderboard">Leaderboard Stat</option>
+                    <option value="clickdetector">Click Detector</option>
+                    <option value="respawn">Custom Respawn</option>
+                    <option value="debounce">Debounce Pattern</option>
+                    <option value="datastore">Basic DataStore</option>
+                </select>
+                <div class="tool-output" id="snippetOutput" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem;"></div>
+                <button class="btn btn-tool" onclick="showSnippet()">Show Snippet</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Learn Section -->
+    <section id="learn" class="section section-dark">
+        <h2 class="section-title">Learn to Code</h2>
+        <p class="section-desc">Free tools to help you master Roblox development</p>
+        <div class="tools-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+            <a href="/learn.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#128218;</div>
+                <h3>Learning Paths</h3>
+                <p class="tool-desc">Step-by-step courses from beginner to advanced</p>
+            </a>
+            <a href="/playground.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#128187;</div>
+                <h3>Code Playground</h3>
+                <p class="tool-desc">Write and test Luau code in your browser</p>
+            </a>
+            <a href="/challenges.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#129504;</div>
+                <h3>Code Challenges</h3>
+                <p class="tool-desc">Fix bugs and solve puzzles to level up</p>
+            </a>
+            <a href="/snippets.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#128203;</div>
+                <h3>Snippet Library</h3>
+                <p class="tool-desc">45+ ready-to-use scripts, just copy and paste</p>
+            </a>
+            <a href="/errors.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#128270;</div>
+                <h3>Error Decoder</h3>
+                <p class="tool-desc">Paste any error, get a plain-English fix</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- Community & Resources Section -->
+    <section id="community" class="section">
+        <h2 class="section-title">Community & Resources</h2>
+        <p class="section-desc">Share, learn, and save money together</p>
+        <div class="tools-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+            <a href="/community-code.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#128101;</div>
+                <h3>Community Scripts</h3>
+                <p class="tool-desc">Share your code, vote on the best scripts</p>
+            </a>
+            <a href="/qa.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#10067;</div>
+                <h3>Q&A Board</h3>
+                <p class="tool-desc">Ask questions, help others, learn together</p>
+            </a>
+            <a href="/resources.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#128279;</div>
+                <h3>Resources</h3>
+                <p class="tool-desc">Curated free assets, plugins, tutorials</p>
+            </a>
+            <a href="/templates.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#128230;</div>
+                <h3>Starter Templates</h3>
+                <p class="tool-desc">Copy-paste game templates to start fast</p>
+            </a>
+            <a href="/cost-calculator.html" class="tool-card" style="text-decoration:none;cursor:pointer;">
+                <div class="tool-icon" style="font-size:2rem;">&#128176;</div>
+                <h3>Cost Calculator</h3>
+                <p class="tool-desc">Estimate costs and find free alternatives</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="https://www.roblox.com/groups" target="_blank">Roblox Group</a>
+                <a href="#games">Games</a>
+                <a href="#events">Events</a>
+                <a href="/tutorials.html">Tutorials</a>
+                <a href="/docs.html">Docs</a>
+            </div>
+            <div class="footer-links" style="margin-top:0.5rem;">
+                <a href="/privacy.html">Privacy Policy</a>
+                <a href="/terms.html">Terms of Service</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <style>
+        .floating-char {
+            position: fixed;
+            font-size: 2.2rem;
+            cursor: pointer;
+            z-index: 999;
+            user-select: none;
+            filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+            transition: transform 0.15s;
+            animation: charBounce 2s ease-in-out infinite;
+            pointer-events: auto;
+        }
+        .floating-char:hover {
+            transform: scale(1.3);
+            filter: drop-shadow(0 4px 16px rgba(108,92,231,0.5));
+        }
+        .floating-char .char-label {
+            position: absolute;
+            bottom: -1.4rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            font-family: 'Orbitron', sans-serif;
+            color: #a29bfe;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+            background: rgba(10,10,15,0.85);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+        }
+        .floating-char:hover .char-label { opacity: 1; }
+        [data-theme="light"] .floating-char .char-label {
+            background: rgba(255,255,255,0.9);
+            color: #6c5ce7;
+        }
+        @keyframes charBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes charSlideIn {
+            from { opacity: 0; transform: scale(0.3) rotate(-20deg); }
+            to { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes charFadeOut {
+            to { opacity: 0; transform: scale(0.3) rotate(20deg); }
+        }
+    </style>
+    <script>
+    (function() {
+        var chars = [
+            { emoji: '\u{1F47E}', label: 'Play', link: '/play.html' },
+            { emoji: '\u{1F3AE}', label: 'Play', link: '/play.html' },
+            { emoji: '\u{1F47D}', label: 'Play', link: '/play.html' },
+            { emoji: '\u{1F916}', label: 'Learn', link: '/learn.html' },
+            { emoji: '\u{1F9D9}', label: 'Learn', link: '/learn.html' },
+            { emoji: '\u{1F9EC}', label: 'Learn', link: '/learn.html' },
+            { emoji: '\u{1F680}', label: 'Play', link: '/play.html' },
+            { emoji: '\u{1F409}', label: 'Play', link: '/play.html' },
+            { emoji: '\u{1F4A1}', label: 'Learn', link: '/learn.html' },
+            { emoji: '\u{1F3C6}', label: 'Play', link: '/play.html' },
+            { emoji: '\u{1F52E}', label: 'Learn', link: '/learn.html' },
+            { emoji: '\u{1F577}', label: 'Play', link: '/play.html' },
+            { emoji: '\u{2699}', label: 'Learn', link: '/learn.html' },
+            { emoji: '\u{1F47B}', label: 'Play', link: '/play.html' },
+            { emoji: '\u{1F9EA}', label: 'Learn', link: '/learn.html' },
+            { emoji: '\u{1F3AF}', label: 'Play', link: '/play.html' },
+        ];
+
+        var activeChars = [];
+        var maxActive = 3;
+
+        function spawnChar() {
+            if (activeChars.length >= maxActive) return;
+            if (document.hidden) return;
+
+            var c = chars[Math.floor(Math.random() * chars.length)];
+            var el = document.createElement('a');
+            el.href = c.link;
+            el.className = 'floating-char';
+            el.innerHTML = c.emoji + '<span class="char-label">' + c.label + '</span>';
+            el.style.animationDelay = (Math.random() * 0.5) + 's';
+
+            // Random edge spawn
+            var side = Math.floor(Math.random() * 4);
+            var vpW = window.innerWidth;
+            var vpH = window.innerHeight;
+            if (side === 0) { el.style.left = (50 + Math.random() * (vpW - 100)) + 'px'; el.style.top = '60px'; }
+            else if (side === 1) { el.style.left = (50 + Math.random() * (vpW - 100)) + 'px'; el.style.bottom = '40px'; el.style.top = 'auto'; }
+            else if (side === 2) { el.style.left = '20px'; el.style.top = (80 + Math.random() * (vpH - 160)) + 'px'; }
+            else { el.style.right = '20px'; el.style.left = 'auto'; el.style.top = (80 + Math.random() * (vpH - 160)) + 'px'; }
+
+            el.style.animation = 'charSlideIn 0.4s ease-out forwards, charBounce 2s ease-in-out infinite 0.4s';
+
+            document.body.appendChild(el);
+            activeChars.push(el);
+
+            // Auto remove after 6-12 seconds
+            var lifetime = 6000 + Math.random() * 6000;
+            setTimeout(function() { removeChar(el); }, lifetime);
+        }
+
+        function removeChar(el) {
+            if (!el.parentNode) return;
+            el.style.animation = 'charFadeOut 0.3s ease-in forwards';
+            setTimeout(function() {
+                if (el.parentNode) el.parentNode.removeChild(el);
+                activeChars = activeChars.filter(function(e) { return e !== el; });
+            }, 300);
+        }
+
+        // Spawn one every 4-8 seconds
+        function scheduleNext() {
+            var delay = 4000 + Math.random() * 4000;
+            setTimeout(function() {
+                spawnChar();
+                scheduleNext();
+            }, delay);
+        }
+
+        // Start after 2 seconds
+        setTimeout(function() {
+            spawnChar();
+            scheduleNext();
+        }, 2000);
+    })();
+    </script>
+</body>
+</html>

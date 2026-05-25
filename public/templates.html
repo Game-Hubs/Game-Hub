@@ -1,0 +1,3904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free Roblox starter templates: leaderboard, shop, lobby, datastore and more. Download Lua boilerplate that drops into Roblox Studio.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Starter Templates — Free Lua Game Boilerplate | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .templates-container { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .templates-header { text-align: center; margin-bottom: 2.5rem; }
+        .templates-header .section-title { margin-bottom: 0.5rem; }
+        .templates-subtitle { color: #888; font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .templates-note { color: #666; font-size: 0.85rem; max-width: 650px; margin: 0 auto; line-height: 1.6; }
+
+        .templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .template-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.5rem; transition: all 0.3s ease; }
+        .template-card:hover { border-color: rgba(108,92,231,0.3); transform: translateY(-2px); }
+        .template-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+        .template-title { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; color: #fff; }
+        .difficulty-badge { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+        .difficulty-badge.beginner { background: rgba(0,206,201,0.15); color: #00cec9; }
+        .difficulty-badge.intermediate { background: rgba(108,92,231,0.15); color: #a29bfe; }
+        .difficulty-badge.advanced { background: rgba(225,112,85,0.15); color: #e17055; }
+        .template-desc { color: #888; font-size: 0.85rem; line-height: 1.6; margin-bottom: 1rem; }
+        .template-meta { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+        .template-stat { color: #666; font-size: 0.78rem; }
+        .template-stat strong { color: #a29bfe; }
+        .template-card-actions { display: flex; gap: 0.5rem; }
+        .btn-view-template { flex: 1; padding: 0.65rem; background: linear-gradient(135deg, rgba(108,92,231,0.2), rgba(0,206,201,0.2)); border: 1px solid rgba(108,92,231,0.3); border-radius: 8px; color: #e0e0e0; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-view-template:hover { background: linear-gradient(135deg, rgba(108,92,231,0.35), rgba(0,206,201,0.35)); border-color: rgba(108,92,231,0.5); color: #fff; }
+        .btn-download-template { padding: 0.65rem 0.9rem; background: rgba(0,184,148,0.12); border: 1px solid rgba(0,184,148,0.3); border-radius: 8px; color: #00b894; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; }
+        .btn-download-template:hover { background: rgba(0,184,148,0.22); color: #00cec9; }
+        .btn-download-template.downloaded { background: rgba(0,184,148,0.25); color: #00cec9; }
+        .btn-download-template:disabled { opacity: 0.6; cursor: wait; }
+
+        .template-topbar-actions { display: flex; gap: 0.6rem; align-items: center; }
+        .btn-download-viewer { padding: 0.4rem 1rem; background: rgba(0,184,148,0.15); border: 1px solid rgba(0,184,148,0.35); border-radius: 8px; color: #00b894; font-size: 0.85rem; cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 600; transition: all 0.3s; }
+        .btn-download-viewer:hover { background: rgba(0,184,148,0.25); color: #00cec9; }
+        .btn-download-viewer:disabled { opacity: 0.6; cursor: wait; }
+
+        .btn-download-script { padding: 0.3rem 0.7rem; background: rgba(0,184,148,0.1); border: 1px solid rgba(0,184,148,0.25); border-radius: 6px; color: #00b894; font-size: 0.75rem; cursor: pointer; font-family: 'Inter', sans-serif; margin-left: 0.4rem; transition: all 0.2s; }
+        .btn-download-script:hover { background: rgba(0,184,148,0.2); color: #00cec9; }
+
+        /* External templates modal */
+        .ext-modal { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; padding: 2rem; backdrop-filter: blur(6px); }
+        .ext-modal.open { display: flex; }
+        .ext-modal-inner { max-width: 600px; width: 100%; background: #14141f; border: 1px solid rgba(108,92,231,0.3); border-radius: 14px; padding: 2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.6); max-height: 85vh; overflow-y: auto; }
+        .ext-title { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; color: #fff; margin-bottom: 0.4rem; }
+        .ext-subtitle { color: #888; font-size: 0.9rem; margin-bottom: 1.3rem; line-height: 1.5; }
+        .ext-link-card { display: block; padding: 1rem 1.2rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; text-decoration: none; margin-bottom: 0.8rem; transition: all 0.25s; }
+        .ext-link-card:hover { background: rgba(108,92,231,0.1); border-color: rgba(108,92,231,0.4); transform: translateX(3px); }
+        .ext-link-title { color: #fff; font-weight: 600; font-size: 0.98rem; margin-bottom: 0.3rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+        .ext-link-arrow { color: #a29bfe; font-size: 1rem; }
+        .ext-link-desc { color: #999; font-size: 0.82rem; line-height: 1.5; }
+        .ext-link-source { display: inline-block; margin-top: 0.4rem; color: #6c5ce7; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+        .ext-close { float: right; background: none; border: 1px solid rgba(255,255,255,0.12); color: #aaa; padding: 0.35rem 0.9rem; border-radius: 7px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.8rem; }
+        .ext-close:hover { color: #fff; border-color: rgba(108,92,231,0.4); }
+        [data-theme="light"] .ext-modal-inner { background: #fff; border-color: rgba(0,0,0,0.1); box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        [data-theme="light"] .ext-title { color: #1a1a2e; }
+        [data-theme="light"] .ext-subtitle { color: #666; }
+        [data-theme="light"] .ext-link-card { background: #f8f8fa; border-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .ext-link-card:hover { background: rgba(108,92,231,0.08); }
+        [data-theme="light"] .ext-link-title { color: #1a1a2e; }
+        [data-theme="light"] .ext-link-desc { color: #555; }
+        [data-theme="light"] .ext-close { color: #555; border-color: rgba(0,0,0,0.15); }
+
+        /* Expanded template overlay */
+        .template-viewer { display: none; position: fixed; inset: 0; z-index: 1000; background: #0a0a0f; overflow-y: auto; }
+        .template-viewer.open { display: block; }
+        .template-viewer-inner { max-width: 900px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+        .template-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .template-back { background: none; border: 1px solid rgba(255,255,255,0.1); color: #aaa; padding: 0.4rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+        .template-back:hover { border-color: rgba(108,92,231,0.4); color: #fff; }
+        .template-view-title { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: #fff; margin-bottom: 0.4rem; }
+        .template-view-subtitle { color: #888; font-size: 0.95rem; margin-bottom: 1.5rem; }
+
+        .setup-instructions { background: rgba(108,92,231,0.08); border-left: 3px solid #6c5ce7; border-radius: 0 10px 10px 0; padding: 1.2rem 1.5rem; margin-bottom: 2rem; }
+        .setup-instructions h3 { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #6c5ce7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.75rem; }
+        .setup-instructions ol { color: #bbb; line-height: 1.85; padding-left: 1.2rem; margin: 0; }
+        .setup-instructions li { margin-bottom: 0.3rem; font-size: 0.9rem; }
+        .setup-instructions code { background: rgba(108,92,231,0.12); color: #a29bfe; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.82rem; font-family: 'Courier New', monospace; }
+
+        .script-section { margin-bottom: 2rem; }
+        .script-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+        .script-name { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: #e0e0e0; }
+        .script-location { color: #666; font-size: 0.78rem; }
+
+        .code-block-wrapper { position: relative; margin: 0.5rem 0 1rem; }
+        .code-block { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1.2rem 1.4rem; font-family: 'Courier New', monospace; font-size: 0.82rem; color: #00cec9; overflow-x: auto; white-space: pre; line-height: 1.7; tab-size: 4; max-height: 500px; overflow-y: auto; }
+        .code-copy-btn { position: absolute; top: 0.6rem; right: 0.6rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #666; font-size: 0.7rem; padding: 0.3rem 0.6rem; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+        .code-copy-btn:hover { background: rgba(108,92,231,0.2); color: #a29bfe; }
+        .code-copy-btn.copied { background: rgba(0,184,148,0.15); color: #00b894; border-color: rgba(0,184,148,0.3); }
+
+        @media (max-width: 600px) {
+            .templates-grid { grid-template-columns: 1fr; }
+            .template-viewer-inner { padding: 1rem 1rem 3rem; }
+        }
+        /* Light theme overrides */
+        [data-theme="light"] .templates-subtitle { color: #666; }
+        [data-theme="light"] .templates-note { color: #777; }
+        [data-theme="light"] .template-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .template-title { color: #1a1a2e; }
+        [data-theme="light"] .template-desc { color: #666; }
+        [data-theme="light"] .template-stat { color: #777; }
+        [data-theme="light"] .btn-view-template { color: #1a1a2e; }
+        [data-theme="light"] .template-viewer { background: #f5f5f8; }
+        [data-theme="light"] .template-topbar { border-bottom-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .template-back { border-color: rgba(0,0,0,0.12); color: #666; }
+        [data-theme="light"] .template-back:hover { color: #1a1a2e; }
+        [data-theme="light"] .template-view-title { color: #1a1a2e; }
+        [data-theme="light"] .template-view-subtitle { color: #666; }
+        [data-theme="light"] .setup-instructions { background: rgba(108,92,231,0.06); }
+        [data-theme="light"] .setup-instructions ol { color: #555; }
+        [data-theme="light"] .script-name { color: #1a1a2e; }
+        [data-theme="light"] .script-location { color: #777; }
+        [data-theme="light"] .code-block { background: #1e1e2e; color: #00cec9; border-color: rgba(255,255,255,0.08); }
+    </style>
+    <meta property="og:title" content="Roblox Starter Templates — Free Lua Game Boilerplate | Game-Hub">
+    <meta property="og:description" content="Free Roblox starter templates: leaderboard, shop, lobby, datastore and more. Download Lua boilerplate that drops into Roblox Studio.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/templates.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Starter Templates — Free Lua Game Boilerplate | Game-Hub">
+    <meta name="twitter:description" content="Free Roblox starter templates: leaderboard, shop, lobby, datastore and more. Download Lua boilerplate that drops into Roblox Studio.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="templates-container">
+        <div class="templates-header">
+            <h1 class="section-title">Starter Templates</h1>
+            <p class="templates-subtitle">Starter scripts for common game types &mdash; plus links to real template kits built by the Roblox community</p>
+            <p class="templates-note">Click <strong>View Scripts</strong> to see working Luau code you can copy into Studio. Click <strong>Find Real Template</strong> for curated links to actual template <em>kits</em> and <em>frameworks</em> — built to be customized, not just full games — including official Roblox templates, popular DevForum kits (NovaEchelon, Bloxxiq, Chrythm, nickibreeki), and modern GitHub projects with Rojo.</p>
+        </div>
+        <div class="templates-grid" id="templatesGrid"></div>
+    </div>
+
+    <div class="template-viewer" id="templateViewer">
+        <div class="template-viewer-inner" id="templateViewerInner"></div>
+    </div>
+
+    <!-- External templates modal -->
+    <div class="ext-modal" id="extModal" onclick="if(event.target===this)closeExtModal()">
+        <div class="ext-modal-inner" id="extModalInner"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    // All template data
+    const TEMPLATES = [
+    {
+        id: "obby",
+        title: "Obby Template",
+        description: "A complete obstacle course with checkpoints, kill bricks, speed pads, a finish line, and stage tracking on the leaderboard.",
+        difficulty: "beginner",
+        scripts: [
+            {
+                name: "GameManager",
+                location: "ServerScriptService/GameManager",
+                code: `-- Obby GameManager: handles stage leaderstats, checkpoints, kill bricks, speed pads, finish
+local Players = game:GetService("Players")
+
+-- Create leaderstats for each player
+Players.PlayerAdded:Connect(function(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+
+    local stage = Instance.new("IntValue")
+    stage.Name = "Stage"
+    stage.Value = 1
+    stage.Parent = leaderstats
+end)
+
+-- Wait for workspace folders
+local function waitForFolder(name)
+    return workspace:WaitForChild(name, 10)
+end
+
+-- Setup checkpoints (parts named Checkpoint1, Checkpoint2, etc. inside a Checkpoints folder)
+local checkpointsFolder = waitForFolder("Checkpoints")
+if checkpointsFolder then
+    for _, checkpoint in ipairs(checkpointsFolder:GetChildren()) do
+        if checkpoint:IsA("BasePart") then
+            local stageNum = tonumber(checkpoint.Name:match("%d+"))
+            if stageNum then
+                checkpoint.Touched:Connect(function(hit)
+                    local player = Players:GetPlayerFromCharacter(hit.Parent)
+                    if player then
+                        local stageStat = player:FindFirstChild("leaderstats")
+                            and player.leaderstats:FindFirstChild("Stage")
+                        if stageStat and stageNum > stageStat.Value then
+                            stageStat.Value = stageNum
+                            -- Move spawn location for this player
+                            player.RespawnLocation = checkpoint
+                        end
+                    end
+                end)
+                -- Make checkpoints act as spawn locations
+                if not checkpoint:IsA("SpawnLocation") then
+                    checkpoint.CanCollide = true
+                    checkpoint.Anchored = true
+                end
+            end
+        end
+    end
+end
+
+-- Setup kill bricks (parts inside a KillBricks folder)
+local killFolder = waitForFolder("KillBricks")
+if killFolder then
+    for _, brick in ipairs(killFolder:GetChildren()) do
+        if brick:IsA("BasePart") then
+            brick.Touched:Connect(function(hit)
+                local humanoid = hit.Parent:FindFirstChild("Humanoid")
+                if humanoid and humanoid.Health > 0 then
+                    humanoid.Health = 0
+                end
+            end)
+        end
+    end
+end
+
+-- Setup speed pads (parts inside a SpeedPads folder)
+local speedFolder = waitForFolder("SpeedPads")
+if speedFolder then
+    for _, pad in ipairs(speedFolder:GetChildren()) do
+        if pad:IsA("BasePart") then
+            local cooldowns = {}
+            pad.Touched:Connect(function(hit)
+                local humanoid = hit.Parent:FindFirstChild("Humanoid")
+                local player = Players:GetPlayerFromCharacter(hit.Parent)
+                if humanoid and player and not cooldowns[player.UserId] then
+                    cooldowns[player.UserId] = true
+                    local originalSpeed = humanoid.WalkSpeed
+                    humanoid.WalkSpeed = originalSpeed * 2
+                    task.delay(3, function()
+                        if humanoid and humanoid.Parent then
+                            humanoid.WalkSpeed = originalSpeed
+                        end
+                        cooldowns[player.UserId] = nil
+                    end)
+                end
+            end)
+        end
+    end
+end
+
+-- Setup finish line (a part named FinishLine in workspace)
+local finishLine = workspace:FindFirstChild("FinishLine")
+if finishLine and finishLine:IsA("BasePart") then
+    finishLine.Touched:Connect(function(hit)
+        local player = Players:GetPlayerFromCharacter(hit.Parent)
+        if player then
+            local stageStat = player:FindFirstChild("leaderstats")
+                and player.leaderstats:FindFirstChild("Stage")
+            if stageStat then
+                stageStat.Value = 999 -- Mark as finished
+            end
+            -- Teleport back to start or show win message
+            local humanoid = hit.Parent:FindFirstChild("Humanoid")
+            if humanoid then
+                local startSpawn = workspace:FindFirstChild("SpawnLocation")
+                if startSpawn then
+                    hit.Parent:SetPrimaryPartCFrame(startSpawn.CFrame + Vector3.new(0, 5, 0))
+                end
+            end
+        end
+    end)
+end
+
+print("[Obby] GameManager loaded.")`
+            },
+            {
+                name: "CheckpointEffects",
+                location: "StarterPlayer/StarterPlayerScripts/CheckpointEffects",
+                code: `-- Client-side checkpoint effects: plays sound and shows notification on checkpoint reach
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Wait for leaderstats
+local leaderstats = player:WaitForChild("leaderstats")
+local stage = leaderstats:WaitForChild("Stage")
+
+-- Create a simple notification GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "CheckpointGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local notification = Instance.new("TextLabel")
+notification.Name = "Notification"
+notification.Size = UDim2.new(0, 300, 0, 50)
+notification.Position = UDim2.new(0.5, -150, 0, -60)
+notification.BackgroundColor3 = Color3.fromRGB(108, 92, 231)
+notification.BackgroundTransparency = 0.2
+notification.TextColor3 = Color3.fromRGB(255, 255, 255)
+notification.Font = Enum.Font.GothamBold
+notification.TextSize = 18
+notification.Text = ""
+notification.Visible = false
+notification.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = notification
+
+-- Animate notification
+local function showNotification(text)
+    notification.Text = text
+    notification.Visible = true
+    notification.Position = UDim2.new(0.5, -150, 0, -60)
+
+    local tweenService = game:GetService("TweenService")
+    local slideIn = tweenService:Create(notification, TweenInfo.new(0.4, Enum.EasingStyle.Back), {
+        Position = UDim2.new(0.5, -150, 0, 20)
+    })
+    slideIn:Play()
+
+    task.delay(2, function()
+        local slideOut = tweenService:Create(notification, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+            Position = UDim2.new(0.5, -150, 0, -60)
+        })
+        slideOut:Play()
+        slideOut.Completed:Connect(function()
+            notification.Visible = false
+        end)
+    end)
+end
+
+-- Listen for stage changes
+stage.Changed:Connect(function(newStage)
+    if newStage == 999 then
+        showNotification("You finished the obby!")
+    else
+        showNotification("Checkpoint " .. tostring(newStage) .. " reached!")
+    end
+end)
+
+print("[Obby] CheckpointEffects loaded.")`
+            },
+            {
+                name: "ObbyTimer",
+                location: "StarterPlayer/StarterPlayerScripts/ObbyTimer",
+                code: `-- Client-side timer that tracks how long the player takes to complete the obby
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+local leaderstats = player:WaitForChild("leaderstats")
+local stage = leaderstats:WaitForChild("Stage")
+
+-- Create timer GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TimerGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local timerLabel = Instance.new("TextLabel")
+timerLabel.Name = "Timer"
+timerLabel.Size = UDim2.new(0, 200, 0, 40)
+timerLabel.Position = UDim2.new(0.5, -100, 0, 80)
+timerLabel.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+timerLabel.BackgroundTransparency = 0.3
+timerLabel.TextColor3 = Color3.fromRGB(0, 206, 201)
+timerLabel.Font = Enum.Font.Code
+timerLabel.TextSize = 20
+timerLabel.Text = "00:00.00"
+timerLabel.Parent = screenGui
+
+local timerCorner = Instance.new("UICorner")
+timerCorner.CornerRadius = UDim.new(0, 8)
+timerCorner.Parent = timerLabel
+
+local timerStroke = Instance.new("UIStroke")
+timerStroke.Color = Color3.fromRGB(108, 92, 231)
+timerStroke.Thickness = 1
+timerStroke.Parent = timerLabel
+
+local startTime = tick()
+local running = true
+
+-- Format time as MM:SS.ms
+local function formatTime(seconds)
+    local mins = math.floor(seconds / 60)
+    local secs = seconds - (mins * 60)
+    return string.format("%02d:%05.2f", mins, secs)
+end
+
+-- Update timer every frame
+RunService.Heartbeat:Connect(function()
+    if running then
+        timerLabel.Text = formatTime(tick() - startTime)
+    end
+end)
+
+-- Stop timer when player finishes
+stage.Changed:Connect(function(newStage)
+    if newStage == 999 then
+        running = false
+        timerLabel.TextColor3 = Color3.fromRGB(0, 184, 148)
+    end
+end)
+
+-- Reset timer on respawn
+player.CharacterAdded:Connect(function()
+    if stage.Value < 999 then
+        startTime = tick()
+        running = true
+        timerLabel.TextColor3 = Color3.fromRGB(0, 206, 201)
+    end
+end)
+
+print("[Obby] Timer loaded.")`
+            }
+        ],
+        setup: [
+            "Open Roblox Studio and create a new Baseplate.",
+            "Create a folder in Workspace called <code>Checkpoints</code>. Add parts named <code>Checkpoint1</code>, <code>Checkpoint2</code>, etc.",
+            "Create a folder called <code>KillBricks</code> with red parts that kill on touch.",
+            "Create a folder called <code>SpeedPads</code> with parts that boost speed.",
+            "Add a part named <code>FinishLine</code> in Workspace.",
+            "Paste <code>GameManager</code> into ServerScriptService as a Script.",
+            "Paste <code>CheckpointEffects</code> and <code>ObbyTimer</code> into StarterPlayer > StarterPlayerScripts as LocalScripts.",
+            "Playtest and adjust checkpoint positions as needed."
+        ]
+    },
+    {
+        id: "tycoon",
+        title: "Tycoon Template",
+        description: "Currency system with droppers, collectors, upgraders, buy buttons, leaderboard stats, and DataStore persistence.",
+        difficulty: "intermediate",
+        scripts: [
+            {
+                name: "TycoonManager",
+                location: "ServerScriptService/TycoonManager",
+                code: `-- Tycoon server manager: leaderstats, DataStore, dropper/collector/upgrader logic
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
+
+local dataStore = DataStoreService:GetDataStore("TycoonSaveData_v1")
+
+-- Configuration
+local DROP_INTERVAL = 2 -- seconds between drops
+local BASE_DROP_VALUE = 1
+local SAVE_INTERVAL = 60 -- auto-save every 60 seconds
+
+-- Player data cache
+local playerData = {}
+
+local function loadData(player)
+    local key = "player_" .. player.UserId
+    local success, data = pcall(function()
+        return dataStore:GetAsync(key)
+    end)
+    if success and data then
+        return data
+    end
+    return { cash = 0, upgrades = {}, purchased = {} }
+end
+
+local function saveData(player)
+    if not playerData[player.UserId] then return end
+    local key = "player_" .. player.UserId
+    local data = playerData[player.UserId]
+    pcall(function()
+        dataStore:SetAsync(key, {
+            cash = data.cash,
+            upgrades = data.upgrades,
+            purchased = data.purchased
+        })
+    end)
+end
+
+-- Setup leaderstats
+Players.PlayerAdded:Connect(function(player)
+    local data = loadData(player)
+    playerData[player.UserId] = data
+
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+
+    local cash = Instance.new("IntValue")
+    cash.Name = "Cash"
+    cash.Value = data.cash
+    cash.Parent = leaderstats
+
+    -- Sync cash changes back to data cache
+    cash.Changed:Connect(function(newVal)
+        if playerData[player.UserId] then
+            playerData[player.UserId].cash = newVal
+        end
+    end)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    saveData(player)
+    playerData[player.UserId] = nil
+end)
+
+-- Auto-save loop
+task.spawn(function()
+    while true do
+        task.wait(SAVE_INTERVAL)
+        for _, player in ipairs(Players:GetPlayers()) do
+            saveData(player)
+        end
+    end
+end)
+
+-- Save all on shutdown
+game:BindToClose(function()
+    for _, player in ipairs(Players:GetPlayers()) do
+        saveData(player)
+    end
+end)
+
+-- Dropper system: create parts that fall from Dropper into Collector
+local tycoonFolder = workspace:WaitForChild("Tycoon", 10)
+if tycoonFolder then
+    local dropper = tycoonFolder:FindFirstChild("Dropper")
+    local collector = tycoonFolder:FindFirstChild("Collector")
+    local upgrader = tycoonFolder:FindFirstChild("Upgrader")
+
+    -- Dropper spawns value parts
+    if dropper then
+        task.spawn(function()
+            while true do
+                task.wait(DROP_INTERVAL)
+                for _, player in ipairs(Players:GetPlayers()) do
+                    local drop = Instance.new("Part")
+                    drop.Name = "TycoonDrop"
+                    drop.Size = Vector3.new(1, 1, 1)
+                    drop.Color = Color3.fromRGB(255, 215, 0)
+                    drop.Material = Enum.Material.Neon
+                    drop.Position = dropper.Position + Vector3.new(0, 2, 0)
+                    drop.Anchored = false
+
+                    local valueTag = Instance.new("IntValue")
+                    valueTag.Name = "DropValue"
+                    valueTag.Value = BASE_DROP_VALUE
+                    valueTag.Parent = drop
+
+                    local ownerTag = Instance.new("IntValue")
+                    ownerTag.Name = "OwnerId"
+                    ownerTag.Value = player.UserId
+                    ownerTag.Parent = drop
+
+                    drop.Parent = workspace
+                    -- Clean up after 15 seconds if not collected
+                    game:GetService("Debris"):AddItem(drop, 15)
+                end
+            end
+        end)
+    end
+
+    -- Upgrader doubles value when drops pass through
+    if upgrader then
+        upgrader.Touched:Connect(function(hit)
+            if hit.Name == "TycoonDrop" then
+                local val = hit:FindFirstChild("DropValue")
+                if val and not hit:FindFirstChild("Upgraded") then
+                    val.Value = val.Value * 2
+                    hit.Color = Color3.fromRGB(0, 206, 201)
+                    local mark = Instance.new("BoolValue")
+                    mark.Name = "Upgraded"
+                    mark.Parent = hit
+                end
+            end
+        end)
+    end
+
+    -- Collector awards cash when drops touch it
+    if collector then
+        collector.Touched:Connect(function(hit)
+            if hit.Name == "TycoonDrop" then
+                local ownerId = hit:FindFirstChild("OwnerId")
+                local dropVal = hit:FindFirstChild("DropValue")
+                if ownerId and dropVal then
+                    local player = Players:GetPlayerByUserId(ownerId.Value)
+                    if player then
+                        local cashStat = player:FindFirstChild("leaderstats")
+                            and player.leaderstats:FindFirstChild("Cash")
+                        if cashStat then
+                            cashStat.Value = cashStat.Value + dropVal.Value
+                        end
+                    end
+                end
+                hit:Destroy()
+            end
+        end)
+    end
+end
+
+print("[Tycoon] Manager loaded.")`
+            },
+            {
+                name: "BuyButtonHandler",
+                location: "ServerScriptService/BuyButtonHandler",
+                code: `-- Handles buy buttons: touching a button pad deducts cash and unlocks an item
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Create remote event for purchase feedback
+local purchaseEvent = Instance.new("RemoteEvent")
+purchaseEvent.Name = "PurchaseFeedback"
+purchaseEvent.Parent = ReplicatedStorage
+
+-- Buy button configuration: add BuyButton parts inside a BuyButtons folder
+-- Each BuyButton should have IntValue "Price" and StringValue "ItemName" as children
+local buyFolder = workspace:WaitForChild("BuyButtons", 10)
+if buyFolder then
+    for _, button in ipairs(buyFolder:GetChildren()) do
+        if button:IsA("BasePart") then
+            local priceVal = button:FindFirstChild("Price")
+            local itemNameVal = button:FindFirstChild("ItemName")
+            if priceVal and itemNameVal then
+                local debounce = {}
+
+                button.Touched:Connect(function(hit)
+                    local player = Players:GetPlayerFromCharacter(hit.Parent)
+                    if not player then return end
+                    if debounce[player.UserId] then return end
+                    debounce[player.UserId] = true
+
+                    local cashStat = player:FindFirstChild("leaderstats")
+                        and player.leaderstats:FindFirstChild("Cash")
+                    if not cashStat then
+                        debounce[player.UserId] = nil
+                        return
+                    end
+
+                    local price = priceVal.Value
+                    local itemName = itemNameVal.Value
+
+                    if cashStat.Value >= price then
+                        cashStat.Value = cashStat.Value - price
+                        -- Unlock the item (make visible, move into place, etc.)
+                        local item = workspace:FindFirstChild("TycoonItems")
+                            and workspace.TycoonItems:FindFirstChild(itemName)
+                        if item then
+                            item.Transparency = 0
+                            item.CanCollide = true
+                        end
+                        -- Hide the buy button
+                        button.Transparency = 1
+                        button.CanCollide = false
+                        local billboard = button:FindFirstChildOfClass("BillboardGui")
+                        if billboard then billboard.Enabled = false end
+
+                        purchaseEvent:FireClient(player, itemName, true)
+                    else
+                        purchaseEvent:FireClient(player, itemName, false)
+                    end
+
+                    task.delay(1, function()
+                        debounce[player.UserId] = nil
+                    end)
+                end)
+            end
+        end
+    end
+end
+
+print("[Tycoon] BuyButtonHandler loaded.")`
+            },
+            {
+                name: "TycoonGui",
+                location: "StarterPlayer/StarterPlayerScripts/TycoonGui",
+                code: `-- Client-side purchase notifications
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+
+local purchaseEvent = ReplicatedStorage:WaitForChild("PurchaseFeedback")
+
+-- Create notification GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TycoonNotifs"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local notifLabel = Instance.new("TextLabel")
+notifLabel.Size = UDim2.new(0, 320, 0, 45)
+notifLabel.Position = UDim2.new(0.5, -160, 1, 10)
+notifLabel.BackgroundTransparency = 0.15
+notifLabel.Font = Enum.Font.GothamBold
+notifLabel.TextSize = 16
+notifLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+notifLabel.Text = ""
+notifLabel.Visible = false
+notifLabel.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = notifLabel
+
+local TweenService = game:GetService("TweenService")
+
+local function showNotif(text, success)
+    if success then
+        notifLabel.BackgroundColor3 = Color3.fromRGB(0, 184, 148)
+    else
+        notifLabel.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+    end
+    notifLabel.Text = text
+    notifLabel.Visible = true
+    notifLabel.Position = UDim2.new(0.5, -160, 1, 10)
+
+    local slideIn = TweenService:Create(notifLabel, TweenInfo.new(0.4, Enum.EasingStyle.Back), {
+        Position = UDim2.new(0.5, -160, 1, -70)
+    })
+    slideIn:Play()
+
+    task.delay(2.5, function()
+        local slideOut = TweenService:Create(notifLabel, TweenInfo.new(0.3), {
+            Position = UDim2.new(0.5, -160, 1, 10)
+        })
+        slideOut:Play()
+        slideOut.Completed:Connect(function()
+            notifLabel.Visible = false
+        end)
+    end)
+end
+
+purchaseEvent.OnClientEvent:Connect(function(itemName, success)
+    if success then
+        showNotif("Purchased: " .. itemName, true)
+    else
+        showNotif("Not enough cash for " .. itemName, false)
+    end
+end)
+
+print("[Tycoon] GUI loaded.")`
+            }
+        ],
+        setup: [
+            "Create a folder in Workspace called <code>Tycoon</code>.",
+            "Inside it, add a part named <code>Dropper</code> (where items spawn), a part named <code>Collector</code> (where items are collected for cash), and optionally a part named <code>Upgrader</code> (doubles drop value).",
+            "Create a folder <code>BuyButtons</code> with parts. Each buy button needs an <code>IntValue</code> child named <code>Price</code> and a <code>StringValue</code> child named <code>ItemName</code>.",
+            "Create a folder <code>TycoonItems</code> with parts matching the ItemName values, set to <code>Transparency = 1</code> and <code>CanCollide = false</code> initially.",
+            "Paste <code>TycoonManager</code> and <code>BuyButtonHandler</code> into ServerScriptService as Scripts.",
+            "Paste <code>TycoonGui</code> into StarterPlayer > StarterPlayerScripts as a LocalScript.",
+            "Enable Studio access to API services for DataStore testing (Game Settings > Security).",
+            "Playtest. Drops spawn, fall to collector, and award cash."
+        ]
+    },
+    {
+        id: "fps",
+        title: "FPS / Combat Template",
+        description: "Tool-based weapon system with damage, kill feed, respawn handling, and K/D ratio leaderboard stats.",
+        difficulty: "advanced",
+        scripts: [
+            {
+                name: "CombatManager",
+                location: "ServerScriptService/CombatManager",
+                code: `-- FPS Combat Manager: K/D leaderstats, damage handling, respawn
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Create remote events
+local damageEvent = Instance.new("RemoteEvent")
+damageEvent.Name = "DamageEvent"
+damageEvent.Parent = ReplicatedStorage
+
+local killFeedEvent = Instance.new("RemoteEvent")
+killFeedEvent.Name = "KillFeedEvent"
+killFeedEvent.Parent = ReplicatedStorage
+
+-- Configuration
+local RESPAWN_TIME = 5
+local MAX_DAMAGE_DISTANCE = 200
+
+-- Setup leaderstats
+Players.PlayerAdded:Connect(function(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+
+    local kills = Instance.new("IntValue")
+    kills.Name = "Kills"
+    kills.Value = 0
+    kills.Parent = leaderstats
+
+    local deaths = Instance.new("IntValue")
+    deaths.Name = "Deaths"
+    deaths.Value = 0
+    deaths.Parent = leaderstats
+
+    -- Set custom respawn time
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            local deathStat = player:FindFirstChild("leaderstats")
+                and player.leaderstats:FindFirstChild("Deaths")
+            if deathStat then
+                deathStat.Value = deathStat.Value + 1
+            end
+            task.delay(RESPAWN_TIME, function()
+                player:LoadCharacter()
+            end)
+        end)
+    end)
+end)
+
+-- Handle damage requests from clients
+damageEvent.OnServerEvent:Connect(function(attacker, targetPlayer, damage)
+    -- Validate inputs
+    if not attacker or not targetPlayer then return end
+    if not targetPlayer:IsA("Player") then return end
+    if attacker == targetPlayer then return end -- no self-damage
+
+    local attackerChar = attacker.Character
+    local targetChar = targetPlayer.Character
+    if not attackerChar or not targetChar then return end
+
+    local attackerRoot = attackerChar:FindFirstChild("HumanoidRootPart")
+    local targetRoot = targetChar:FindFirstChild("HumanoidRootPart")
+    if not attackerRoot or not targetRoot then return end
+
+    -- Distance check for anti-exploit
+    local distance = (attackerRoot.Position - targetRoot.Position).Magnitude
+    if distance > MAX_DAMAGE_DISTANCE then return end
+
+    -- Clamp damage to reasonable range
+    damage = math.clamp(damage, 0, 100)
+
+    local targetHumanoid = targetChar:FindFirstChild("Humanoid")
+    if targetHumanoid and targetHumanoid.Health > 0 then
+        targetHumanoid:TakeDamage(damage)
+
+        -- Check if killed
+        if targetHumanoid.Health <= 0 then
+            local killStat = attacker:FindFirstChild("leaderstats")
+                and attacker.leaderstats:FindFirstChild("Kills")
+            if killStat then
+                killStat.Value = killStat.Value + 1
+            end
+            -- Broadcast kill feed
+            killFeedEvent:FireAllClients(attacker.Name, targetPlayer.Name)
+        end
+    end
+end)
+
+print("[FPS] CombatManager loaded.")`
+            },
+            {
+                name: "WeaponTool",
+                location: "StarterPack/Blaster (Script inside Tool)",
+                code: `-- Server script inside a Tool named "Blaster" in StarterPack
+-- Tool must have a Handle part
+local tool = script.Parent
+local handle = tool:WaitForChild("Handle")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local damageEvent = ReplicatedStorage:WaitForChild("DamageEvent")
+
+-- Weapon stats
+local DAMAGE = 25
+local FIRE_RATE = 0.3 -- seconds between shots
+local RANGE = 200
+
+local lastFire = 0
+
+tool.Activated:Connect(function()
+    local now = tick()
+    if now - lastFire < FIRE_RATE then return end
+    lastFire = now
+
+    local player = Players:GetPlayerFromCharacter(tool.Parent)
+    if not player then return end
+
+    local character = player.Character
+    if not character then return end
+
+    local head = character:FindFirstChild("Head")
+    if not head then return end
+
+    -- Raycast from character head forward
+    local origin = head.Position
+    local direction = head.CFrame.LookVector * RANGE
+
+    local rayParams = RaycastParams.new()
+    rayParams.FilterDescendantsInstances = {character}
+    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+
+    local result = workspace:Raycast(origin, direction, rayParams)
+    if result and result.Instance then
+        local hitChar = result.Instance:FindFirstAncestorOfClass("Model")
+        if hitChar then
+            local hitPlayer = Players:GetPlayerFromCharacter(hitChar)
+            if hitPlayer and hitPlayer ~= player then
+                damageEvent:FireServer(hitPlayer, DAMAGE)
+            end
+        end
+    end
+
+    -- Play sound effect
+    local shootSound = handle:FindFirstChild("ShootSound")
+    if shootSound then
+        shootSound:Play()
+    end
+end)
+
+print("[FPS] Weapon tool loaded.")`
+            },
+            {
+                name: "KillFeedGui",
+                location: "StarterPlayer/StarterPlayerScripts/KillFeedGui",
+                code: `-- Client-side kill feed display
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+local killFeedEvent = ReplicatedStorage:WaitForChild("KillFeedEvent")
+
+-- Create kill feed GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "KillFeedGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local feedContainer = Instance.new("Frame")
+feedContainer.Name = "FeedContainer"
+feedContainer.Size = UDim2.new(0, 350, 0, 200)
+feedContainer.Position = UDim2.new(1, -360, 0, 10)
+feedContainer.BackgroundTransparency = 1
+feedContainer.Parent = screenGui
+
+local listLayout = Instance.new("UIListLayout")
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+listLayout.Padding = UDim.new(0, 4)
+listLayout.Parent = feedContainer
+
+local feedIndex = 0
+
+local function addKillEntry(killerName, victimName)
+    feedIndex = feedIndex + 1
+
+    local entry = Instance.new("TextLabel")
+    entry.Name = "Feed_" .. feedIndex
+    entry.Size = UDim2.new(1, 0, 0, 28)
+    entry.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    entry.BackgroundTransparency = 0.5
+    entry.TextColor3 = Color3.fromRGB(255, 255, 255)
+    entry.Font = Enum.Font.GothamBold
+    entry.TextSize = 13
+    entry.LayoutOrder = feedIndex
+
+    -- Highlight if local player is involved
+    local isLocalKiller = (killerName == player.Name)
+    local isLocalVictim = (victimName == player.Name)
+
+    if isLocalKiller then
+        entry.Text = "You eliminated " .. victimName
+        entry.TextColor3 = Color3.fromRGB(0, 206, 201)
+    elseif isLocalVictim then
+        entry.Text = killerName .. " eliminated you"
+        entry.TextColor3 = Color3.fromRGB(231, 76, 60)
+    else
+        entry.Text = killerName .. " eliminated " .. victimName
+    end
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 4)
+    corner.Parent = entry
+
+    entry.Parent = feedContainer
+
+    -- Fade out and remove after 5 seconds
+    task.delay(4, function()
+        local fadeOut = TweenService:Create(entry, TweenInfo.new(1), {
+            BackgroundTransparency = 1,
+            TextTransparency = 1
+        })
+        fadeOut:Play()
+        fadeOut.Completed:Connect(function()
+            entry:Destroy()
+        end)
+    end)
+end
+
+killFeedEvent.OnClientEvent:Connect(addKillEntry)
+
+print("[FPS] KillFeed GUI loaded.")`
+            },
+            {
+                name: "Crosshair",
+                location: "StarterPlayer/StarterPlayerScripts/Crosshair",
+                code: `-- Simple crosshair overlay for the FPS template
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "CrosshairGui"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Crosshair center dot
+local center = Instance.new("Frame")
+center.Size = UDim2.new(0, 4, 0, 4)
+center.Position = UDim2.new(0.5, -2, 0.5, -2)
+center.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+center.BorderSizePixel = 0
+center.Parent = screenGui
+
+local centerCorner = Instance.new("UICorner")
+centerCorner.CornerRadius = UDim.new(1, 0)
+centerCorner.Parent = center
+
+-- Crosshair lines
+local lineSize = 12
+local gap = 6
+local thickness = 2
+
+local directions = {
+    {UDim2.new(0.5, -thickness/2, 0.5, -(gap + lineSize)), UDim2.new(0, thickness, 0, lineSize)}, -- top
+    {UDim2.new(0.5, -thickness/2, 0.5, gap), UDim2.new(0, thickness, 0, lineSize)}, -- bottom
+    {UDim2.new(0.5, -(gap + lineSize), 0.5, -thickness/2), UDim2.new(0, lineSize, 0, thickness)}, -- left
+    {UDim2.new(0.5, gap, 0.5, -thickness/2), UDim2.new(0, lineSize, 0, thickness)}, -- right
+}
+
+for i, dir in ipairs(directions) do
+    local line = Instance.new("Frame")
+    line.Name = "Line" .. i
+    line.Position = dir[1]
+    line.Size = dir[2]
+    line.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    line.BackgroundTransparency = 0.2
+    line.BorderSizePixel = 0
+    line.Parent = screenGui
+end
+
+print("[FPS] Crosshair loaded.")`
+            }
+        ],
+        setup: [
+            "Create a new Baseplate in Roblox Studio.",
+            "Add a <code>Tool</code> to StarterPack named <code>Blaster</code>. Give it a <code>Handle</code> part (any small part). Optionally add a Sound child named <code>ShootSound</code>.",
+            "Paste the <code>WeaponTool</code> script inside the Blaster tool as a Script (server).",
+            "Paste <code>CombatManager</code> into ServerScriptService as a Script.",
+            "Paste <code>KillFeedGui</code> and <code>Crosshair</code> into StarterPlayer > StarterPlayerScripts as LocalScripts.",
+            "Playtest with 2 players (local server). Equip the Blaster and click to shoot.",
+            "Hits are detected via raycasting. Kills appear in the feed and on the leaderboard."
+        ]
+    },
+    {
+        id: "rpg",
+        title: "RPG Template",
+        description: "XP and leveling system, basic inventory, NPC dialogue with branching options, and a quest system framework.",
+        difficulty: "advanced",
+        scripts: [
+            {
+                name: "RPGManager",
+                location: "ServerScriptService/RPGManager",
+                code: `-- RPG Server Manager: XP, levels, inventory, quest tracking
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local rpgStore = DataStoreService:GetDataStore("RPGData_v1")
+
+-- Remote events
+local xpEvent = Instance.new("RemoteEvent")
+xpEvent.Name = "XPUpdate"
+xpEvent.Parent = ReplicatedStorage
+
+local inventoryEvent = Instance.new("RemoteEvent")
+inventoryEvent.Name = "InventoryUpdate"
+inventoryEvent.Parent = ReplicatedStorage
+
+local questEvent = Instance.new("RemoteEvent")
+questEvent.Name = "QuestUpdate"
+questEvent.Parent = ReplicatedStorage
+
+local dialogueFunc = Instance.new("RemoteFunction")
+dialogueFunc.Name = "DialogueRequest"
+dialogueFunc.Parent = ReplicatedStorage
+
+-- Player data cache
+local playerData = {}
+
+-- XP required for each level: level^1.5 * 100
+local function xpForLevel(level)
+    return math.floor(level ^ 1.5 * 100)
+end
+
+local function loadPlayerData(player)
+    local key = "rpg_" .. player.UserId
+    local success, data = pcall(function()
+        return rpgStore:GetAsync(key)
+    end)
+    if success and data then return data end
+    return {
+        level = 1,
+        xp = 0,
+        inventory = {},
+        quests = {},
+        completedQuests = {}
+    }
+end
+
+local function savePlayerData(player)
+    if not playerData[player.UserId] then return end
+    local key = "rpg_" .. player.UserId
+    pcall(function()
+        rpgStore:SetAsync(key, playerData[player.UserId])
+    end)
+end
+
+-- Award XP and handle level ups
+local function awardXP(player, amount)
+    local data = playerData[player.UserId]
+    if not data then return end
+
+    data.xp = data.xp + amount
+    local needed = xpForLevel(data.level)
+
+    while data.xp >= needed do
+        data.xp = data.xp - needed
+        data.level = data.level + 1
+        needed = xpForLevel(data.level)
+        -- Notify client of level up
+        xpEvent:FireClient(player, "levelup", data.level)
+    end
+
+    -- Update leaderstats
+    local ls = player:FindFirstChild("leaderstats")
+    if ls then
+        local lvl = ls:FindFirstChild("Level")
+        if lvl then lvl.Value = data.level end
+    end
+
+    xpEvent:FireClient(player, "xp", data.xp, xpForLevel(data.level))
+end
+
+-- Inventory management
+local function addItem(player, itemName, quantity)
+    local data = playerData[player.UserId]
+    if not data then return end
+    quantity = quantity or 1
+
+    if data.inventory[itemName] then
+        data.inventory[itemName] = data.inventory[itemName] + quantity
+    else
+        data.inventory[itemName] = quantity
+    end
+
+    inventoryEvent:FireClient(player, "add", itemName, data.inventory[itemName])
+end
+
+local function removeItem(player, itemName, quantity)
+    local data = playerData[player.UserId]
+    if not data then return false end
+    quantity = quantity or 1
+
+    if not data.inventory[itemName] or data.inventory[itemName] < quantity then
+        return false
+    end
+
+    data.inventory[itemName] = data.inventory[itemName] - quantity
+    if data.inventory[itemName] <= 0 then
+        data.inventory[itemName] = nil
+    end
+
+    inventoryEvent:FireClient(player, "remove", itemName, data.inventory[itemName] or 0)
+    return true
+end
+
+-- Quest definitions
+local QUESTS = {
+    {
+        id = "gather_wood",
+        name = "Gather Wood",
+        description = "Collect 5 pieces of wood from trees.",
+        objectives = { {type = "collect", item = "Wood", amount = 5} },
+        rewards = { xp = 50, items = {{"Gold Coin", 3}} }
+    },
+    {
+        id = "defeat_slimes",
+        name = "Defeat the Slimes",
+        description = "Defeat 3 slimes in the forest.",
+        objectives = { {type = "defeat", enemy = "Slime", amount = 3} },
+        rewards = { xp = 100, items = {{"Iron Sword", 1}} }
+    },
+    {
+        id = "deliver_letter",
+        name = "Deliver the Letter",
+        description = "Bring the letter to the village elder.",
+        objectives = { {type = "deliver", item = "Letter", npc = "Elder"} },
+        rewards = { xp = 75, items = {{"Health Potion", 2}} }
+    }
+}
+
+-- Accept a quest
+local function acceptQuest(player, questId)
+    local data = playerData[player.UserId]
+    if not data then return false end
+    if data.completedQuests[questId] then return false end
+    if data.quests[questId] then return false end
+
+    local questDef = nil
+    for _, q in ipairs(QUESTS) do
+        if q.id == questId then
+            questDef = q
+            break
+        end
+    end
+    if not questDef then return false end
+
+    data.quests[questId] = { progress = {} }
+    for i, obj in ipairs(questDef.objectives) do
+        data.quests[questId].progress[i] = 0
+    end
+
+    questEvent:FireClient(player, "accepted", questId, questDef.name)
+    return true
+end
+
+-- Complete a quest
+local function completeQuest(player, questId)
+    local data = playerData[player.UserId]
+    if not data or not data.quests[questId] then return end
+
+    local questDef = nil
+    for _, q in ipairs(QUESTS) do
+        if q.id == questId then
+            questDef = q
+            break
+        end
+    end
+    if not questDef then return end
+
+    -- Award rewards
+    awardXP(player, questDef.rewards.xp)
+    if questDef.rewards.items then
+        for _, itemData in ipairs(questDef.rewards.items) do
+            addItem(player, itemData[1], itemData[2])
+        end
+    end
+
+    data.quests[questId] = nil
+    data.completedQuests[questId] = true
+    questEvent:FireClient(player, "completed", questId, questDef.name)
+end
+
+-- Setup player
+Players.PlayerAdded:Connect(function(player)
+    local data = loadPlayerData(player)
+    playerData[player.UserId] = data
+
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+
+    local level = Instance.new("IntValue")
+    level.Name = "Level"
+    level.Value = data.level
+    level.Parent = leaderstats
+
+    -- Send initial data to client
+    player.CharacterAdded:Connect(function()
+        task.wait(1)
+        xpEvent:FireClient(player, "xp", data.xp, xpForLevel(data.level))
+        inventoryEvent:FireClient(player, "full", data.inventory)
+    end)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    savePlayerData(player)
+    playerData[player.UserId] = nil
+end)
+
+game:BindToClose(function()
+    for _, player in ipairs(Players:GetPlayers()) do
+        savePlayerData(player)
+    end
+end)
+
+-- Expose functions for other scripts via module-like pattern
+local RPG = {}
+RPG.AwardXP = awardXP
+RPG.AddItem = addItem
+RPG.RemoveItem = removeItem
+RPG.AcceptQuest = acceptQuest
+RPG.CompleteQuest = completeQuest
+RPG.QUESTS = QUESTS
+
+-- Store in shared table for other server scripts
+_G.RPG = RPG
+
+print("[RPG] Manager loaded.")`
+            },
+            {
+                name: "NPCDialogue",
+                location: "ServerScriptService/NPCDialogue",
+                code: `-- NPC Dialogue system: proximity-triggered dialogue with branching choices
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local dialogueRemote = Instance.new("RemoteEvent")
+dialogueRemote.Name = "DialogueRemote"
+dialogueRemote.Parent = ReplicatedStorage
+
+local dialogueResponse = Instance.new("RemoteEvent")
+dialogueResponse.Name = "DialogueResponse"
+dialogueResponse.Parent = ReplicatedStorage
+
+-- Dialogue trees keyed by NPC name
+local DIALOGUES = {
+    ["QuestGiver"] = {
+        {
+            text = "Hello, adventurer! The forest is overrun with slimes. Can you help?",
+            choices = {
+                { text = "I will help!", action = "accept_quest", questId = "defeat_slimes" },
+                { text = "Tell me more.", next = 2 },
+                { text = "Not right now.", action = "close" }
+            }
+        },
+        {
+            text = "Slimes have been multiplying near the old ruins. Defeat 3 of them and I will reward you handsomely.",
+            choices = {
+                { text = "Consider it done!", action = "accept_quest", questId = "defeat_slimes" },
+                { text = "Maybe later.", action = "close" }
+            }
+        }
+    },
+    ["Merchant"] = {
+        {
+            text = "Welcome to my shop! Would you like to trade?",
+            choices = {
+                { text = "Show me what you have.", next = 2 },
+                { text = "Just browsing.", action = "close" }
+            }
+        },
+        {
+            text = "I have Health Potions for 5 Gold Coins each. Interested?",
+            choices = {
+                { text = "Buy a Health Potion (5 Gold)", action = "buy", item = "Health Potion", cost = 5, currency = "Gold Coin" },
+                { text = "No thanks.", action = "close" }
+            }
+        }
+    },
+    ["Elder"] = {
+        {
+            text = "Ah, a young adventurer. The village needs brave souls like you. I have a letter that must be delivered.",
+            choices = {
+                { text = "I can deliver it.", action = "accept_quest", questId = "deliver_letter" },
+                { text = "What is in the letter?", next = 2 },
+                { text = "Farewell.", action = "close" }
+            }
+        },
+        {
+            text = "It contains important information about the coming threat. Please take it to the guard captain at the north gate.",
+            choices = {
+                { text = "I will do it.", action = "accept_quest", questId = "deliver_letter" },
+                { text = "I am busy right now.", action = "close" }
+            }
+        }
+    }
+}
+
+-- NPC proximity detection
+local npcsFolder = workspace:FindFirstChild("NPCs")
+if npcsFolder then
+    for _, npc in ipairs(npcsFolder:GetChildren()) do
+        if npc:IsA("Model") then
+            local promptPart = npc:FindFirstChild("HumanoidRootPart") or npc.PrimaryPart
+            if promptPart then
+                local prompt = Instance.new("ProximityPrompt")
+                prompt.ObjectText = npc.Name
+                prompt.ActionText = "Talk"
+                prompt.MaxActivationDistance = 8
+                prompt.HoldDuration = 0
+                prompt.Parent = promptPart
+
+                prompt.Triggered:Connect(function(player)
+                    local dialogue = DIALOGUES[npc.Name]
+                    if dialogue then
+                        dialogueRemote:FireClient(player, "open", npc.Name, dialogue[1])
+                    end
+                end)
+            end
+        end
+    end
+end
+
+-- Handle player dialogue choices
+dialogueResponse.OnServerEvent:Connect(function(player, npcName, choiceIndex)
+    local dialogue = DIALOGUES[npcName]
+    if not dialogue then return end
+
+    -- Find current dialogue node (simplified: client sends node index too)
+    -- For security, re-validate on server
+    local RPG = _G.RPG
+
+    -- Process the choice action
+    -- Client sends: npcName, choiceIndex, currentNodeIndex
+    -- Simplified handling:
+    if type(choiceIndex) == "table" then
+        local action = choiceIndex.action
+        if action == "accept_quest" and RPG then
+            RPG.AcceptQuest(player, choiceIndex.questId)
+        elseif action == "buy" and RPG then
+            local removed = RPG.RemoveItem(player, choiceIndex.currency, choiceIndex.cost)
+            if removed then
+                RPG.AddItem(player, choiceIndex.item, 1)
+            end
+        end
+    end
+end)
+
+print("[RPG] NPC Dialogue loaded.")`
+            },
+            {
+                name: "RPGClientGui",
+                location: "StarterPlayer/StarterPlayerScripts/RPGClientGui",
+                code: `-- Client-side RPG GUI: XP bar, level display, inventory, dialogue, quest log
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local xpEvent = ReplicatedStorage:WaitForChild("XPUpdate")
+local inventoryEvent = ReplicatedStorage:WaitForChild("InventoryUpdate")
+local questEvent = ReplicatedStorage:WaitForChild("QuestUpdate")
+local dialogueRemote = ReplicatedStorage:WaitForChild("DialogueRemote")
+local dialogueResponse = ReplicatedStorage:WaitForChild("DialogueResponse")
+
+-- Main screen GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "RPGGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- XP bar at bottom
+local xpFrame = Instance.new("Frame")
+xpFrame.Size = UDim2.new(0.4, 0, 0, 8)
+xpFrame.Position = UDim2.new(0.3, 0, 1, -20)
+xpFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+xpFrame.BorderSizePixel = 0
+xpFrame.Parent = screenGui
+
+local xpCorner = Instance.new("UICorner")
+xpCorner.CornerRadius = UDim.new(0, 4)
+xpCorner.Parent = xpFrame
+
+local xpFill = Instance.new("Frame")
+xpFill.Size = UDim2.new(0, 0, 1, 0)
+xpFill.BackgroundColor3 = Color3.fromRGB(108, 92, 231)
+xpFill.BorderSizePixel = 0
+xpFill.Parent = xpFrame
+
+local xpFillCorner = Instance.new("UICorner")
+xpFillCorner.CornerRadius = UDim.new(0, 4)
+xpFillCorner.Parent = xpFill
+
+local xpLabel = Instance.new("TextLabel")
+xpLabel.Size = UDim2.new(0.4, 0, 0, 16)
+xpLabel.Position = UDim2.new(0.3, 0, 1, -38)
+xpLabel.BackgroundTransparency = 1
+xpLabel.TextColor3 = Color3.fromRGB(170, 170, 200)
+xpLabel.Font = Enum.Font.Gotham
+xpLabel.TextSize = 12
+xpLabel.Text = "XP: 0 / 100"
+xpLabel.Parent = screenGui
+
+-- Level up notification
+local levelUpLabel = Instance.new("TextLabel")
+levelUpLabel.Size = UDim2.new(0, 300, 0, 50)
+levelUpLabel.Position = UDim2.new(0.5, -150, 0.3, 0)
+levelUpLabel.BackgroundTransparency = 1
+levelUpLabel.TextColor3 = Color3.fromRGB(255, 215, 0)
+levelUpLabel.Font = Enum.Font.GothamBold
+levelUpLabel.TextSize = 28
+levelUpLabel.TextTransparency = 1
+levelUpLabel.Text = ""
+levelUpLabel.Parent = screenGui
+
+-- Dialogue box
+local dialogueFrame = Instance.new("Frame")
+dialogueFrame.Size = UDim2.new(0.6, 0, 0, 200)
+dialogueFrame.Position = UDim2.new(0.2, 0, 1, 10)
+dialogueFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+dialogueFrame.BorderSizePixel = 0
+dialogueFrame.Visible = false
+dialogueFrame.Parent = screenGui
+
+local dialogueCorner = Instance.new("UICorner")
+dialogueCorner.CornerRadius = UDim.new(0, 10)
+dialogueCorner.Parent = dialogueFrame
+
+local dialogueStroke = Instance.new("UIStroke")
+dialogueStroke.Color = Color3.fromRGB(108, 92, 231)
+dialogueStroke.Thickness = 1
+dialogueStroke.Parent = dialogueFrame
+
+local npcNameLabel = Instance.new("TextLabel")
+npcNameLabel.Size = UDim2.new(1, -20, 0, 25)
+npcNameLabel.Position = UDim2.new(0, 10, 0, 8)
+npcNameLabel.BackgroundTransparency = 1
+npcNameLabel.TextColor3 = Color3.fromRGB(108, 92, 231)
+npcNameLabel.Font = Enum.Font.GothamBold
+npcNameLabel.TextSize = 16
+npcNameLabel.TextXAlignment = Enum.TextXAlignment.Left
+npcNameLabel.Text = ""
+npcNameLabel.Parent = dialogueFrame
+
+local dialogueText = Instance.new("TextLabel")
+dialogueText.Size = UDim2.new(1, -20, 0, 60)
+dialogueText.Position = UDim2.new(0, 10, 0, 35)
+dialogueText.BackgroundTransparency = 1
+dialogueText.TextColor3 = Color3.fromRGB(200, 200, 210)
+dialogueText.Font = Enum.Font.Gotham
+dialogueText.TextSize = 14
+dialogueText.TextWrapped = true
+dialogueText.TextXAlignment = Enum.TextXAlignment.Left
+dialogueText.TextYAlignment = Enum.TextYAlignment.Top
+dialogueText.Text = ""
+dialogueText.Parent = dialogueFrame
+
+local choicesFrame = Instance.new("Frame")
+choicesFrame.Size = UDim2.new(1, -20, 0, 90)
+choicesFrame.Position = UDim2.new(0, 10, 0, 100)
+choicesFrame.BackgroundTransparency = 1
+choicesFrame.Parent = dialogueFrame
+
+local choicesLayout = Instance.new("UIListLayout")
+choicesLayout.Padding = UDim.new(0, 4)
+choicesLayout.Parent = choicesFrame
+
+local currentNpc = ""
+
+local function clearChoices()
+    for _, child in ipairs(choicesFrame:GetChildren()) do
+        if child:IsA("TextButton") then child:Destroy() end
+    end
+end
+
+local function showDialogue(npcName, node)
+    currentNpc = npcName
+    npcNameLabel.Text = npcName
+    dialogueText.Text = node.text
+    clearChoices()
+
+    for i, choice in ipairs(node.choices) do
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(1, 0, 0, 26)
+        btn.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+        btn.TextColor3 = Color3.fromRGB(180, 180, 200)
+        btn.Font = Enum.Font.Gotham
+        btn.TextSize = 13
+        btn.Text = "  " .. choice.text
+        btn.TextXAlignment = Enum.TextXAlignment.Left
+        btn.LayoutOrder = i
+        btn.Parent = choicesFrame
+
+        local btnCorner = Instance.new("UICorner")
+        btnCorner.CornerRadius = UDim.new(0, 6)
+        btnCorner.Parent = btn
+
+        btn.MouseButton1Click:Connect(function()
+            if choice.action == "close" then
+                dialogueFrame.Visible = false
+                return
+            end
+            -- Send choice to server for quest/buy handling
+            if choice.action then
+                dialogueResponse:FireServer(currentNpc, choice)
+            end
+            if choice.next then
+                -- Not implemented on client: server should send the next node
+                -- For simplicity, close after action
+            end
+            dialogueFrame.Visible = false
+        end)
+    end
+
+    dialogueFrame.Visible = true
+    local slideIn = TweenService:Create(dialogueFrame, TweenInfo.new(0.3, Enum.EasingStyle.Back), {
+        Position = UDim2.new(0.2, 0, 1, -220)
+    })
+    slideIn:Play()
+end
+
+-- Event listeners
+xpEvent.OnClientEvent:Connect(function(eventType, ...)
+    local args = {...}
+    if eventType == "xp" then
+        local currentXP = args[1]
+        local neededXP = args[2]
+        xpLabel.Text = "XP: " .. currentXP .. " / " .. neededXP
+        local fillPct = math.clamp(currentXP / neededXP, 0, 1)
+        TweenService:Create(xpFill, TweenInfo.new(0.5), {
+            Size = UDim2.new(fillPct, 0, 1, 0)
+        }):Play()
+    elseif eventType == "levelup" then
+        local newLevel = args[1]
+        levelUpLabel.Text = "LEVEL " .. newLevel .. "!"
+        levelUpLabel.TextTransparency = 0
+        levelUpLabel.TextStrokeTransparency = 0.5
+        task.delay(2, function()
+            TweenService:Create(levelUpLabel, TweenInfo.new(1), {
+                TextTransparency = 1,
+                TextStrokeTransparency = 1
+            }):Play()
+        end)
+    end
+end)
+
+questEvent.OnClientEvent:Connect(function(eventType, questId, questName)
+    -- Simple notification for quest events
+    local notif = Instance.new("TextLabel")
+    notif.Size = UDim2.new(0, 350, 0, 35)
+    notif.Position = UDim2.new(0.5, -175, 0, 60)
+    notif.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+    notif.BackgroundTransparency = 0.2
+    notif.Font = Enum.Font.GothamBold
+    notif.TextSize = 14
+    notif.Parent = screenGui
+
+    local notifCorner = Instance.new("UICorner")
+    notifCorner.CornerRadius = UDim.new(0, 6)
+    notifCorner.Parent = notif
+
+    if eventType == "accepted" then
+        notif.TextColor3 = Color3.fromRGB(108, 92, 231)
+        notif.Text = "Quest Accepted: " .. questName
+    elseif eventType == "completed" then
+        notif.TextColor3 = Color3.fromRGB(0, 206, 201)
+        notif.Text = "Quest Completed: " .. questName
+    end
+
+    task.delay(3, function()
+        TweenService:Create(notif, TweenInfo.new(0.5), {TextTransparency = 1, BackgroundTransparency = 1}):Play()
+        task.delay(0.6, function() notif:Destroy() end)
+    end)
+end)
+
+dialogueRemote.OnClientEvent:Connect(function(action, npcName, node)
+    if action == "open" then
+        showDialogue(npcName, node)
+    end
+end)
+
+print("[RPG] Client GUI loaded.")`
+            }
+        ],
+        setup: [
+            "Create a new place in Roblox Studio.",
+            "Create a folder in Workspace called <code>NPCs</code>. Add NPC models named <code>QuestGiver</code>, <code>Merchant</code>, and <code>Elder</code>. Each must have a <code>HumanoidRootPart</code> or PrimaryPart set.",
+            "Paste <code>RPGManager</code> and <code>NPCDialogue</code> into ServerScriptService as Scripts.",
+            "Paste <code>RPGClientGui</code> into StarterPlayer > StarterPlayerScripts as a LocalScript.",
+            "Enable API services for DataStore (Game Settings > Security).",
+            "To award XP from other scripts, use: <code>_G.RPG.AwardXP(player, amount)</code>",
+            "To give items: <code>_G.RPG.AddItem(player, \"Item Name\", quantity)</code>",
+            "Playtest. Walk up to NPCs and press E to talk. Accept quests and watch XP/inventory update."
+        ]
+    },
+    {
+        id: "simulator",
+        title: "Simulator Template",
+        description: "Click-to-earn simulator with rebirth system, multipliers, a pets framework, and DataStore saving.",
+        difficulty: "intermediate",
+        scripts: [
+            {
+                name: "SimulatorManager",
+                location: "ServerScriptService/SimulatorManager",
+                code: `-- Simulator Manager: click-to-earn, rebirths, multipliers, pets, DataStore
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local simStore = DataStoreService:GetDataStore("SimulatorData_v1")
+
+-- Remote events
+local clickEvent = Instance.new("RemoteEvent")
+clickEvent.Name = "ClickEvent"
+clickEvent.Parent = ReplicatedStorage
+
+local rebirthEvent = Instance.new("RemoteEvent")
+rebirthEvent.Name = "RebirthEvent"
+rebirthEvent.Parent = ReplicatedStorage
+
+local petEvent = Instance.new("RemoteEvent")
+petEvent.Name = "PetEvent"
+petEvent.Parent = ReplicatedStorage
+
+local updateEvent = Instance.new("RemoteEvent")
+updateEvent.Name = "SimUpdateEvent"
+updateEvent.Parent = ReplicatedStorage
+
+-- Configuration
+local REBIRTH_COST_BASE = 1000 -- first rebirth costs 1000 coins
+local REBIRTH_COST_MULTIPLIER = 2.5 -- each rebirth costs more
+local REBIRTH_BONUS = 0.5 -- 50% more earnings per rebirth
+local CLICK_COOLDOWN = 0.1 -- minimum seconds between clicks
+
+-- Pet definitions
+local PETS = {
+    { id = "cat", name = "Cat", multiplier = 1.2, rarity = "Common", cost = 100 },
+    { id = "dog", name = "Dog", multiplier = 1.3, rarity = "Common", cost = 150 },
+    { id = "dragon", name = "Dragon", multiplier = 2.0, rarity = "Rare", cost = 1000 },
+    { id = "phoenix", name = "Phoenix", multiplier = 3.0, rarity = "Legendary", cost = 5000 },
+    { id = "unicorn", name = "Unicorn", multiplier = 2.5, rarity = "Epic", cost = 2500 },
+}
+
+local playerData = {}
+local lastClick = {}
+
+local function loadData(player)
+    local key = "sim_" .. player.UserId
+    local success, data = pcall(function()
+        return simStore:GetAsync(key)
+    end)
+    if success and data then return data end
+    return {
+        coins = 0,
+        totalCoins = 0,
+        clicks = 0,
+        rebirths = 0,
+        pets = {},
+        equippedPet = nil,
+        clickPower = 1
+    }
+end
+
+local function saveData(player)
+    if not playerData[player.UserId] then return end
+    local key = "sim_" .. player.UserId
+    pcall(function()
+        simStore:SetAsync(key, playerData[player.UserId])
+    end)
+end
+
+local function getMultiplier(player)
+    local data = playerData[player.UserId]
+    if not data then return 1 end
+
+    local mult = 1 + (data.rebirths * REBIRTH_BONUS)
+
+    -- Pet multiplier
+    if data.equippedPet then
+        for _, pet in ipairs(PETS) do
+            if pet.id == data.equippedPet then
+                mult = mult * pet.multiplier
+                break
+            end
+        end
+    end
+
+    return mult
+end
+
+local function getRebirthCost(rebirths)
+    return math.floor(REBIRTH_COST_BASE * (REBIRTH_COST_MULTIPLIER ^ rebirths))
+end
+
+local function sendFullUpdate(player)
+    local data = playerData[player.UserId]
+    if not data then return end
+    updateEvent:FireClient(player, {
+        coins = data.coins,
+        totalCoins = data.totalCoins,
+        clicks = data.clicks,
+        rebirths = data.rebirths,
+        pets = data.pets,
+        equippedPet = data.equippedPet,
+        clickPower = data.clickPower,
+        multiplier = getMultiplier(player),
+        rebirthCost = getRebirthCost(data.rebirths)
+    })
+end
+
+-- Player setup
+Players.PlayerAdded:Connect(function(player)
+    local data = loadData(player)
+    playerData[player.UserId] = data
+    lastClick[player.UserId] = 0
+
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins"
+    coins.Value = data.coins
+    coins.Parent = leaderstats
+
+    local rebirths = Instance.new("IntValue")
+    rebirths.Name = "Rebirths"
+    rebirths.Value = data.rebirths
+    rebirths.Parent = leaderstats
+
+    player.CharacterAdded:Connect(function()
+        task.wait(1)
+        sendFullUpdate(player)
+    end)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    saveData(player)
+    playerData[player.UserId] = nil
+    lastClick[player.UserId] = nil
+end)
+
+game:BindToClose(function()
+    for _, player in ipairs(Players:GetPlayers()) do
+        saveData(player)
+    end
+end)
+
+-- Auto-save
+task.spawn(function()
+    while true do
+        task.wait(60)
+        for _, player in ipairs(Players:GetPlayers()) do
+            saveData(player)
+        end
+    end
+end)
+
+-- Click handler
+clickEvent.OnServerEvent:Connect(function(player)
+    local now = tick()
+    if now - (lastClick[player.UserId] or 0) < CLICK_COOLDOWN then return end
+    lastClick[player.UserId] = now
+
+    local data = playerData[player.UserId]
+    if not data then return end
+
+    local earned = math.floor(data.clickPower * getMultiplier(player))
+    data.coins = data.coins + earned
+    data.totalCoins = data.totalCoins + earned
+    data.clicks = data.clicks + 1
+
+    local ls = player:FindFirstChild("leaderstats")
+    if ls then
+        local c = ls:FindFirstChild("Coins")
+        if c then c.Value = data.coins end
+    end
+
+    updateEvent:FireClient(player, {
+        coins = data.coins,
+        earned = earned
+    })
+end)
+
+-- Rebirth handler
+rebirthEvent.OnServerEvent:Connect(function(player)
+    local data = playerData[player.UserId]
+    if not data then return end
+
+    local cost = getRebirthCost(data.rebirths)
+    if data.coins < cost then return end
+
+    data.coins = 0
+    data.rebirths = data.rebirths + 1
+    data.clickPower = 1
+    data.clicks = 0
+
+    local ls = player:FindFirstChild("leaderstats")
+    if ls then
+        local c = ls:FindFirstChild("Coins")
+        if c then c.Value = 0 end
+        local r = ls:FindFirstChild("Rebirths")
+        if r then r.Value = data.rebirths end
+    end
+
+    sendFullUpdate(player)
+end)
+
+-- Pet purchase handler
+petEvent.OnServerEvent:Connect(function(player, action, petId)
+    local data = playerData[player.UserId]
+    if not data then return end
+
+    if action == "buy" then
+        -- Find pet definition
+        local petDef = nil
+        for _, p in ipairs(PETS) do
+            if p.id == petId then petDef = p break end
+        end
+        if not petDef then return end
+
+        -- Check if already owned
+        for _, owned in ipairs(data.pets) do
+            if owned == petId then return end
+        end
+
+        if data.coins >= petDef.cost then
+            data.coins = data.coins - petDef.cost
+            table.insert(data.pets, petId)
+
+            local ls = player:FindFirstChild("leaderstats")
+            if ls then
+                local c = ls:FindFirstChild("Coins")
+                if c then c.Value = data.coins end
+            end
+
+            sendFullUpdate(player)
+        end
+    elseif action == "equip" then
+        -- Check ownership
+        local owned = false
+        for _, p in ipairs(data.pets) do
+            if p == petId then owned = true break end
+        end
+        if owned then
+            data.equippedPet = petId
+            sendFullUpdate(player)
+        end
+    elseif action == "unequip" then
+        data.equippedPet = nil
+        sendFullUpdate(player)
+    end
+end)
+
+print("[Simulator] Manager loaded.")`
+            },
+            {
+                name: "SimulatorGui",
+                location: "StarterPlayer/StarterPlayerScripts/SimulatorGui",
+                code: `-- Client-side simulator GUI: click button, stats display, rebirth, pet shop
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local clickEvent = ReplicatedStorage:WaitForChild("ClickEvent")
+local rebirthEvent = ReplicatedStorage:WaitForChild("RebirthEvent")
+local petEvent = ReplicatedStorage:WaitForChild("PetEvent")
+local updateEvent = ReplicatedStorage:WaitForChild("SimUpdateEvent")
+
+-- Create main GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SimulatorGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Coins display
+local coinsLabel = Instance.new("TextLabel")
+coinsLabel.Size = UDim2.new(0, 250, 0, 40)
+coinsLabel.Position = UDim2.new(0.5, -125, 0, 60)
+coinsLabel.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+coinsLabel.BackgroundTransparency = 0.3
+coinsLabel.TextColor3 = Color3.fromRGB(255, 215, 0)
+coinsLabel.Font = Enum.Font.GothamBold
+coinsLabel.TextSize = 22
+coinsLabel.Text = "0 Coins"
+coinsLabel.Parent = screenGui
+
+local coinsCorner = Instance.new("UICorner")
+coinsCorner.CornerRadius = UDim.new(0, 8)
+coinsCorner.Parent = coinsLabel
+
+-- Multiplier display
+local multLabel = Instance.new("TextLabel")
+multLabel.Size = UDim2.new(0, 150, 0, 25)
+multLabel.Position = UDim2.new(0.5, -75, 0, 105)
+multLabel.BackgroundTransparency = 1
+multLabel.TextColor3 = Color3.fromRGB(108, 92, 231)
+multLabel.Font = Enum.Font.Gotham
+multLabel.TextSize = 14
+multLabel.Text = "x1.0 Multiplier"
+multLabel.Parent = screenGui
+
+-- Click button
+local clickBtn = Instance.new("TextButton")
+clickBtn.Size = UDim2.new(0, 140, 0, 140)
+clickBtn.Position = UDim2.new(0.5, -70, 0.5, -70)
+clickBtn.BackgroundColor3 = Color3.fromRGB(108, 92, 231)
+clickBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+clickBtn.Font = Enum.Font.GothamBold
+clickBtn.TextSize = 18
+clickBtn.Text = "CLICK!"
+clickBtn.Parent = screenGui
+
+local clickCorner = Instance.new("UICorner")
+clickCorner.CornerRadius = UDim.new(0.5, 0)
+clickCorner.Parent = clickBtn
+
+local clickStroke = Instance.new("UIStroke")
+clickStroke.Color = Color3.fromRGB(162, 155, 254)
+clickStroke.Thickness = 2
+clickStroke.Parent = clickBtn
+
+-- Click animation
+clickBtn.MouseButton1Click:Connect(function()
+    clickEvent:FireServer()
+
+    -- Button press animation
+    local shrink = TweenService:Create(clickBtn, TweenInfo.new(0.05), {
+        Size = UDim2.new(0, 130, 0, 130),
+        Position = UDim2.new(0.5, -65, 0.5, -65)
+    })
+    shrink:Play()
+    shrink.Completed:Connect(function()
+        TweenService:Create(clickBtn, TweenInfo.new(0.1, Enum.EasingStyle.Back), {
+            Size = UDim2.new(0, 140, 0, 140),
+            Position = UDim2.new(0.5, -70, 0.5, -70)
+        }):Play()
+    end)
+end)
+
+-- Rebirth button
+local rebirthBtn = Instance.new("TextButton")
+rebirthBtn.Size = UDim2.new(0, 200, 0, 40)
+rebirthBtn.Position = UDim2.new(0.5, -100, 0.5, 100)
+rebirthBtn.BackgroundColor3 = Color3.fromRGB(225, 112, 85)
+rebirthBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+rebirthBtn.Font = Enum.Font.GothamBold
+rebirthBtn.TextSize = 15
+rebirthBtn.Text = "REBIRTH (1,000 Coins)"
+rebirthBtn.Parent = screenGui
+
+local rebirthCorner = Instance.new("UICorner")
+rebirthCorner.CornerRadius = UDim.new(0, 8)
+rebirthCorner.Parent = rebirthBtn
+
+rebirthBtn.MouseButton1Click:Connect(function()
+    rebirthEvent:FireServer()
+end)
+
+-- Stats panel
+local statsFrame = Instance.new("Frame")
+statsFrame.Size = UDim2.new(0, 200, 0, 120)
+statsFrame.Position = UDim2.new(0, 15, 0.5, -60)
+statsFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+statsFrame.BackgroundTransparency = 0.3
+statsFrame.Parent = screenGui
+
+local statsCorner = Instance.new("UICorner")
+statsCorner.CornerRadius = UDim.new(0, 8)
+statsCorner.Parent = statsFrame
+
+local statsTitle = Instance.new("TextLabel")
+statsTitle.Size = UDim2.new(1, 0, 0, 25)
+statsTitle.BackgroundTransparency = 1
+statsTitle.TextColor3 = Color3.fromRGB(108, 92, 231)
+statsTitle.Font = Enum.Font.GothamBold
+statsTitle.TextSize = 13
+statsTitle.Text = "STATS"
+statsTitle.Parent = statsFrame
+
+local clicksLabel = Instance.new("TextLabel")
+clicksLabel.Size = UDim2.new(1, -16, 0, 20)
+clicksLabel.Position = UDim2.new(0, 8, 0, 30)
+clicksLabel.BackgroundTransparency = 1
+clicksLabel.TextColor3 = Color3.fromRGB(180, 180, 200)
+clicksLabel.Font = Enum.Font.Gotham
+clicksLabel.TextSize = 12
+clicksLabel.TextXAlignment = Enum.TextXAlignment.Left
+clicksLabel.Text = "Clicks: 0"
+clicksLabel.Parent = statsFrame
+
+local totalLabel = Instance.new("TextLabel")
+totalLabel.Size = UDim2.new(1, -16, 0, 20)
+totalLabel.Position = UDim2.new(0, 8, 0, 52)
+totalLabel.BackgroundTransparency = 1
+totalLabel.TextColor3 = Color3.fromRGB(180, 180, 200)
+totalLabel.Font = Enum.Font.Gotham
+totalLabel.TextSize = 12
+totalLabel.TextXAlignment = Enum.TextXAlignment.Left
+totalLabel.Text = "Total Earned: 0"
+totalLabel.Parent = statsFrame
+
+local rebirthLabel = Instance.new("TextLabel")
+rebirthLabel.Size = UDim2.new(1, -16, 0, 20)
+rebirthLabel.Position = UDim2.new(0, 8, 0, 74)
+rebirthLabel.BackgroundTransparency = 1
+rebirthLabel.TextColor3 = Color3.fromRGB(180, 180, 200)
+rebirthLabel.Font = Enum.Font.Gotham
+rebirthLabel.TextSize = 12
+rebirthLabel.TextXAlignment = Enum.TextXAlignment.Left
+rebirthLabel.Text = "Rebirths: 0"
+rebirthLabel.Parent = statsFrame
+
+-- Handle updates from server
+updateEvent.OnClientEvent:Connect(function(data)
+    if data.coins then
+        coinsLabel.Text = tostring(data.coins) .. " Coins"
+    end
+    if data.multiplier then
+        multLabel.Text = string.format("x%.1f Multiplier", data.multiplier)
+    end
+    if data.clicks then
+        clicksLabel.Text = "Clicks: " .. tostring(data.clicks)
+    end
+    if data.totalCoins then
+        totalLabel.Text = "Total Earned: " .. tostring(data.totalCoins)
+    end
+    if data.rebirths then
+        rebirthLabel.Text = "Rebirths: " .. tostring(data.rebirths)
+    end
+    if data.rebirthCost then
+        rebirthBtn.Text = "REBIRTH (" .. tostring(data.rebirthCost) .. " Coins)"
+    end
+    -- Floating text for earned coins
+    if data.earned then
+        local floater = Instance.new("TextLabel")
+        floater.Size = UDim2.new(0, 80, 0, 25)
+        floater.Position = UDim2.new(0.5, math.random(-40, 40) - 40, 0.5, -90)
+        floater.BackgroundTransparency = 1
+        floater.TextColor3 = Color3.fromRGB(255, 215, 0)
+        floater.Font = Enum.Font.GothamBold
+        floater.TextSize = 16
+        floater.Text = "+" .. tostring(data.earned)
+        floater.Parent = screenGui
+
+        TweenService:Create(floater, TweenInfo.new(1), {
+            Position = floater.Position + UDim2.new(0, 0, 0, -50),
+            TextTransparency = 1
+        }):Play()
+        task.delay(1.1, function() floater:Destroy() end)
+    end
+end)
+
+print("[Simulator] GUI loaded.")`
+            }
+        ],
+        setup: [
+            "Create a new Baseplate in Roblox Studio.",
+            "Paste <code>SimulatorManager</code> into ServerScriptService as a Script.",
+            "Paste <code>SimulatorGui</code> into StarterPlayer > StarterPlayerScripts as a LocalScript.",
+            "Enable API services for DataStore (Game Settings > Security).",
+            "Playtest. A click button appears in the center of the screen. Click to earn coins.",
+            "Earn enough coins to rebirth. Rebirths reset coins but give a permanent multiplier.",
+            "Pets can be purchased and equipped for additional multipliers. Extend the pet shop GUI as needed.",
+            "To add more pets, edit the PETS table in the server script."
+        ]
+    },
+    {
+        id: "social",
+        title: "Social / Hangout Template",
+        description: "Custom chat commands, a radio/music player, sit-on-parts system, and dance emotes for social games.",
+        difficulty: "beginner",
+        scripts: [
+            {
+                name: "ChatCommands",
+                location: "ServerScriptService/ChatCommands",
+                code: `-- Custom chat commands: /sit, /dance, /speed, /reset, /announce (admin)
+local Players = game:GetService("Players")
+local TextChatService = game:GetService("TextChatService")
+
+-- Admin user IDs (replace with your own)
+local ADMINS = {
+    -- [123456789] = true,
+}
+
+local function isAdmin(player)
+    return ADMINS[player.UserId] == true
+end
+
+-- Process commands from TextChatService
+local function onMessage(origin, message)
+    local player = nil
+    if origin and origin.UserId then
+        player = Players:GetPlayerByUserId(origin.UserId)
+    end
+    if not player then return end
+
+    local lowerMsg = string.lower(message)
+    local character = player.Character
+    local humanoid = character and character:FindFirstChild("Humanoid")
+
+    if lowerMsg == "/sit" then
+        if humanoid then
+            humanoid.Sit = true
+        end
+        return true
+    elseif lowerMsg == "/reset" then
+        if humanoid then
+            humanoid.Health = 0
+        end
+        return true
+    elseif string.sub(lowerMsg, 1, 6) == "/speed" then
+        local speedVal = tonumber(string.sub(lowerMsg, 7))
+        if speedVal and humanoid then
+            speedVal = math.clamp(speedVal, 0, 50) -- limit speed
+            humanoid.WalkSpeed = speedVal
+        end
+        return true
+    elseif string.sub(lowerMsg, 1, 10) == "/announce " and isAdmin(player) then
+        local announcement = string.sub(message, 11)
+        -- Fire to all clients
+        local announceEvent = game:GetService("ReplicatedStorage"):FindFirstChild("AnnounceEvent")
+        if announceEvent then
+            announceEvent:FireAllClients(announcement, player.Name)
+        end
+        return true
+    end
+
+    return false
+end
+
+-- Create remote event for announcements
+local announceEvent = Instance.new("RemoteEvent")
+announceEvent.Name = "AnnounceEvent"
+announceEvent.Parent = game:GetService("ReplicatedStorage")
+
+-- Hook into chat
+Players.PlayerAdded:Connect(function(player)
+    player.Chatted:Connect(function(message)
+        onMessage({UserId = player.UserId}, message)
+    end)
+end)
+
+print("[Social] ChatCommands loaded.")`
+            },
+            {
+                name: "MusicPlayer",
+                location: "ServerScriptService/MusicPlayer",
+                code: `-- Server-side music/radio system with a playlist
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Remote events for music control
+local musicEvent = Instance.new("RemoteEvent")
+musicEvent.Name = "MusicEvent"
+musicEvent.Parent = ReplicatedStorage
+
+-- Playlist: add your own sound asset IDs here
+local PLAYLIST = {
+    { name = "Chill Vibes", id = "rbxassetid://1837849285" },
+    { name = "Lo-fi Beat", id = "rbxassetid://1839245717" },
+    { name = "Upbeat", id = "rbxassetid://1837088698" },
+}
+
+local currentTrackIndex = 1
+local isPlaying = false
+
+-- Create a Sound object in workspace
+local speaker = Instance.new("Sound")
+speaker.Name = "RadioSpeaker"
+speaker.Volume = 0.5
+speaker.Looped = false
+speaker.Parent = workspace
+
+local function playTrack(index)
+    if index < 1 or index > #PLAYLIST then return end
+    currentTrackIndex = index
+    speaker.SoundId = PLAYLIST[index].id
+    speaker:Play()
+    isPlaying = true
+    musicEvent:FireAllClients("playing", PLAYLIST[index].name, index, #PLAYLIST)
+end
+
+local function stopMusic()
+    speaker:Stop()
+    isPlaying = false
+    musicEvent:FireAllClients("stopped")
+end
+
+local function nextTrack()
+    local next = currentTrackIndex + 1
+    if next > #PLAYLIST then next = 1 end
+    playTrack(next)
+end
+
+local function prevTrack()
+    local prev = currentTrackIndex - 1
+    if prev < 1 then prev = #PLAYLIST end
+    playTrack(prev)
+end
+
+-- Auto-advance when track ends
+speaker.Ended:Connect(function()
+    if isPlaying then
+        nextTrack()
+    end
+end)
+
+-- Handle client requests
+musicEvent.OnServerEvent:Connect(function(player, action)
+    if action == "play" then
+        playTrack(currentTrackIndex)
+    elseif action == "stop" then
+        stopMusic()
+    elseif action == "next" then
+        nextTrack()
+    elseif action == "prev" then
+        prevTrack()
+    elseif action == "volume_up" then
+        speaker.Volume = math.min(speaker.Volume + 0.1, 1)
+        musicEvent:FireAllClients("volume", speaker.Volume)
+    elseif action == "volume_down" then
+        speaker.Volume = math.max(speaker.Volume - 0.1, 0)
+        musicEvent:FireAllClients("volume", speaker.Volume)
+    elseif action == "status" then
+        if isPlaying then
+            musicEvent:FireClient(player, "playing", PLAYLIST[currentTrackIndex].name, currentTrackIndex, #PLAYLIST)
+        else
+            musicEvent:FireClient(player, "stopped")
+        end
+        musicEvent:FireClient(player, "volume", speaker.Volume)
+    end
+end)
+
+-- Start playing first track
+playTrack(1)
+
+print("[Social] MusicPlayer loaded.")`
+            },
+            {
+                name: "SitOnParts",
+                location: "ServerScriptService/SitOnParts",
+                code: `-- Makes any part tagged "Seat" or inside a "Seats" folder sittable via ProximityPrompt
+local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
+
+local function setupSeat(part)
+    if not part:IsA("BasePart") then return end
+
+    -- Skip if already has a prompt
+    if part:FindFirstChildOfClass("ProximityPrompt") then return end
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Sit"
+    prompt.ObjectText = ""
+    prompt.MaxActivationDistance = 6
+    prompt.HoldDuration = 0
+    prompt.Parent = part
+
+    prompt.Triggered:Connect(function(player)
+        local character = player.Character
+        if not character then return end
+        local humanoid = character:FindFirstChild("Humanoid")
+        if not humanoid then return end
+
+        -- Teleport player onto the seat and sit them down
+        local rootPart = character:FindFirstChild("HumanoidRootPart")
+        if rootPart then
+            rootPart.CFrame = part.CFrame + Vector3.new(0, 2, 0)
+        end
+        humanoid.Sit = true
+    end)
+end
+
+-- Setup seats from folder
+local seatsFolder = workspace:FindFirstChild("Seats")
+if seatsFolder then
+    for _, part in ipairs(seatsFolder:GetDescendants()) do
+        setupSeat(part)
+    end
+    seatsFolder.DescendantAdded:Connect(setupSeat)
+end
+
+-- Also support CollectionService tag "Seat"
+for _, part in ipairs(CollectionService:GetTagged("Seat")) do
+    setupSeat(part)
+end
+CollectionService:GetInstanceAddedSignal("Seat"):Connect(setupSeat)
+
+print("[Social] SitOnParts loaded.")`
+            },
+            {
+                name: "SocialClientGui",
+                location: "StarterPlayer/StarterPlayerScripts/SocialClientGui",
+                code: `-- Client-side social GUI: music player widget, dance emotes panel, announcements
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local musicEvent = ReplicatedStorage:WaitForChild("MusicEvent")
+local announceEvent = ReplicatedStorage:WaitForChild("AnnounceEvent")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SocialGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+------ MUSIC PLAYER WIDGET ------
+local musicFrame = Instance.new("Frame")
+musicFrame.Size = UDim2.new(0, 220, 0, 100)
+musicFrame.Position = UDim2.new(1, -235, 1, -115)
+musicFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+musicFrame.BackgroundTransparency = 0.2
+musicFrame.Parent = screenGui
+
+local musicCorner = Instance.new("UICorner")
+musicCorner.CornerRadius = UDim.new(0, 10)
+musicCorner.Parent = musicFrame
+
+local musicStroke = Instance.new("UIStroke")
+musicStroke.Color = Color3.fromRGB(108, 92, 231)
+musicStroke.Thickness = 1
+musicStroke.Parent = musicFrame
+
+local musicTitle = Instance.new("TextLabel")
+musicTitle.Size = UDim2.new(1, -10, 0, 20)
+musicTitle.Position = UDim2.new(0, 5, 0, 5)
+musicTitle.BackgroundTransparency = 1
+musicTitle.TextColor3 = Color3.fromRGB(108, 92, 231)
+musicTitle.Font = Enum.Font.GothamBold
+musicTitle.TextSize = 11
+musicTitle.Text = "RADIO"
+musicTitle.TextXAlignment = Enum.TextXAlignment.Left
+musicTitle.Parent = musicFrame
+
+local trackLabel = Instance.new("TextLabel")
+trackLabel.Size = UDim2.new(1, -10, 0, 20)
+trackLabel.Position = UDim2.new(0, 5, 0, 25)
+trackLabel.BackgroundTransparency = 1
+trackLabel.TextColor3 = Color3.fromRGB(200, 200, 210)
+trackLabel.Font = Enum.Font.Gotham
+trackLabel.TextSize = 13
+trackLabel.Text = "Not playing"
+trackLabel.TextXAlignment = Enum.TextXAlignment.Left
+trackLabel.TextTruncate = Enum.TextTruncate.AtEnd
+trackLabel.Parent = musicFrame
+
+-- Control buttons
+local controls = {"Prev", "Play", "Stop", "Next"}
+local controlActions = {"prev", "play", "stop", "next"}
+for i, label in ipairs(controls) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 45, 0, 28)
+    btn.Position = UDim2.new(0, 8 + (i-1) * 50, 0, 52)
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+    btn.TextColor3 = Color3.fromRGB(200, 200, 220)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 11
+    btn.Text = label
+    btn.Parent = musicFrame
+
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 6)
+    btnCorner.Parent = btn
+
+    btn.MouseButton1Click:Connect(function()
+        musicEvent:FireServer(controlActions[i])
+    end)
+end
+
+-- Volume display
+local volLabel = Instance.new("TextLabel")
+volLabel.Size = UDim2.new(1, -10, 0, 16)
+volLabel.Position = UDim2.new(0, 5, 0, 82)
+volLabel.BackgroundTransparency = 1
+volLabel.TextColor3 = Color3.fromRGB(120, 120, 150)
+volLabel.Font = Enum.Font.Gotham
+volLabel.TextSize = 10
+volLabel.Text = "Vol: 50%"
+volLabel.TextXAlignment = Enum.TextXAlignment.Left
+volLabel.Parent = musicFrame
+
+-- Request current status
+task.delay(1, function()
+    musicEvent:FireServer("status")
+end)
+
+musicEvent.OnClientEvent:Connect(function(action, ...)
+    local args = {...}
+    if action == "playing" then
+        trackLabel.Text = args[1] .. " (" .. args[2] .. "/" .. args[3] .. ")"
+    elseif action == "stopped" then
+        trackLabel.Text = "Not playing"
+    elseif action == "volume" then
+        volLabel.Text = "Vol: " .. math.floor(args[1] * 100) .. "%"
+    end
+end)
+
+------ DANCE EMOTES PANEL ------
+local emoteFrame = Instance.new("Frame")
+emoteFrame.Size = UDim2.new(0, 220, 0, 0) -- collapsed
+emoteFrame.Position = UDim2.new(1, -235, 1, -230)
+emoteFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+emoteFrame.BackgroundTransparency = 0.2
+emoteFrame.ClipsDescendants = true
+emoteFrame.Parent = screenGui
+
+local emoteCorner = Instance.new("UICorner")
+emoteCorner.CornerRadius = UDim.new(0, 10)
+emoteCorner.Parent = emoteFrame
+
+local emoteStroke = Instance.new("UIStroke")
+emoteStroke.Color = Color3.fromRGB(0, 206, 201)
+emoteStroke.Thickness = 1
+emoteStroke.Parent = emoteFrame
+
+local emoteToggle = Instance.new("TextButton")
+emoteToggle.Size = UDim2.new(0, 220, 0, 30)
+emoteToggle.Position = UDim2.new(1, -235, 1, -235)
+emoteToggle.BackgroundColor3 = Color3.fromRGB(0, 206, 201)
+emoteToggle.BackgroundTransparency = 0.6
+emoteToggle.TextColor3 = Color3.fromRGB(200, 230, 230)
+emoteToggle.Font = Enum.Font.GothamBold
+emoteToggle.TextSize = 12
+emoteToggle.Text = "Emotes"
+emoteToggle.Parent = screenGui
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0, 8)
+toggleCorner.Parent = emoteToggle
+
+local emoteOpen = false
+emoteToggle.MouseButton1Click:Connect(function()
+    emoteOpen = not emoteOpen
+    TweenService:Create(emoteFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+        Size = emoteOpen and UDim2.new(0, 220, 0, 120) or UDim2.new(0, 220, 0, 0)
+    }):Play()
+end)
+
+-- Emote definitions: use built-in Roblox emotes
+local emotes = {
+    { name = "Wave", emote = "wave" },
+    { name = "Dance 1", emote = "dance" },
+    { name = "Dance 2", emote = "dance2" },
+    { name = "Dance 3", emote = "dance3" },
+    { name = "Laugh", emote = "laugh" },
+    { name = "Point", emote = "point" },
+}
+
+for i, emoteData in ipairs(emotes) do
+    local row = math.floor((i - 1) / 3)
+    local col = (i - 1) % 3
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 65, 0, 30)
+    btn.Position = UDim2.new(0, 8 + col * 70, 0, 8 + row * 38)
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+    btn.TextColor3 = Color3.fromRGB(180, 200, 200)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 11
+    btn.Text = emoteData.name
+    btn.Parent = emoteFrame
+
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 6)
+    btnCorner.Parent = btn
+
+    btn.MouseButton1Click:Connect(function()
+        local character = player.Character
+        if not character then return end
+        local humanoid = character:FindFirstChild("Humanoid")
+        if not humanoid then return end
+
+        local desc = humanoid:FindFirstChildOfClass("HumanoidDescription")
+        if desc then
+            -- Try to play emote via Animate script
+            local animate = character:FindFirstChild("Animate")
+            if animate then
+                local playEmote = animate:FindFirstChild("PlayEmote")
+                if playEmote and playEmote:IsA("BindableFunction") then
+                    pcall(function()
+                        playEmote:Invoke(emoteData.emote)
+                    end)
+                end
+            end
+        end
+    end)
+end
+
+------ ANNOUNCEMENT BANNER ------
+local announceBanner = Instance.new("TextLabel")
+announceBanner.Size = UDim2.new(0.8, 0, 0, 45)
+announceBanner.Position = UDim2.new(0.1, 0, 0, -50)
+announceBanner.BackgroundColor3 = Color3.fromRGB(108, 92, 231)
+announceBanner.BackgroundTransparency = 0.15
+announceBanner.TextColor3 = Color3.fromRGB(255, 255, 255)
+announceBanner.Font = Enum.Font.GothamBold
+announceBanner.TextSize = 16
+announceBanner.TextWrapped = true
+announceBanner.Text = ""
+announceBanner.Visible = false
+announceBanner.Parent = screenGui
+
+local bannerCorner = Instance.new("UICorner")
+bannerCorner.CornerRadius = UDim.new(0, 8)
+bannerCorner.Parent = announceBanner
+
+announceEvent.OnClientEvent:Connect(function(message, adminName)
+    announceBanner.Text = "[" .. adminName .. "] " .. message
+    announceBanner.Visible = true
+    announceBanner.Position = UDim2.new(0.1, 0, 0, -50)
+
+    TweenService:Create(announceBanner, TweenInfo.new(0.4, Enum.EasingStyle.Back), {
+        Position = UDim2.new(0.1, 0, 0, 10)
+    }):Play()
+
+    task.delay(6, function()
+        TweenService:Create(announceBanner, TweenInfo.new(0.3), {
+            Position = UDim2.new(0.1, 0, 0, -50)
+        }):Play()
+        task.delay(0.4, function()
+            announceBanner.Visible = false
+        end)
+    end)
+end)
+
+print("[Social] Client GUI loaded.")`
+            }
+        ],
+        setup: [
+            "Create a new Baseplate in Roblox Studio.",
+            "Paste <code>ChatCommands</code>, <code>MusicPlayer</code>, and <code>SitOnParts</code> into ServerScriptService as Scripts.",
+            "Paste <code>SocialClientGui</code> into StarterPlayer > StarterPlayerScripts as a LocalScript.",
+            "Create a folder in Workspace called <code>Seats</code>. Add parts where players can sit.",
+            "To use chat commands, type <code>/sit</code>, <code>/dance</code>, <code>/speed 30</code>, or <code>/reset</code> in chat.",
+            "Admin commands (like <code>/announce</code>) require adding your UserId to the ADMINS table in ChatCommands.",
+            "Update the PLAYLIST table in MusicPlayer with your own Roblox sound asset IDs.",
+            "Playtest. The radio widget and emote panel appear on screen."
+        ]
+    }
+    ];
+
+    // Render template cards
+    function renderCards() {
+        const grid = document.getElementById('templatesGrid');
+        grid.innerHTML = TEMPLATES.map(t => `
+            <div class="template-card" data-id="${t.id}">
+                <div class="template-card-header">
+                    <div class="template-title">${t.title}</div>
+                    <span class="difficulty-badge ${t.difficulty}">${t.difficulty}</span>
+                </div>
+                <div class="template-desc">${t.description}</div>
+                <div class="template-meta">
+                    <span class="template-stat"><strong>${t.scripts.length}</strong> scripts</span>
+                    <span class="template-stat"><strong>${t.setup.length}</strong> setup steps</span>
+                </div>
+                <div class="template-card-actions">
+                    <button class="btn-view-template" onclick="openTemplate('${t.id}')">View Scripts</button>
+                    <button class="btn-download-template" onclick="openExternalTemplates('${t.id}', this)">Find Real Template &#8599;</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Open template detail view
+    function openTemplate(id) {
+        const t = TEMPLATES.find(t => t.id === id);
+        if (!t) return;
+
+        const viewer = document.getElementById('templateViewer');
+        const inner = document.getElementById('templateViewerInner');
+
+        inner.innerHTML = `
+            <div class="template-topbar">
+                <button class="template-back" onclick="closeTemplate()">Back to Templates</button>
+                <div class="template-topbar-actions">
+                    <button class="btn-download-viewer" onclick="openExternalTemplates('${t.id}', this)">Find Real Template &#8599;</button>
+                    <span class="difficulty-badge ${t.difficulty}">${t.difficulty}</span>
+                </div>
+            </div>
+            <div class="template-view-title">${t.title}</div>
+            <div class="template-view-subtitle">${t.description}</div>
+
+            <div class="setup-instructions">
+                <h3>Setup Instructions</h3>
+                <ol>
+                    ${t.setup.map(s => `<li>${s}</li>`).join('')}
+                </ol>
+            </div>
+
+            ${t.scripts.map((s, i) => `
+                <div class="script-section">
+                    <div class="script-header">
+                        <div>
+                            <div class="script-name">${s.name}</div>
+                            <div class="script-location">${s.location}</div>
+                        </div>
+                        <div>
+                            <button class="btn-download-script" onclick="downloadScript('${t.id}', ${i})">&#11015; .lua</button>
+                        </div>
+                    </div>
+                    <div class="code-block-wrapper">
+                        <pre class="code-block">${escapeHtml(s.code)}</pre>
+                        <button class="code-copy-btn" onclick="copyCode(this, ${i})">Copy</button>
+                    </div>
+                </div>
+            `).join('')}
+        `;
+
+        viewer.classList.add('open');
+        viewer.scrollTop = 0;
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeTemplate() {
+        document.getElementById('templateViewer').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function copyCode(btn, index) {
+        const codeBlock = btn.previousElementSibling;
+        const text = codeBlock.textContent;
+        copyText(text).then(() => {
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = 'Copy';
+                btn.classList.remove('copied');
+            }, 2000);
+        });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Sanitize a name for use in a filename
+    function safeFileName(name) {
+        return String(name).replace(/[^a-zA-Z0-9 _.-]/g, '').replace(/\s+/g, '_').slice(0, 60) || 'script';
+    }
+
+    // Trigger a browser download from a Blob
+    function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Escape text for safe inclusion in XML attributes/elements
+    function xmlEscape(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // Wrap code in CDATA safely — split any embedded "]]>" sequences
+    function cdata(code) {
+        return '<![CDATA[' + String(code).replace(/]]>/g, ']]]]><![CDATA[>') + ']]>';
+    }
+
+    // =============================================================
+    // FULL PLACE FILE (.rbxlx) GENERATION
+    // =============================================================
+
+    let refCounter = 0;
+    function nextRef() { return 'RBX' + (refCounter++); }
+
+    // Detect the script class — look at both location AND code content for accuracy
+    function getScriptClass(scriptObj) {
+        const loc = String(scriptObj.location || '').toLowerCase();
+        const code = String(scriptObj.code || '');
+
+        // Strong client-only API signals in code → LocalScript regardless of location
+        if (/:FireServer\b|\.LocalPlayer\b|UserInputService|ContextActionService|:GetMouse\(\)|\.OnClientEvent\b/.test(code)) {
+            return 'LocalScript';
+        }
+
+        // Strong server-only signals → Script
+        if (/\.OnServerEvent\b|DataStoreService|:GetAsync\(|:SetAsync\(|:BindToClose\(|game\.ServerScriptService/.test(code)) {
+            return 'Script';
+        }
+
+        // Location-based fallback
+        if (loc.includes('starterplayer') || loc.includes('startergui') ||
+            loc.includes('startercharacter') || loc.includes('playergui')) {
+            return 'LocalScript';
+        }
+        if (loc.includes('replicatedstorage') || loc.includes('serverstorage') ||
+            loc.includes('module')) {
+            return 'ModuleScript';
+        }
+        return 'Script';
+    }
+
+    // Extract the Tool name from a location like "StarterPack/Blaster (Script inside Tool)"
+    function getToolName(location, fallback) {
+        const m = String(location || '').match(/StarterPack\/([A-Za-z0-9_]+)/i);
+        if (m && m[1]) return m[1];
+        return fallback || 'Tool';
+    }
+
+    // Get the top-level service from a location path
+    function getTopService(location) {
+        const parts = String(location || '').split(/[/.]/);
+        return parts[0] || 'ServerScriptService';
+    }
+
+    // XML builders for Roblox types
+    function cframeXml(x, y, z) {
+        return `<CoordinateFrame name="CFrame"><X>${x}</X><Y>${y}</Y><Z>${z}</Z>` +
+            `<R00>1</R00><R01>0</R01><R02>0</R02>` +
+            `<R10>0</R10><R11>1</R11><R12>0</R12>` +
+            `<R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>`;
+    }
+    function vec3Xml(name, x, y, z) {
+        return `<Vector3 name="${name}"><X>${x}</X><Y>${y}</Y><Z>${z}</Z></Vector3>`;
+    }
+    function color3Xml(name, r, g, b) {
+        return `<Color3 name="${name}"><R>${r}</R><G>${g}</G><B>${b}</B></Color3>`;
+    }
+
+    // Generate a Part XML with position/size/color
+    function partXml(opts) {
+        const name = opts.name || 'Part';
+        const pos = opts.pos || [0, 0, 0];
+        const size = opts.size || [4, 1, 4];
+        const brickColor = opts.brickColor != null ? opts.brickColor : 194;
+        const shape = opts.shape || 0; // 0=Ball... actually not used here; we use Part
+        const transparency = opts.transparency || 0;
+        const material = opts.material || 256; // Plastic
+        return `      <Item class="Part" referent="${nextRef()}">
+        <Properties>
+          <string name="Name">${xmlEscape(name)}</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">true</bool>
+          <token name="BrickColor">${brickColor}</token>
+          <token name="Material">${material}</token>
+          <float name="Transparency">${transparency}</float>
+          ${cframeXml(pos[0], pos[1], pos[2])}
+          ${vec3Xml('size', size[0], size[1], size[2])}
+          <token name="TopSurface">0</token>
+          <token name="BottomSurface">0</token>
+        </Properties>
+      </Item>`;
+    }
+
+    // Generate a SpawnLocation XML
+    function spawnXml(opts) {
+        const pos = opts.pos || [0, 3, 0];
+        return `      <Item class="SpawnLocation" referent="${nextRef()}">
+        <Properties>
+          <string name="Name">SpawnLocation</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">true</bool>
+          <bool name="Neutral">true</bool>
+          <bool name="Enabled">true</bool>
+          <token name="BrickColor">37</token>
+          <token name="Material">256</token>
+          ${cframeXml(pos[0], pos[1], pos[2])}
+          ${vec3Xml('size', 6, 1, 6)}
+        </Properties>
+      </Item>`;
+    }
+
+    // A script inside any container
+    function scriptXml(s, forceClass) {
+        const cls = forceClass || getScriptClass(s);
+        return `      <Item class="${cls}" referent="${nextRef()}">
+        <Properties>
+          <bool name="Disabled">false</bool>
+          <string name="Name">${xmlEscape(s.name)}</string>
+          <ProtectedString name="Source">${cdata(s.code)}</ProtectedString>
+        </Properties>
+      </Item>`;
+    }
+
+    // Generate template-specific workspace geometry
+    function templateGeometry(t) {
+        const id = t.id;
+        let parts = '';
+
+        if (id === 'obby') {
+            // ===== Playable obstacle course =====
+            // Layout along +X axis. Checkpoints at regular intervals with actual obstacles between them.
+
+            // Checkpoints folder
+            parts += `      <Item class="Folder" referent="${nextRef()}">
+        <Properties><string name="Name">Checkpoints</string></Properties>
+`;
+            parts += partXml({ name: 'Checkpoint1', pos: [15, 3, 0],  size: [8, 1, 8], brickColor: 37 }) + '\n';   // Start
+            parts += partXml({ name: 'Checkpoint2', pos: [40, 3, 0],  size: [8, 1, 8], brickColor: 37 }) + '\n';   // After first gap
+            parts += partXml({ name: 'Checkpoint3', pos: [65, 3, 0],  size: [8, 1, 8], brickColor: 37 }) + '\n';   // After kill wall
+            parts += partXml({ name: 'Checkpoint4', pos: [110, 3, 0], size: [8, 1, 8], brickColor: 37 }) + '\n';   // After long gap (needs speed pad)
+            parts += partXml({ name: 'Checkpoint5', pos: [145, 3, 0], size: [8, 1, 8], brickColor: 37 }) + '\n';   // After narrow beam
+            parts += `      </Item>
+`;
+
+            // Bridging platforms between checkpoints (actual course the player walks on)
+            // Between CP1 (x=15) and CP2 (x=40): a small stepping stone at x=27 (8-stud jumps, doable)
+            parts += partXml({ name: 'Step1', pos: [27, 3, 0], size: [3, 1, 3], brickColor: 194 }) + '\n';
+
+            // Between CP2 (x=40) and CP3 (x=65): a path with a kill brick wall in the middle
+            parts += partXml({ name: 'Path2', pos: [52, 3, 0], size: [15, 1, 4], brickColor: 194 }) + '\n';
+
+            // Between CP3 (x=65) and CP4 (x=110): speed pad + long gap, no stepping stones (must use pad)
+            // Path runs from 65 to ~75, then BIG gap, then pad already at CP3 launches player
+            parts += partXml({ name: 'LauncherPath', pos: [70, 3, 0], size: [8, 1, 4], brickColor: 194 }) + '\n';
+
+            // Between CP4 (x=110) and CP5 (x=145): narrow beam with kill bricks on both sides
+            parts += partXml({ name: 'NarrowBeam', pos: [127, 3, 0], size: [24, 1, 2], brickColor: 194 }) + '\n';
+
+            // Between CP5 (x=145) and Finish (x=170): short jump, easy
+            parts += partXml({ name: 'FinalStep', pos: [157, 3, 0], size: [3, 1, 3], brickColor: 194 }) + '\n';
+
+            // KillBricks folder — instant death on touch
+            parts += `      <Item class="Folder" referent="${nextRef()}">
+        <Properties><string name="Name">KillBricks</string></Properties>
+`;
+            // Kill wall after CP2 — must jump over
+            parts += partXml({ name: 'KillWall', pos: [48, 5, 0], size: [1, 4, 6], brickColor: 21 }) + '\n';
+            // Kill bricks flanking the narrow beam after CP4
+            parts += partXml({ name: 'KillLeft',  pos: [127, 3, 5],  size: [24, 1, 4], brickColor: 21 }) + '\n';
+            parts += partXml({ name: 'KillRight', pos: [127, 3, -5], size: [24, 1, 4], brickColor: 21 }) + '\n';
+            parts += `      </Item>
+`;
+
+            // SpeedPads folder — doubles WalkSpeed for 3 seconds
+            parts += `      <Item class="Folder" referent="${nextRef()}">
+        <Properties><string name="Name">SpeedPads</string></Properties>
+`;
+            // Speed pad on top of path leading to the long gap
+            parts += partXml({ name: 'SpeedPad1', pos: [74, 3.3, 0], size: [4, 0.2, 4], brickColor: 24 }) + '\n';
+            parts += `      </Item>
+`;
+
+            // Finish line
+            parts += partXml({ name: 'FinishLine', pos: [170, 3, 0], size: [10, 1, 10], brickColor: 107 }) + '\n';
+        }
+        else if (id === 'tycoon') {
+            // ============================================================
+            // FULL TYCOON GAME — proper layout modeled after real Roblox tycoons
+            // Plot: 80x80, floor at y=0.5, bounds x[-40,40] z[0,80]
+            // ============================================================
+
+            // Helper: BillboardGui label above a part (Adornee ref = parent part's ref)
+            function buyButtonXml(btn) {
+                const btnRef = nextRef();
+                return `        <Item class="Part" referent="${btnRef}">
+          <Properties>
+            <string name="Name">${btn.name}</string>
+            <bool name="Anchored">true</bool>
+            <bool name="CanCollide">true</bool>
+            <token name="BrickColor">${btn.color}</token>
+            <token name="Material">288</token>
+            <float name="Transparency">0.15</float>
+            ${cframeXml(btn.pos[0], btn.pos[1], btn.pos[2])}
+            ${vec3Xml('size', 4, 1, 4)}
+            <token name="TopSurface">0</token>
+            <token name="BottomSurface">0</token>
+          </Properties>
+          <Item class="IntValue" referent="${nextRef()}">
+            <Properties><string name="Name">Price</string><int name="Value">${btn.price}</int></Properties>
+          </Item>
+          <Item class="StringValue" referent="${nextRef()}">
+            <Properties><string name="Name">ItemName</string><string name="Value">${btn.item}</string></Properties>
+          </Item>
+          <Item class="BillboardGui" referent="${nextRef()}">
+            <Properties>
+              <string name="Name">Label</string>
+              <Ref name="Adornee">${btnRef}</Ref>
+              <UDim2 name="Size"><XS>0</XS><XO>200</XO><YS>0</YS><YO>60</YO></UDim2>
+              <Vector3 name="StudsOffset"><X>0</X><Y>3</Y><Z>0</Z></Vector3>
+              <bool name="AlwaysOnTop">true</bool>
+              <token name="LightInfluence">0</token>
+              <float name="MaxDistance">80</float>
+            </Properties>
+            <Item class="TextLabel" referent="${nextRef()}">
+              <Properties>
+                <string name="Name">Title</string>
+                <UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>0.55</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>0</YO></UDim2>
+                <float name="BackgroundTransparency">1</float>
+                <string name="Text">${btn.title || btn.item}</string>
+                <Color3 name="TextColor3"><R>1</R><G>1</G><B>1</B></Color3>
+                <bool name="TextScaled">true</bool>
+                <token name="Font">4</token>
+                <float name="TextStrokeTransparency">0</float>
+              </Properties>
+            </Item>
+            <Item class="TextLabel" referent="${nextRef()}">
+              <Properties>
+                <string name="Name">Price</string>
+                <UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>0.45</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0.55</YS><YO>0</YO></UDim2>
+                <float name="BackgroundTransparency">1</float>
+                <string name="Text">$${btn.price.toLocaleString()}</string>
+                <Color3 name="TextColor3"><R>1</R><G>0.85</G><B>0.2</B></Color3>
+                <bool name="TextScaled">true</bool>
+                <token name="Font">4</token>
+                <float name="TextStrokeTransparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+        </Item>
+`;
+            }
+
+            // Helper: hidden purchasable item
+            function hiddenItemXml(item) {
+                return `        <Item class="Part" referent="${nextRef()}">
+          <Properties>
+            <string name="Name">${item.name}</string>
+            <bool name="Anchored">true</bool>
+            <bool name="CanCollide">false</bool>
+            <token name="BrickColor">${item.color}</token>
+            <token name="Material">${item.material || 256}</token>
+            <float name="Transparency">1</float>
+            ${cframeXml(item.pos[0], item.pos[1], item.pos[2])}
+            ${vec3Xml('size', item.size[0], item.size[1], item.size[2])}
+            <token name="TopSurface">0</token>
+            <token name="BottomSurface">0</token>
+          </Properties>
+        </Item>
+`;
+            }
+
+            // ===== Plot floor (grey industrial) =====
+            parts += partXml({ name: 'PlotFloor', pos: [0, 0.5, 40], size: [80, 1, 80], brickColor: 199, material: 1088 }) + '\n';
+
+            // ===== Plot perimeter curb (low border marking plot bounds) =====
+            parts += partXml({ name: 'CurbN', pos: [0, 1.2, 80], size: [80, 0.4, 1], brickColor: 24 }) + '\n';
+            parts += partXml({ name: 'CurbS', pos: [0, 1.2, 0],  size: [80, 0.4, 1], brickColor: 24 }) + '\n';
+            parts += partXml({ name: 'CurbE', pos: [40, 1.2, 40], size: [1, 0.4, 80], brickColor: 24 }) + '\n';
+            parts += partXml({ name: 'CurbW', pos: [-40, 1.2, 40], size: [1, 0.4, 80], brickColor: 24 }) + '\n';
+
+            // ============================================================
+            // WELCOME / ENTRANCE (front of plot, south side)
+            // ============================================================
+            // Entrance gap sign post + "CLAIM YOUR PLOT" welcome arch
+            parts += partXml({ name: 'ArchPostL', pos: [-8, 5, 0], size: [2, 10, 2], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'ArchPostR', pos: [8, 5, 0], size: [2, 10, 2], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'ArchTop', pos: [0, 10, 0], size: [20, 2, 2], brickColor: 199 }) + '\n';
+
+            // Welcome sign (BillboardGui attached to arch top for readability)
+            const arcRef = nextRef();
+            parts += `      <Item class="Part" referent="${arcRef}">
+        <Properties>
+          <string name="Name">WelcomeBanner</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <token name="BrickColor">24</token>
+          <token name="Material">288</token>
+          ${cframeXml(0, 10, 0)}
+          ${vec3Xml('size', 16, 1.5, 0.3)}
+          <token name="TopSurface">0</token>
+          <token name="BottomSurface">0</token>
+        </Properties>
+        <Item class="BillboardGui" referent="${nextRef()}">
+          <Properties>
+            <string name="Name">Sign</string>
+            <Ref name="Adornee">${arcRef}</Ref>
+            <UDim2 name="Size"><XS>0</XS><XO>400</XO><YS>0</YS><YO>80</YO></UDim2>
+            <Vector3 name="StudsOffset"><X>0</X><Y>2</Y><Z>0</Z></Vector3>
+            <bool name="AlwaysOnTop">true</bool>
+            <token name="LightInfluence">0</token>
+            <float name="MaxDistance">200</float>
+          </Properties>
+          <Item class="TextLabel" referent="${nextRef()}">
+            <Properties>
+              <string name="Name">Text</string>
+              <UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
+              <float name="BackgroundTransparency">1</float>
+              <string name="Text">TYCOON</string>
+              <Color3 name="TextColor3"><R>1</R><G>0.85</G><B>0.2</B></Color3>
+              <bool name="TextScaled">true</bool>
+              <token name="Font">4</token>
+              <float name="TextStrokeTransparency">0</float>
+            </Properties>
+          </Item>
+        </Item>
+      </Item>
+`;
+
+            // ============================================================
+            // TYCOON CORE (right side of plot, x=25 to 35)
+            // Dropper (back) -> Conveyor (runs forward) -> Upgrader arch -> Collector (front)
+            // ============================================================
+            parts += `      <Item class="Folder" referent="${nextRef()}">
+        <Properties><string name="Name">Tycoon</string></Properties>
+`;
+
+            // Dropper tower at back of plot (z=70)
+            parts += partXml({ name: 'DropperPedestal', pos: [30, 5, 70], size: [8, 8, 8], brickColor: 194, material: 816 }) + '\n';
+            parts += partXml({ name: 'DropperStem', pos: [30, 10, 70], size: [2, 2, 2], brickColor: 26 }) + '\n';
+            parts += partXml({ name: 'Dropper', pos: [30, 12, 70], size: [5, 3, 5], brickColor: 24, material: 288 }) + '\n';
+            parts += partXml({ name: 'DropperNozzle', pos: [30, 13.8, 70], size: [1.5, 0.5, 1.5], brickColor: 1 }) + '\n';
+
+            // Conveyor belt running from z=70 to z=15 along x=30
+            parts += partXml({ name: 'ConveyorFrame', pos: [30, 1.8, 42.5], size: [6, 0.6, 56], brickColor: 26, material: 816 }) + '\n';
+            parts += partXml({ name: 'ConveyorSurface', pos: [30, 2.2, 42.5], size: [5.5, 0.2, 55], brickColor: 199, material: 288 }) + '\n';
+            // Conveyor side rails
+            parts += partXml({ name: 'ConvRailR', pos: [32.8, 2.4, 42.5], size: [0.3, 1, 56], brickColor: 24 }) + '\n';
+            parts += partXml({ name: 'ConvRailL', pos: [27.2, 2.4, 42.5], size: [0.3, 1, 56], brickColor: 24 }) + '\n';
+
+            // Upgrader arch over middle of conveyor (z=42)
+            parts += partXml({ name: 'UpgraderLegL', pos: [27, 4, 42], size: [1, 6, 1], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'UpgraderLegR', pos: [33, 4, 42], size: [1, 6, 1], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'UpgraderBeam', pos: [30, 7.5, 42], size: [7, 1, 1], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'Upgrader', pos: [30, 4.5, 42], size: [5.5, 0.3, 2], brickColor: 107, material: 288, transparency: 0.4 }) + '\n';
+
+            // Collector at front of conveyor (z=12)
+            parts += partXml({ name: 'CollectorBase', pos: [30, 1.8, 12], size: [10, 0.6, 10], brickColor: 106, material: 816 }) + '\n';
+            parts += partXml({ name: 'CollectorRim1', pos: [30, 2.5, 7.5], size: [10, 1.4, 1], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'CollectorRim2', pos: [30, 2.5, 16.5], size: [10, 1.4, 1], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'CollectorRim3', pos: [34.5, 2.5, 12], size: [1, 1.4, 8], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'Collector', pos: [30, 2.3, 12], size: [9, 0.3, 9], brickColor: 107, material: 288, transparency: 0.3 }) + '\n';
+
+            parts += `      </Item>
+`;
+
+            // ============================================================
+            // BUY BUTTONS — 12 buttons in a neat 2-column grid on the LEFT side of plot
+            // Organized by progression: basics → structural → premium
+            // ============================================================
+            parts += `      <Item class="Folder" referent="${nextRef()}">
+        <Properties><string name="Name">BuyButtons</string></Properties>
+`;
+
+            const buyButtons = [
+                // Tier 1 — cheap basics (green buttons)
+                { name: 'Buy_WallS', title: 'Front Wall',   price: 25,   item: 'WallS', pos: [-30, 2, 10], color: 37 },
+                { name: 'Buy_WallE', title: 'East Wall',    price: 25,   item: 'WallE', pos: [-20, 2, 10], color: 37 },
+                { name: 'Buy_WallW', title: 'West Wall',    price: 25,   item: 'WallW', pos: [-30, 2, 20], color: 37 },
+                { name: 'Buy_WallN', title: 'Back Wall',    price: 25,   item: 'WallN', pos: [-20, 2, 20], color: 37 },
+                // Tier 2 — mid (blue)
+                { name: 'Buy_Door',      title: 'Door',     price: 75,   item: 'Door',      pos: [-30, 2, 30], color: 23 },
+                { name: 'Buy_BenchSet',  title: 'Benches',  price: 150,  item: 'BenchSet',  pos: [-20, 2, 30], color: 23 },
+                { name: 'Buy_NeonSign',  title: 'Neon Sign',price: 300,  item: 'NeonSign',  pos: [-30, 2, 40], color: 23 },
+                { name: 'Buy_Roof',      title: 'Roof',     price: 500,  item: 'Roof',      pos: [-20, 2, 40], color: 23 },
+                // Tier 3 — upgrades (purple)
+                { name: 'Buy_Upgrader2', title: 'Upgrader II', price: 1000, item: 'Upgrader2', pos: [-30, 2, 50], color: 104 },
+                { name: 'Buy_ExtraDropper', title: 'Gold Dropper', price: 1500, item: 'ExtraDropper', pos: [-20, 2, 50], color: 104 },
+                // Tier 4 — premium (gold)
+                { name: 'Buy_Fountain',  title: 'Fountain',  price: 2500, item: 'Fountain',  pos: [-30, 2, 60], color: 24 },
+                { name: 'Buy_Statue',    title: 'Statue',    price: 5000, item: 'Statue',    pos: [-20, 2, 60], color: 24 },
+            ];
+            buyButtons.forEach(btn => { parts += buyButtonXml(btn); });
+            parts += `      </Item>
+`;
+
+            // ============================================================
+            // TYCOON ITEMS — all hidden (transparent, noncollide) until bought
+            // ============================================================
+            parts += `      <Item class="Folder" referent="${nextRef()}">
+        <Properties><string name="Name">TycoonItems</string></Properties>
+`;
+
+            const items = [
+                // 4 perimeter walls (match plot bounds)
+                { name: 'WallS', pos: [0, 6, 0],  size: [80, 10, 1], color: 199 },
+                { name: 'WallN', pos: [0, 6, 80], size: [80, 10, 1], color: 199 },
+                { name: 'WallE', pos: [40, 6, 40], size: [1, 10, 80], color: 199 },
+                { name: 'WallW', pos: [-40, 6, 40], size: [1, 10, 80], color: 199 },
+                // Door (fills gap in front wall)
+                { name: 'Door', pos: [0, 4, 0], size: [12, 7, 1], color: 192, material: 1056 },
+                // Roof over entire plot
+                { name: 'Roof', pos: [0, 12, 40], size: [80, 1, 80], color: 208 },
+                // Second upgrader (placed along conveyor)
+                { name: 'Upgrader2', pos: [30, 4.5, 27], size: [5.5, 0.3, 2], color: 23, material: 288 },
+                // Extra gold dropper (next to main dropper)
+                { name: 'ExtraDropper', pos: [22, 12, 70], size: [5, 3, 5], color: 24, material: 288 },
+                // Decor items (center of plot)
+                { name: 'BenchSet', pos: [-10, 2, 50], size: [8, 1, 2], color: 192 },
+                { name: 'Fountain', pos: [10, 2.5, 50], size: [8, 4, 8], color: 23, material: 288 },
+                { name: 'Statue', pos: [-10, 6, 65], size: [3, 10, 3], color: 1, material: 816 },
+                { name: 'NeonSign', pos: [0, 9, 1], size: [16, 2, 0.3], color: 107, material: 288 },
+            ];
+            items.forEach(item => { parts += hiddenItemXml(item); });
+            parts += `      </Item>
+`;
+        }
+        else if (id === 'fps') {
+            // Combat arena with cover, elevated platforms, and multiple spawn points
+            // Arena is roughly 80x80 studs
+
+            // Perimeter walls to contain the fight
+            parts += partXml({ name: 'WallN', pos: [0,  5, 40],  size: [80, 10, 1], brickColor: 199, material: 816 }) + '\n';
+            parts += partXml({ name: 'WallS', pos: [0,  5, -40], size: [80, 10, 1], brickColor: 199, material: 816 }) + '\n';
+            parts += partXml({ name: 'WallE', pos: [40, 5, 0],   size: [1, 10, 80], brickColor: 199, material: 816 }) + '\n';
+            parts += partXml({ name: 'WallW', pos: [-40, 5, 0],  size: [1, 10, 80], brickColor: 199, material: 816 }) + '\n';
+
+            // Central elevated platform (snipe point)
+            parts += partXml({ name: 'CentralPlatform', pos: [0, 6, 0], size: [12, 1, 12], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'Ramp1', pos: [8, 3, 0], size: [4, 1, 6], brickColor: 194 }) + '\n';
+            parts += partXml({ name: 'Ramp2', pos: [-8, 3, 0], size: [4, 1, 6], brickColor: 194 }) + '\n';
+
+            // Cover walls scattered around for tactical play
+            parts += partXml({ name: 'Cover1', pos: [18, 3, 18], size: [8, 6, 2], brickColor: 21 }) + '\n';
+            parts += partXml({ name: 'Cover2', pos: [-18, 3, -18], size: [8, 6, 2], brickColor: 21 }) + '\n';
+            parts += partXml({ name: 'Cover3', pos: [18, 3, -18], size: [2, 6, 8], brickColor: 23 }) + '\n';
+            parts += partXml({ name: 'Cover4', pos: [-18, 3, 18], size: [2, 6, 8], brickColor: 23 }) + '\n';
+            parts += partXml({ name: 'Cover5', pos: [25, 3, 0], size: [1, 6, 6], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'Cover6', pos: [-25, 3, 0], size: [1, 6, 6], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'Cover7', pos: [0, 3, 25], size: [6, 6, 1], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'Cover8', pos: [0, 3, -25], size: [6, 6, 1], brickColor: 199 }) + '\n';
+
+            // Additional spawn locations in corners for respawn variety
+            const spawnCorners = [
+                { name: 'Spawn_NE', pos: [30, 3, 30] },
+                { name: 'Spawn_NW', pos: [-30, 3, 30] },
+                { name: 'Spawn_SE', pos: [30, 3, -30] },
+                { name: 'Spawn_SW', pos: [-30, 3, -30] },
+            ];
+            spawnCorners.forEach(sp => {
+                parts += `      <Item class="SpawnLocation" referent="${nextRef()}">
+        <Properties>
+          <string name="Name">${sp.name}</string>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">true</bool>
+          <bool name="Neutral">true</bool>
+          <bool name="Enabled">true</bool>
+          <token name="BrickColor">37</token>
+          <token name="Material">256</token>
+          ${cframeXml(sp.pos[0], sp.pos[1], sp.pos[2])}
+          ${vec3Xml('size', 6, 1, 6)}
+        </Properties>
+      </Item>
+`;
+            });
+        }
+        else if (id === 'rpg') {
+            // ===== NPCs folder — Models with HumanoidRootPart named to match dialogue keys =====
+            // Helper to build an NPC Model (torso + head as parts, HumanoidRootPart for proximity)
+            function npcModel(name, pos, bodyColor, headColor) {
+                let m = `      <Item class="Model" referent="${nextRef()}">
+        <Properties>
+          <string name="Name">${name}</string>
+        </Properties>
+        <Item class="Part" referent="${nextRef()}">
+          <Properties>
+            <string name="Name">HumanoidRootPart</string>
+            <bool name="Anchored">true</bool>
+            <bool name="CanCollide">true</bool>
+            <token name="BrickColor">${bodyColor}</token>
+            <token name="Material">256</token>
+            <float name="Transparency">0</float>
+            ${cframeXml(pos[0], pos[1] + 3, pos[2])}
+            ${vec3Xml('size', 2, 4, 1.5)}
+            <token name="TopSurface">0</token>
+            <token name="BottomSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="${nextRef()}">
+          <Properties>
+            <string name="Name">Head</string>
+            <bool name="Anchored">true</bool>
+            <bool name="CanCollide">true</bool>
+            <token name="BrickColor">${headColor}</token>
+            <token name="Material">256</token>
+            ${cframeXml(pos[0], pos[1] + 6, pos[2])}
+            ${vec3Xml('size', 1.5, 1.5, 1.5)}
+            <token name="TopSurface">0</token>
+            <token name="BottomSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+`;
+                return m;
+            }
+
+            parts += `      <Item class="Folder" referent="${nextRef()}">
+        <Properties><string name="Name">NPCs</string></Properties>
+`;
+            parts += npcModel('QuestGiver', [15, 1, 15], 21, 105);    // Red body, light orange head
+            parts += npcModel('Merchant',   [-15, 1, 15], 37, 105);   // Blue body, light head
+            parts += npcModel('Elder',      [0, 1, -20], 107, 105);   // Teal body, light head
+            parts += `      </Item>
+`;
+
+            // Visual quest board decoration (not used by scripts, just sets the scene)
+            parts += partXml({ name: 'QuestBoard', pos: [0, 5, -30], size: [10, 6, 1], brickColor: 192 }) + '\n';
+            parts += partXml({ name: 'QuestBoardPost1', pos: [-4.5, 2, -30], size: [0.5, 4, 0.5], brickColor: 192 }) + '\n';
+            parts += partXml({ name: 'QuestBoardPost2', pos: [4.5, 2, -30], size: [0.5, 4, 0.5], brickColor: 192 }) + '\n';
+
+            // Forest area decoration (conceptually for the "gather wood" quest)
+            for (let i = 0; i < 5; i++) {
+                const x = 20 + i * 5;
+                const z = -5 + (i % 2) * 10;
+                // Tree trunk
+                parts += partXml({ name: 'Tree_Trunk_' + i, pos: [x, 3, z], size: [2, 6, 2], brickColor: 192 }) + '\n';
+                // Tree leaves
+                parts += partXml({ name: 'Tree_Leaves_' + i, pos: [x, 8, z], size: [5, 4, 5], brickColor: 107 }) + '\n';
+            }
+        }
+        else if (id === 'simulator') {
+            // Simulator game is UI-driven; world is a decorative lobby
+            // ===== Central click orb (decorative — actual clicking happens in the GUI) =====
+            parts += partXml({ name: 'CentralPlaza', pos: [0, 1, 0], size: [30, 1, 30], brickColor: 199, material: 1088 }) + '\n';
+            parts += partXml({ name: 'ClickOrb', pos: [0, 8, 0], size: [8, 8, 8], brickColor: 24, material: 288, transparency: 0.2 }) + '\n';
+            parts += partXml({ name: 'OrbPedestal', pos: [0, 2.5, 0], size: [6, 3, 6], brickColor: 107 }) + '\n';
+
+            // ===== Rebirth altar =====
+            parts += partXml({ name: 'RebirthBase', pos: [0, 1, -25], size: [14, 1, 14], brickColor: 104 }) + '\n';
+            parts += partXml({ name: 'RebirthAltar', pos: [0, 3, -25], size: [6, 3, 6], brickColor: 104, material: 288 }) + '\n';
+            parts += partXml({ name: 'RebirthPillar1', pos: [-5, 4, -30], size: [1, 6, 1], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'RebirthPillar2', pos: [5, 4, -30], size: [1, 6, 1], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'RebirthPillar3', pos: [-5, 4, -20], size: [1, 6, 1], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'RebirthPillar4', pos: [5, 4, -20], size: [1, 6, 1], brickColor: 107, material: 288 }) + '\n';
+
+            // ===== Pet shop building =====
+            parts += partXml({ name: 'PetShopFloor', pos: [-25, 1, 0], size: [12, 1, 12], brickColor: 23 }) + '\n';
+            parts += partXml({ name: 'PetShopRoof', pos: [-25, 8, 0], size: [14, 1, 14], brickColor: 37 }) + '\n';
+            parts += partXml({ name: 'PetShopPillar1', pos: [-31, 4.5, -6], size: [1, 7, 1], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'PetShopPillar2', pos: [-19, 4.5, -6], size: [1, 7, 1], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'PetShopPillar3', pos: [-31, 4.5, 6], size: [1, 7, 1], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'PetShopPillar4', pos: [-19, 4.5, 6], size: [1, 7, 1], brickColor: 199 }) + '\n';
+
+            // ===== Shop area =====
+            parts += partXml({ name: 'ShopFloor', pos: [25, 1, 0], size: [12, 1, 12], brickColor: 106 }) + '\n';
+            parts += partXml({ name: 'ShopCounter', pos: [25, 3, 0], size: [10, 3, 2], brickColor: 192 }) + '\n';
+            parts += partXml({ name: 'ShopSign', pos: [25, 7, 0], size: [6, 2, 0.3], brickColor: 24 }) + '\n';
+
+            // ===== Decorative trees around the plaza =====
+            for (let i = 0; i < 6; i++) {
+                const angle = (i / 6) * Math.PI * 2;
+                const x = Math.cos(angle) * 50;
+                const z = Math.sin(angle) * 50;
+                parts += partXml({ name: 'Tree_Trunk_' + i, pos: [x, 3, z], size: [2, 6, 2], brickColor: 192 }) + '\n';
+                parts += partXml({ name: 'Tree_Leaves_' + i, pos: [x, 8, z], size: [5, 4, 5], brickColor: 107 }) + '\n';
+            }
+        }
+        else if (id === 'social') {
+            // ===== Central dance floor =====
+            parts += partXml({ name: 'DanceFloor', pos: [0, 1.1, 0], size: [20, 0.2, 20], brickColor: 104, material: 1088 }) + '\n';
+
+            // Neon border around dance floor (decorative)
+            parts += partXml({ name: 'FloorEdgeN', pos: [0, 1.3, 10], size: [20, 0.3, 0.5], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'FloorEdgeS', pos: [0, 1.3, -10], size: [20, 0.3, 0.5], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'FloorEdgeE', pos: [10, 1.3, 0], size: [0.5, 0.3, 20], brickColor: 107, material: 288 }) + '\n';
+            parts += partXml({ name: 'FloorEdgeW', pos: [-10, 1.3, 0], size: [0.5, 0.3, 20], brickColor: 107, material: 288 }) + '\n';
+
+            // ===== DJ booth (decorative) =====
+            parts += partXml({ name: 'DJBooth', pos: [0, 2, -16], size: [10, 2, 4], brickColor: 199 }) + '\n';
+            parts += partXml({ name: 'DJConsole', pos: [0, 3.5, -16], size: [6, 1, 2], brickColor: 23 }) + '\n';
+            parts += partXml({ name: 'Speaker1', pos: [-8, 4, -17], size: [2, 6, 2], brickColor: 26 }) + '\n';
+            parts += partXml({ name: 'Speaker2', pos: [8, 4, -17], size: [2, 6, 2], brickColor: 26 }) + '\n';
+
+            // ===== Seats folder — parts the SitOnParts script will add ProximityPrompts to =====
+            parts += `      <Item class="Folder" referent="${nextRef()}">
+        <Properties><string name="Name">Seats</string></Properties>
+`;
+            // Lounge seats in a semicircle facing the dance floor
+            const numSeats = 8;
+            for (let i = 0; i < numSeats; i++) {
+                const angle = (i / numSeats) * Math.PI - Math.PI / 2; // semicircle (-90 to 90 degrees)
+                const x = Math.cos(angle) * 18;
+                const z = Math.sin(angle) * 18;
+                parts += partXml({
+                    name: 'Seat' + (i + 1),
+                    pos: [x, 2, z],
+                    size: [2, 1, 2],
+                    brickColor: 21 + (i % 4) * 5  // varied colors
+                }) + '\n';
+            }
+            parts += `      </Item>
+`;
+
+            // ===== Benches along the walls =====
+            parts += partXml({ name: 'BenchN', pos: [0, 2, 28], size: [12, 1, 3], brickColor: 192 }) + '\n';
+            parts += partXml({ name: 'BenchNBack', pos: [0, 4, 29.5], size: [12, 3, 0.5], brickColor: 192 }) + '\n';
+
+            // ===== Fountain in corner =====
+            parts += partXml({ name: 'FountainBase', pos: [-25, 1, 25], size: [10, 1, 10], brickColor: 194 }) + '\n';
+            parts += partXml({ name: 'FountainPool', pos: [-25, 1.5, 25], size: [8, 0.5, 8], brickColor: 23, transparency: 0.3 }) + '\n';
+            parts += partXml({ name: 'FountainCenter', pos: [-25, 3, 25], size: [2, 3, 2], brickColor: 194 }) + '\n';
+            parts += partXml({ name: 'FountainTop', pos: [-25, 5, 25], size: [3, 0.5, 3], brickColor: 194 }) + '\n';
+
+            // ===== Walls (cozy enclosed venue feel) =====
+            parts += partXml({ name: 'WallN', pos: [0, 5, 32], size: [60, 10, 1], brickColor: 195, material: 816 }) + '\n';
+            parts += partXml({ name: 'WallS', pos: [0, 5, -32], size: [60, 10, 1], brickColor: 195, material: 816 }) + '\n';
+            parts += partXml({ name: 'WallE', pos: [30, 5, 0], size: [1, 10, 64], brickColor: 195, material: 816 }) + '\n';
+            parts += partXml({ name: 'WallW', pos: [-30, 5, 0], size: [1, 10, 64], brickColor: 195, material: 816 }) + '\n';
+        }
+
+        return parts;
+    }
+
+    // Build the full .rbxlx place file
+    function buildRbxlx(t) {
+        refCounter = 0;
+
+        // Group scripts by their top service
+        const svcScripts = {
+            ServerScriptService: [],
+            StarterPlayerScripts: [],
+            StarterPack: [],
+            ReplicatedStorage: [],
+            StarterGui: []
+        };
+        t.scripts.forEach(s => {
+            const svc = getTopService(s.location);
+            const loc = s.location.toLowerCase();
+            if (loc.includes('starterpack')) svcScripts.StarterPack.push(s);
+            else if (loc.includes('starterplayerscripts')) svcScripts.StarterPlayerScripts.push(s);
+            else if (loc.includes('startergui')) svcScripts.StarterGui.push(s);
+            else if (loc.includes('replicatedstorage')) svcScripts.ReplicatedStorage.push(s);
+            else svcScripts.ServerScriptService.push(s);
+        });
+
+        let xml = `<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+  <Meta name="ExplicitAutoJoints">true</Meta>
+  <External>null</External>
+  <External>nil</External>
+
+`;
+
+        // Workspace — baseplate, spawn, geometry, default camera
+        xml += `  <Item class="Workspace" referent="${nextRef()}">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="FilteringEnabled">true</bool>
+      <float name="Gravity">196.2</float>
+    </Properties>
+    <Item class="Camera" referent="${nextRef()}">
+      <Properties>
+        <string name="Name">Camera</string>
+        <float name="FieldOfView">70</float>
+        <CoordinateFrame name="CFrame">
+          <X>0</X><Y>20</Y><Z>40</Z>
+          <R00>1</R00><R01>0</R01><R02>0</R02>
+          <R10>0</R10><R11>0.9</R11><R12>-0.3</R12>
+          <R20>0</R20><R21>0.3</R21><R22>0.9</R22>
+        </CoordinateFrame>
+      </Properties>
+    </Item>
+`;
+        xml += partXml({ name: 'Baseplate', pos: [0, -1, 0], size: [512, 2, 512], brickColor: 194, material: 1088 }) + '\n';
+        xml += spawnXml({ pos: [0, 3, 0] }) + '\n';
+        xml += templateGeometry(t);
+        xml += `  </Item>
+
+`;
+
+        // Lighting
+        xml += `  <Item class="Lighting" referent="${nextRef()}">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">2</float>
+      <float name="ClockTime">14</float>
+      <bool name="GlobalShadows">true</bool>
+    </Properties>
+  </Item>
+
+`;
+
+        // ReplicatedStorage
+        xml += `  <Item class="ReplicatedStorage" referent="${nextRef()}">
+    <Properties><string name="Name">ReplicatedStorage</string></Properties>
+`;
+        svcScripts.ReplicatedStorage.forEach(s => { xml += scriptXml(s) + '\n'; });
+        xml += `  </Item>
+
+`;
+
+        // ServerScriptService
+        xml += `  <Item class="ServerScriptService" referent="${nextRef()}">
+    <Properties><string name="Name">ServerScriptService</string></Properties>
+`;
+        svcScripts.ServerScriptService.forEach(s => { xml += scriptXml(s) + '\n'; });
+        xml += `  </Item>
+
+`;
+
+        // ServerStorage (empty but present)
+        xml += `  <Item class="ServerStorage" referent="${nextRef()}">
+    <Properties><string name="Name">ServerStorage</string></Properties>
+  </Item>
+
+`;
+
+        // StarterPlayer > StarterPlayerScripts
+        xml += `  <Item class="StarterPlayer" referent="${nextRef()}">
+    <Properties><string name="Name">StarterPlayer</string></Properties>
+    <Item class="StarterPlayerScripts" referent="${nextRef()}">
+      <Properties><string name="Name">StarterPlayerScripts</string></Properties>
+`;
+        svcScripts.StarterPlayerScripts.forEach(s => { xml += scriptXml(s, 'LocalScript') + '\n'; });
+        xml += `    </Item>
+    <Item class="StarterCharacterScripts" referent="${nextRef()}">
+      <Properties><string name="Name">StarterCharacterScripts</string></Properties>
+    </Item>
+  </Item>
+
+`;
+
+        // StarterGui
+        xml += `  <Item class="StarterGui" referent="${nextRef()}">
+    <Properties><string name="Name">StarterGui</string></Properties>
+`;
+        svcScripts.StarterGui.forEach(s => { xml += scriptXml(s, 'LocalScript') + '\n'; });
+        xml += `  </Item>
+
+`;
+
+        // StarterPack — tools go here, each tool is a Tool instance with a Handle + Script inside
+        xml += `  <Item class="StarterPack" referent="${nextRef()}">
+    <Properties><string name="Name">StarterPack</string></Properties>
+`;
+        svcScripts.StarterPack.forEach(s => {
+            const toolName = getToolName(s.location, s.name);
+            // Auto-detect script type from code (FireServer etc. → LocalScript)
+            const innerClass = getScriptClass(s);
+            xml += `    <Item class="Tool" referent="${nextRef()}">
+      <Properties>
+        <string name="Name">${xmlEscape(toolName)}</string>
+        <bool name="CanBeDropped">false</bool>
+        <bool name="RequiresHandle">true</bool>
+      </Properties>
+      <Item class="Part" referent="${nextRef()}">
+        <Properties>
+          <string name="Name">Handle</string>
+          <bool name="Anchored">false</bool>
+          <bool name="CanCollide">true</bool>
+          <token name="BrickColor">199</token>
+          <token name="Material">256</token>
+          ${cframeXml(0, 0, 0)}
+          ${vec3Xml('size', 1, 1, 4)}
+        </Properties>
+      </Item>
+      ${scriptXml(s, innerClass)}
+    </Item>
+`;
+        });
+        xml += `  </Item>
+
+`;
+
+        xml += `</roblox>
+`;
+        return xml;
+    }
+
+    // Download a single script as a .lua file
+    function downloadScript(templateId, scriptIndex) {
+        const t = TEMPLATES.find(t => t.id === templateId);
+        if (!t) return;
+        const script = t.scripts[scriptIndex];
+        if (!script) return;
+        const filename = safeFileName(script.name) + '.lua';
+        const blob = new Blob([script.code], { type: 'text/plain;charset=utf-8' });
+        triggerDownload(blob, filename);
+    }
+
+    // Download the whole template as a .rbxlx (Roblox place file — opens as a full game)
+    function downloadTemplate(templateId, btn) {
+        const t = TEMPLATES.find(t => t.id === templateId);
+        if (!t) return;
+
+        const originalHTML = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = 'Building...';
+
+        try {
+            const xml = buildRbxlx(t);
+            const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+            triggerDownload(blob, safeFileName(t.title) + '.rbxlx');
+
+            btn.innerHTML = '&#10003; Downloaded';
+            btn.classList.add('downloaded');
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.classList.remove('downloaded');
+                btn.disabled = false;
+            }, 2500);
+        } catch (err) {
+            console.error('Download failed:', err);
+            btn.textContent = 'Error';
+            setTimeout(() => { btn.innerHTML = originalHTML; btn.disabled = false; }, 2000);
+        }
+    }
+
+    // ============================================================
+    // External template links — curated real working templates
+    // from the Roblox community, not ones we generate ourselves
+    // ============================================================
+    // Curated REAL templates — kits, frameworks, and official Studio templates
+    // designed to be customized. Not just uncopylocked games.
+    const EXTERNAL_TEMPLATES = {
+        obby: {
+            title: "Obby Kits & Templates",
+            intro: "Real obby kits designed to be customized. Start with an official Roblox template or a community kit — all free, all built as starting points.",
+            links: [
+                {
+                    title: "⭐ Classic Obby (Official Roblox Template)",
+                    desc: "Studio → New → Classic Obby. Polished obby with checkpoints, fast pads, jump pads, and player hazards. Maintained by Roblox, uses latest APIs.",
+                    source: "Roblox Studio (File → New)",
+                    url: "https://create.roblox.com/docs/resources/templates"
+                },
+                {
+                    title: "⭐ Platformer Template (Official Roblox 2026)",
+                    desc: "New 2026 platformer template from Roblox. Brand new release — modern physics and scripting, great for obby/platformer hybrids.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/new-platformer-template/3088494"
+                },
+                {
+                    title: "Bloxxiq's Obby Kit (advanced, free)",
+                    desc: "All-in-one obby kit with fully animated GUI and checkpoint saving. Popular advanced community kit released in 2025.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/a-very-advanced-obby-kit-bloxxiqs-obby-kit/3415091"
+                },
+                {
+                    title: "Drass's Basic Obby System (2026, free)",
+                    desc: "Fresh, straightforward obby system released March 2026. Easy to customize, clean code. Perfect for learning.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/drasss-basic-obby-system-easily-create-your-obby-%F0%9F%9B%A0%EF%B8%8F/4461628"
+                },
+                {
+                    title: "Simple Obby Kit — A Place to Start",
+                    desc: "Beginner-friendly kit with stages, platforms, and killbricks. No credit required. Released late 2024.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/simple-obby-kit-a-place-to-start/3307749"
+                },
+                {
+                    title: "Obby Tools Plugin",
+                    desc: "Studio plugin that adds buttons for instant checkpoints, lava, studs, and ice. Speeds up obby building massively.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/plugin-obby-tools/2443705"
+                }
+            ]
+        },
+        tycoon: {
+            title: "Tycoon Kits & Templates",
+            intro: "Purpose-built tycoon kits — designed to be customized into your own tycoon game. NovaEchelon's is the most popular free starting point.",
+            links: [
+                {
+                    title: "⭐ NovaEchelon's Tycoon Kit v1",
+                    desc: "The most popular FREE tycoon kit on DevForum. Complete droppers/collectors, customizable prices, cash system with UI. Plug-and-play.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/novaechelons-tycoon-kit-v1/1423326"
+                },
+                {
+                    title: "⭐ Ruixey's Advanced Tycoon Kit",
+                    desc: "Advanced tycoon framework with polished code, modular design, and UI. Better for serious projects than NovaEchelon.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/a-very-advanced-kit-for-tycoons-ruixeys-tycoonkit/1850596"
+                },
+                {
+                    title: "Simple Sandbox Tycoon Kit (Miner's Haven style)",
+                    desc: "Purpose-built for sandbox tycoons like Miner's Haven. Place droppers/upgraders freely on a plot.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/the-fastest-way-to-create-sandbox-a-sandbox-tycoon-like-miners-haven-simple-sandbox-tycoon-kit/1488280"
+                },
+                {
+                    title: "Tycoon Map and Assets (free pack)",
+                    desc: "Free tycoon map + asset pack built by a pro dev. Use in any tycoon framework. Great visual quality.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/tycoon-map-and-assets/2188535"
+                },
+                {
+                    title: "Factorial Defence (GitHub + Rojo)",
+                    desc: "Modern Miner's Haven-inspired tycoon. Full GitHub source with Rojo workflow. Best if you use VSCode and professional tooling.",
+                    source: "GitHub (Rojo)",
+                    url: "https://github.com/Agapurnis/factorial-defence-rbx"
+                },
+                {
+                    title: "Gym Tycoon (GitHub + Rojo)",
+                    desc: "Production tycoon that hit 11k+ plays. Full source exported with Rojo. Real structured Roblox dev example.",
+                    source: "GitHub (Rojo)",
+                    url: "https://github.com/jason-lee88/roblox-gym-tycoon"
+                }
+            ]
+        },
+        fps: {
+            title: "FPS / Combat Templates",
+            intro: "Official Roblox FPS templates and the top community FPS kit. All designed as customizable starting points.",
+            links: [
+                {
+                    title: "⭐ FPS System (Official Roblox Template)",
+                    desc: "Studio → New → FPS System. Blaster system with customizable damage/ammo/recoil/spread, round system, PBR arena. Roblox's newest official FPS template.",
+                    source: "Roblox Studio (File → New)",
+                    url: "https://create.roblox.com/docs/resources/templates"
+                },
+                {
+                    title: "⭐ Laser Tag Template (Official Roblox)",
+                    desc: "Modern 2025 laser tag template from Roblox. Full team-based combat with rounds, scoring, and customizable arena. Great FPS foundation.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/new-laser-tag-studio-template/3033810"
+                },
+                {
+                    title: "⭐ Capture the Flag (Official Roblox Template)",
+                    desc: "Official team-based combat template. Customizable arena, team settings, timers. Round logic built-in.",
+                    source: "Roblox Studio (File → New)",
+                    url: "https://create.roblox.com/docs/resources/templates"
+                },
+                {
+                    title: "nickibreeki's FPS Template (Overhauled)",
+                    desc: "The top modern community FPS kit. Realistic recoil, bullet physics, full UI, weapon system. Actively updated.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/update-3-nickibreekis-fps-template-overhauled/3037501"
+                },
+                {
+                    title: "Roblox Battle Royale Template (GitHub)",
+                    desc: "Open-source battle royale template on GitHub. Designed to be easily published to Roblox or iterated on.",
+                    source: "GitHub",
+                    url: "https://github.com/Ericthestein/Roblox-Battle-Royale-Template"
+                }
+            ]
+        },
+        rpg: {
+            title: "RPG Kits & Templates",
+            intro: "Actual RPG kits built as starting points — quest systems, inventory, combat, NPCs — all customizable.",
+            links: [
+                {
+                    title: "⭐ A-Ricemusic's RPG Template (GitHub + Rojo)",
+                    desc: "Complete RPG template: quest system, spawning, inventory, weapons, special abilities. Compatible with Aero Game framework. Tutorial series available.",
+                    source: "GitHub (Rojo)",
+                    url: "https://github.com/A-Ricemusic/RPG-Template"
+                },
+                {
+                    title: "⭐ Chrythm's RPG Kit (Free)",
+                    desc: "Beginner-friendly RPG kit. Built for devs who don't code much — easy drop-in system that speeds up RPG creation massively.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/chrythms-rpg-kit-free/436287"
+                },
+                {
+                    title: "Evercyan's RPG Kit V2",
+                    desc: "Advanced RPG kit recoded from scratch. Built-in inventory settings, combat, and extensible systems.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/evercyans-rpg-kit-v2/2253417"
+                },
+                {
+                    title: "Quest System COMPLETE v1",
+                    desc: "Production-ready quest system. Daily/weekly/side quests, levels, rewards, currency. Drops into any RPG framework.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/quest-system-complete-v1-%E2%80%94-dailyweekly-quests-levels-rewards-currency-side-quest/4078638"
+                },
+                {
+                    title: "MonzterDev's Roblox Game Template",
+                    desc: "General Luau game template using ModuleScript framework + ProfileService. Solid foundation for any RPG.",
+                    source: "GitHub",
+                    url: "https://github.com/MonzterDev/Roblox-Game-Template"
+                }
+            ]
+        },
+        simulator: {
+            title: "Simulator Kits & Templates",
+            intro: "Official Roblox simulator template + free community kits with UI, maps, and generators. All built for customization.",
+            links: [
+                {
+                    title: "⭐ Move It Simulator (Official Roblox Template)",
+                    desc: "Studio → New → Move It Simulator. High-quality 3D objects, level-up system, modifiable terrain. Roblox's newest official simulator template.",
+                    source: "Roblox Studio (File → New)",
+                    url: "https://create.roblox.com/docs/resources/templates"
+                },
+                {
+                    title: "⭐ Free Low Poly Simulator Kit + Map (MIT License)",
+                    desc: "Complete low-poly simulator map and building kit under MIT license. Use freely for any project. High visual quality.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/free-low-poly-simulator-kit-and-map/1147111"
+                },
+                {
+                    title: "JTea's Free Simulator Pack (3k+ sales)",
+                    desc: "Popular free simulator pack with 3,000+ downloads. Includes everything needed to start a simulator game.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/free-simulator-pack-by-jtea-3k-sales/1372783"
+                },
+                {
+                    title: "FramedBlake's Free Simulator UI Kit",
+                    desc: "Highly configurable UI kit inspired by Pet Simulator. Plug-and-play — drop it into your simulator for instant polished UI.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/free-simulator-ui-kit-framedblake/1471212"
+                },
+                {
+                    title: "Simulator Generator Plugin",
+                    desc: "Studio plugin that auto-generates simulator game skeletons. Fastest way to scaffold a new simulator.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/simulator-generator-plugin/2766801"
+                }
+            ]
+        },
+        social: {
+            title: "Hangout / Social Templates",
+            intro: "Hangouts don't have many \"template kits\" — they're usually custom. The best starting points are official Studio Village/Town templates plus UI frameworks to polish your hangout.",
+            links: [
+                {
+                    title: "⭐ Village / Town / Modern City (Official Roblox)",
+                    desc: "Studio → New → Themed templates. Village explores houses/paths/river; Modern City has urban zones. All include chat, sit points, spawn zones. Customize the map.",
+                    source: "Roblox Studio (File → New)",
+                    url: "https://create.roblox.com/docs/resources/templates"
+                },
+                {
+                    title: "⭐ General UI Kit — Complete Framework",
+                    desc: "Plug-and-play UI framework using CollectionService tags. No script editing needed — perfect for polishing a hangout's interface quickly.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/general-ui-kit-complete-roblox-ui-framework-for-roblox-games-tag-based-no-script-editing/4533783"
+                },
+                {
+                    title: "Framework Template (DevForum)",
+                    desc: "Clean framework template with modules like Observers, Timer, Signal, Trove. Good foundation for any social game.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/framework-template/2781115"
+                },
+                {
+                    title: "Knit Game Framework Template",
+                    desc: "Lightweight framework that simplifies client-server communication. Widely used — great for custom hangouts.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/you-need-to-use-the-knit-game-frameworka-template-to-help-get-started-using-knit/1592333"
+                },
+                {
+                    title: "Modern Hangout Map (2020)",
+                    desc: "Free modern hangout map from DevForum. Great starting environment for a social game.",
+                    source: "Roblox DevForum",
+                    url: "https://devforum.roblox.com/t/modern-hangout-2020-new-map/1200437"
+                },
+                {
+                    title: "MonzterDev Game Template (general framework)",
+                    desc: "Luau game template with ModuleScript framework + ProfileService. Great foundation for any game type including hangouts.",
+                    source: "GitHub",
+                    url: "https://github.com/MonzterDev/Roblox-Game-Template"
+                }
+            ]
+        }
+    };
+
+    function openExternalTemplates(templateId, btn) {
+        const data = EXTERNAL_TEMPLATES[templateId];
+        if (!data) return;
+        const inner = document.getElementById('extModalInner');
+        inner.innerHTML = `
+            <button class="ext-close" onclick="closeExtModal()">Close &times;</button>
+            <h2 class="ext-title">${data.title}</h2>
+            <p class="ext-subtitle">${data.intro}</p>
+            ${data.links.map(link => `
+                <a href="${link.url}" target="_blank" rel="noopener" class="ext-link-card">
+                    <div class="ext-link-title">${link.title}<span class="ext-link-arrow">&#8599;</span></div>
+                    <div class="ext-link-desc">${link.desc}</div>
+                    <span class="ext-link-source">${link.source}</span>
+                </a>
+            `).join('')}
+        `;
+        document.getElementById('extModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeExtModal() {
+        document.getElementById('extModal').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    // Close viewer with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            if (document.getElementById('extModal').classList.contains('open')) {
+                closeExtModal();
+            } else {
+                closeTemplate();
+            }
+        }
+    });
+
+    renderCards();
+    </script>
+</body>
+</html>

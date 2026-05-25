@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find a free Roblox developer mentor or sign up to mentor others. Lua scripting, Studio, and game design guidance from real Roblox devs.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Developer Mentorship — Find a Lua Coach Free | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .mentors-container { max-width: 1000px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .section-title {
+            font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle { color: #888; font-size: 1.05rem; margin-bottom: 2rem; }
+
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; align-items: center; }
+        .filter-btn {
+            padding: 0.45rem 0.9rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); color: #888; cursor: pointer; font-size: 0.82rem;
+            font-family: 'Inter', sans-serif; transition: all 0.3s;
+        }
+        .filter-btn.active { background: rgba(108,92,231,0.2); border-color: rgba(108,92,231,0.4); color: #fff; }
+        .filter-btn:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+
+        .mentor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; margin-bottom: 2.5rem; }
+
+        .mentor-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px; padding: 1.5rem; transition: all 0.3s; cursor: pointer;
+            text-decoration: none; display: block; position: relative;
+        }
+        .mentor-card:hover { border-color: rgba(108,92,231,0.4); transform: translateY(-3px); box-shadow: 0 10px 35px rgba(108,92,231,0.1); }
+        .mentor-card-header { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.8rem; }
+        .mentor-avatar {
+            width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+            border: 2px solid transparent;
+            background-image: linear-gradient(rgba(255,255,255,0.03), rgba(255,255,255,0.03)), linear-gradient(135deg, #6c5ce7, #00cec9);
+            background-origin: border-box; background-clip: padding-box, border-box;
+        }
+        .mentor-name {
+            font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 700; color: #fff;
+        }
+        .mentor-status {
+            font-size: 0.7rem; padding: 0.15rem 0.55rem; border-radius: 6px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.4px;
+        }
+        .mentor-status.available { background: rgba(0,184,148,0.15); color: #00b894; }
+        .mentor-status.unavailable { background: rgba(255,255,255,0.06); color: #666; }
+        .mentor-bio { color: #888; font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.8rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .mentor-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+        .mentor-tag {
+            font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 600;
+            background: rgba(108,92,231,0.12); color: #a29bfe;
+        }
+        .mentor-tag.scripting { background: rgba(108,92,231,0.15); color: #a29bfe; }
+        .mentor-tag.ui { background: rgba(0,206,201,0.15); color: #00cec9; }
+        .mentor-tag.datastores { background: rgba(253,203,110,0.15); color: #fdcb6e; }
+        .mentor-tag.building { background: rgba(225,112,85,0.15); color: #e17055; }
+        .mentor-tag.animation { background: rgba(162,155,254,0.15); color: #a29bfe; }
+        .mentor-tag.monetization { background: rgba(0,184,148,0.15); color: #00b894; }
+
+        .submit-form {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;
+        }
+        .submit-form h3 { font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1rem; margin-bottom: 1rem; }
+        .form-group { margin-bottom: 0.8rem; }
+        .form-group label { display: block; color: #888; font-size: 0.8rem; margin-bottom: 0.3rem; }
+        .form-group textarea {
+            width: 100%; padding: 0.6rem 1rem; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff;
+            font-size: 0.9rem; font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box;
+            resize: vertical;
+        }
+        .form-group textarea:focus { border-color: rgba(108,92,231,0.5); }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.3rem; }
+        .checkbox-label {
+            display: flex; align-items: center; gap: 0.35rem; cursor: pointer;
+            font-size: 0.85rem; color: #aaa; padding: 0.3rem 0.6rem; border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.08); transition: all 0.2s;
+        }
+        .checkbox-label:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+        .checkbox-label input { accent-color: #6c5ce7; }
+        .checkbox-label input:checked + span { color: #fff; }
+        .login-prompt { text-align: center; padding: 1.5rem; color: #666; }
+        .login-prompt a { color: #6c5ce7; text-decoration: none; }
+
+        .btn-tool {
+            padding: 0.6rem 1.5rem; border-radius: 8px; border: none; cursor: pointer;
+            font-size: 0.9rem; font-family: 'Inter', sans-serif; font-weight: 600;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9); color: #fff; transition: opacity 0.3s;
+        }
+        .btn-tool:hover { opacity: 0.85; }
+        .btn-tool:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .btn-danger {
+            padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(231,76,60,0.3);
+            background: rgba(231,76,60,0.1); color: #e74c3c; cursor: pointer;
+            font-size: 0.82rem; font-family: 'Inter', sans-serif; transition: all 0.3s;
+        }
+        .btn-danger:hover { background: rgba(231,76,60,0.2); border-color: rgba(231,76,60,0.5); }
+
+        .btn-toggle {
+            padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); color: #888; cursor: pointer;
+            font-size: 0.82rem; font-family: 'Inter', sans-serif; transition: all 0.3s;
+        }
+        .btn-toggle.on { background: rgba(0,184,148,0.15); border-color: rgba(0,184,148,0.3); color: #00b894; }
+
+        .my-mentor-panel {
+            background: rgba(108,92,231,0.06); border: 1px solid rgba(108,92,231,0.15);
+            border-radius: 12px; padding: 1.2rem; margin-bottom: 2rem; display: flex;
+            align-items: center; gap: 1rem; flex-wrap: wrap;
+        }
+        .my-mentor-panel span { color: #a29bfe; font-size: 0.9rem; flex: 1; }
+
+        .status-msg { padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; text-align: center; font-size: 0.85rem; display: none; }
+        .status-msg.success { display: block; background: rgba(0,184,148,0.1); color: #00b894; }
+        .status-msg.error { display: block; background: rgba(231,76,60,0.1); color: #e74c3c; }
+        .empty-state { text-align: center; padding: 3rem; color: #555; }
+
+        [data-theme="light"] .section-subtitle { color: #666 !important; }
+        [data-theme="light"] .mentor-card { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .mentor-card:hover { box-shadow: 0 8px 30px rgba(108,92,231,0.1) !important; }
+        [data-theme="light"] .mentor-name { color: #1a1a2e !important; }
+        [data-theme="light"] .mentor-bio { color: #666 !important; }
+        [data-theme="light"] .submit-form { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; }
+        [data-theme="light"] .submit-form h3 { color: #1a1a2e !important; }
+        [data-theme="light"] .form-group label { color: #666 !important; }
+        [data-theme="light"] .form-group textarea { background: #f8f8fa !important; border-color: rgba(0,0,0,0.12) !important; color: #1a1a2e !important; }
+        [data-theme="light"] .checkbox-label { color: #555 !important; border-color: rgba(0,0,0,0.1) !important; }
+        [data-theme="light"] .filter-btn { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; color: #666 !important; }
+        [data-theme="light"] .filter-btn.active { background: rgba(108,92,231,0.1) !important; color: #6c5ce7 !important; }
+        [data-theme="light"] .login-prompt { color: #888 !important; }
+        [data-theme="light"] .my-mentor-panel { background: rgba(108,92,231,0.04) !important; border-color: rgba(108,92,231,0.12) !important; }
+        [data-theme="light"] .my-mentor-panel span { color: #6c5ce7 !important; }
+        [data-theme="light"] .btn-toggle { background: #f8f8fa !important; border-color: rgba(0,0,0,0.12) !important; color: #666 !important; }
+        [data-theme="light"] .btn-toggle.on { background: rgba(0,184,148,0.1) !important; color: #00b894 !important; }
+        [data-theme="light"] .empty-state { color: #999 !important; }
+        [data-theme="light"] .mentor-status.unavailable { background: rgba(0,0,0,0.04) !important; }
+
+        @media (max-width: 768px) {
+            .mentors-container { padding: 5rem 1rem 2rem; }
+            .mentor-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <meta property="og:title" content="Roblox Developer Mentorship — Find a Lua Coach Free | Game-Hub">
+    <meta property="og:description" content="Find a free Roblox developer mentor or sign up to mentor others. Lua scripting, Studio, and game design guidance from real Roblox devs.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/mentors.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Developer Mentorship — Find a Lua Coach Free | Game-Hub">
+    <meta name="twitter:description" content="Find a free Roblox developer mentor or sign up to mentor others. Lua scripting, Studio, and game design guidance from real Roblox devs.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="mentors-container">
+        <h1 class="section-title">Mentor Matching</h1>
+        <p class="section-subtitle">Connect with experienced devs or help beginners level up their skills.</p>
+
+        <div id="statusMsg" class="status-msg"></div>
+
+        <!-- My mentor panel (shown if user is registered as mentor) -->
+        <div id="myMentorPanel" style="display:none;"></div>
+
+        <!-- Register form (login required) -->
+        <div id="registerSection">
+            <div id="loginPrompt" class="login-prompt">
+                <a href="/auth/login">Log in</a> to register as a mentor.
+            </div>
+            <div id="registerForm" style="display:none;" class="submit-form">
+                <h3>Register as Mentor</h3>
+                <div class="form-group">
+                    <label>Specialties</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label"><input type="checkbox" value="scripting"><span>Scripting</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="ui"><span>UI / UX</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="datastores"><span>DataStores</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="building"><span>Building</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="animation"><span>Animation</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="monetization"><span>Monetization</span></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="mentorBio">Bio (what you can help with)</label>
+                    <textarea id="mentorBio" rows="3" maxlength="500" placeholder="Describe your experience and how you can help..."></textarea>
+                </div>
+                <button class="btn-tool" onclick="registerMentor()">Register as Mentor</button>
+            </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterMentors('all')">All</button>
+            <button class="filter-btn" onclick="filterMentors('scripting')">Scripting</button>
+            <button class="filter-btn" onclick="filterMentors('ui')">UI / UX</button>
+            <button class="filter-btn" onclick="filterMentors('datastores')">DataStores</button>
+            <button class="filter-btn" onclick="filterMentors('building')">Building</button>
+            <button class="filter-btn" onclick="filterMentors('animation')">Animation</button>
+            <button class="filter-btn" onclick="filterMentors('monetization')">Monetization</button>
+        </div>
+
+        <!-- Mentor grid -->
+        <div class="mentor-grid" id="mentorGrid">
+            <div class="empty-state">Loading mentors...</div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let allMentors = [];
+        let currentUser = null;
+        let currentFilter = 'all';
+        let myMentorData = null;
+
+        const SPECIALTIES = ['scripting', 'ui', 'datastores', 'building', 'animation', 'monetization'];
+        const SPECIALTY_LABELS = {
+            scripting: 'Scripting', ui: 'UI / UX', datastores: 'DataStores',
+            building: 'Building', animation: 'Animation', monetization: 'Monetization'
+        };
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            await checkAuth();
+            await loadMentors();
+        }
+
+        async function checkAuth() {
+            try {
+                const res = await fetch('/auth/me');
+                if (res.ok) {
+                    currentUser = await res.json();
+                    document.getElementById('registerForm').style.display = 'block';
+                    document.getElementById('loginPrompt').style.display = 'none';
+                }
+            } catch {}
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById('statusMsg');
+            el.textContent = msg;
+            el.className = 'status-msg ' + type;
+            setTimeout(() => { el.className = 'status-msg'; }, 4000);
+        }
+
+        async function loadMentors() {
+            try {
+                const res = await fetch('/api/mentors');
+                if (res.ok) {
+                    allMentors = await res.json();
+                } else {
+                    allMentors = [];
+                }
+            } catch {
+                allMentors = [];
+            }
+            checkMyMentorStatus();
+            renderMentors();
+        }
+
+        function checkMyMentorStatus() {
+            if (!currentUser) return;
+            myMentorData = allMentors.find(m => String(m.userId) === String(currentUser.id));
+            const panel = document.getElementById('myMentorPanel');
+            if (myMentorData) {
+                // User is already registered, show management panel instead of register form
+                document.getElementById('registerSection').style.display = 'none';
+                panel.style.display = 'flex';
+                panel.className = 'my-mentor-panel';
+                const statusText = myMentorData.available ? 'Available' : 'Unavailable';
+                const toggleClass = myMentorData.available ? 'btn-toggle on' : 'btn-toggle';
+                const toggleLabel = myMentorData.available ? 'Set Unavailable' : 'Set Available';
+                panel.innerHTML = `
+                    <span>You are registered as a mentor (${statusText})</span>
+                    <button class="${toggleClass}" onclick="toggleAvailability()">${toggleLabel}</button>
+                    <button class="btn-danger" onclick="removeMentor()">Remove Listing</button>
+                `;
+            } else {
+                panel.style.display = 'none';
+                document.getElementById('registerSection').style.display = 'block';
+            }
+        }
+
+        function filterMentors(specialty) {
+            currentFilter = specialty;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.trim().toLowerCase().replace(/\s*\/\s*/g, '').replace(/\s+/g, '') ===
+                    specialty.replace(/\s*\/\s*/g, '').replace(/\s+/g, '') ||
+                    (specialty === 'all' && btn.textContent.trim() === 'All') ||
+                    (specialty === 'ui' && btn.textContent.trim() === 'UI / UX'));
+            });
+            // Simpler approach: reset all then set active on click target
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            renderMentors();
+        }
+
+        function renderMentors() {
+            const grid = document.getElementById('mentorGrid');
+            let filtered = allMentors;
+
+            if (currentFilter !== 'all') {
+                filtered = allMentors.filter(m =>
+                    m.specialties && m.specialties.includes(currentFilter)
+                );
+            }
+
+            // Sort: available first, then alphabetical
+            filtered.sort((a, b) => {
+                if (a.available && !b.available) return -1;
+                if (!a.available && b.available) return 1;
+                return (a.displayName || a.name || '').localeCompare(b.displayName || b.name || '');
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-state">No mentors found for this category.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(m => {
+                const name = escapeHtml(m.displayName || m.name || 'Unknown');
+                const avatar = safeUrl(m.avatar) || '/logo.webp';
+                const bio = escapeHtml(m.bio || 'No bio provided.');
+                const statusClass = m.available ? 'available' : 'unavailable';
+                const statusLabel = m.available ? 'Available' : 'Unavailable';
+                const tags = (m.specialties || []).map(s => {
+                    const safeKey = String(s).replace(/[^a-z0-9_-]/gi, '');
+                    const label = escapeHtml(SPECIALTY_LABELS[s] || s);
+                    return `<span class="mentor-tag ${safeKey}">${label}</span>`;
+                }).join('');
+                const safeUid = encodeURIComponent(m.userId || '');
+
+                return `
+                    <a href="/profile.html?userId=${safeUid}" class="mentor-card">
+                        <div class="mentor-card-header">
+                            <img src="${avatar}" alt="${name}" class="mentor-avatar" onerror="this.src='/logo.webp'">
+                            <div>
+                                <div class="mentor-name">${name}</div>
+                                <span class="mentor-status ${statusClass}">${statusLabel}</span>
+                            </div>
+                        </div>
+                        <div class="mentor-bio">${bio}</div>
+                        <div class="mentor-tags">${tags}</div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        async function registerMentor() {
+            if (!currentUser) {
+                showStatus('Please log in first', 'error');
+                return;
+            }
+
+            const checkboxes = document.querySelectorAll('#registerForm .checkbox-group input:checked');
+            const specialties = Array.from(checkboxes).map(cb => cb.value);
+            const bio = document.getElementById('mentorBio').value.trim();
+
+            if (specialties.length === 0) {
+                showStatus('Select at least one specialty', 'error');
+                return;
+            }
+            if (!bio) {
+                showStatus('Please write a short bio', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/mentors?action=register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ specialties, bio })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showStatus('Registered as mentor!', 'success');
+                    await loadMentors();
+                } else {
+                    showStatus(data.error || 'Registration failed', 'error');
+                }
+            } catch {
+                showStatus('Network error', 'error');
+            }
+        }
+
+        async function toggleAvailability() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch('/api/mentors?action=toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (res.ok) {
+                    await loadMentors();
+                } else {
+                    const data = await res.json();
+                    showStatus(data.error || 'Failed to toggle', 'error');
+                }
+            } catch {
+                showStatus('Network error', 'error');
+            }
+        }
+
+        async function removeMentor() {
+            if (!currentUser) return;
+            if (!confirm('Remove your mentor listing?')) return;
+            try {
+                const res = await fetch('/api/mentors?action=remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (res.ok) {
+                    showStatus('Mentor listing removed', 'success');
+                    myMentorData = null;
+                    await loadMentors();
+                } else {
+                    const data = await res.json();
+                    showStatus(data.error || 'Failed to remove', 'error');
+                }
+            } catch {
+                showStatus('Network error', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

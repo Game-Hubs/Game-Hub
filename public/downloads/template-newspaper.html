@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Daily Chronicle</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:wght@300;400;600&family=Inter:wght@400;600&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Serif 4', Georgia, serif; background: #faf8f5; color: #2c2c2c; }
+
+        /* Header */
+        header { text-align: center; padding: 1.5rem 2rem; border-bottom: 3px double #2c2c2c; }
+        .edition { font-family: 'Inter', sans-serif; font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem; }
+        .masthead { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 900; color: #1a1a1a; letter-spacing: 2px; }
+        .tagline { font-style: italic; color: #666; margin-top: 0.3rem; font-size: 0.95rem; }
+
+        /* Nav */
+        nav { display: flex; justify-content: center; gap: 2rem; padding: 0.8rem; border-bottom: 1px solid #ddd; background: #fff; position: sticky; top: 0; z-index: 10; }
+        nav a { color: #555; text-decoration: none; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; transition: color 0.2s; }
+        nav a:hover { color: #c0392b; }
+
+        /* Main Layout */
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+        .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+
+        /* Headlines */
+        .headline-card { margin-bottom: 2rem; }
+        .headline-card img { width: 100%; height: 300px; object-fit: cover; margin-bottom: 1rem; background: #e0ddd8; display: flex; align-items: center; justify-content: center; color: #999; font-family: 'Inter', sans-serif; }
+        .headline-card .placeholder { width: 100%; height: 300px; background: linear-gradient(135deg, #e8e4df, #d4d0cb); display: flex; align-items: center; justify-content: center; color: #aaa; font-family: 'Inter', sans-serif; font-size: 0.9rem; margin-bottom: 1rem; }
+        .category { font-family: 'Inter', sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px; color: #c0392b; font-weight: 600; margin-bottom: 0.5rem; }
+        .headline-card h2 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.5rem; color: #1a1a1a; }
+        .headline-card h2 a { color: inherit; text-decoration: none; }
+        .headline-card h2 a:hover { color: #c0392b; }
+        .byline { font-family: 'Inter', sans-serif; font-size: 0.78rem; color: #999; margin-bottom: 0.8rem; }
+        .excerpt { line-height: 1.8; color: #444; font-size: 1.05rem; }
+
+        /* Sidebar */
+        .sidebar h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; border-bottom: 2px solid #2c2c2c; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        .sidebar-item { padding: 0.8rem 0; border-bottom: 1px solid #eee; }
+        .sidebar-item:last-child { border-bottom: none; }
+        .sidebar-item .num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: #ddd; float: left; margin-right: 0.8rem; line-height: 1; }
+        .sidebar-item h4 { font-family: 'Playfair Display', serif; font-size: 0.95rem; line-height: 1.3; margin-bottom: 0.2rem; }
+        .sidebar-item h4 a { color: #2c2c2c; text-decoration: none; }
+        .sidebar-item h4 a:hover { color: #c0392b; }
+        .sidebar-item .sidebar-meta { font-family: 'Inter', sans-serif; font-size: 0.7rem; color: #aaa; }
+
+        /* Breaking banner */
+        .breaking { background: #c0392b; color: white; text-align: center; padding: 0.5rem; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 1px; }
+        .breaking span { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* Quote */
+        .pull-quote { border-left: 4px solid #c0392b; padding: 1.5rem; margin: 2rem 0; background: #f5f2ee; }
+        .pull-quote p { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-style: italic; line-height: 1.5; color: #333; }
+        .pull-quote cite { font-family: 'Inter', sans-serif; font-size: 0.8rem; color: #888; display: block; margin-top: 0.5rem; font-style: normal; }
+
+        /* Article Grid */
+        .article-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #2c2c2c; }
+        .article-mini .placeholder-sm { width: 100%; height: 140px; background: linear-gradient(135deg, #e8e4df, #d4d0cb); margin-bottom: 0.8rem; display: flex; align-items: center; justify-content: center; color: #bbb; font-family: 'Inter', sans-serif; font-size: 0.8rem; }
+        .article-mini h4 { font-family: 'Playfair Display', serif; font-size: 1rem; line-height: 1.3; margin-bottom: 0.3rem; }
+        .article-mini h4 a { color: #2c2c2c; text-decoration: none; }
+        .article-mini h4 a:hover { color: #c0392b; }
+        .article-mini p { font-size: 0.85rem; color: #777; line-height: 1.5; }
+
+        /* Footer */
+        footer { border-top: 3px double #2c2c2c; margin-top: 3rem; padding: 2rem; text-align: center; }
+        footer p { font-family: 'Inter', sans-serif; font-size: 0.8rem; color: #999; }
+        footer .footer-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1rem; }
+        footer .footer-links a { color: #666; text-decoration: none; font-family: 'Inter', sans-serif; font-size: 0.8rem; }
+        footer .footer-links a:hover { color: #c0392b; }
+
+        @media (max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .article-grid { grid-template-columns: 1fr; }
+            .masthead { font-size: 2rem; }
+            nav { flex-wrap: wrap; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="breaking"><span>BREAKING:</span> Your headline goes here — update this with your latest news</div>
+
+    <header>
+        <div class="edition">Wednesday, March 26, 2026 | Volume 1, Issue 1</div>
+        <h1 class="masthead">THE DAILY CHRONICLE</h1>
+        <p class="tagline">All the news that matters, delivered with clarity</p>
+    </header>
+
+    <nav>
+        <a href="#">World</a>
+        <a href="#">Politics</a>
+        <a href="#">Tech</a>
+        <a href="#">Science</a>
+        <a href="#">Sports</a>
+        <a href="#">Culture</a>
+        <a href="#">Opinion</a>
+    </nav>
+
+    <div class="container">
+        <div class="main-grid">
+            <!-- Main Content -->
+            <main>
+                <article class="headline-card">
+                    <div class="placeholder">Featured Image (replace with &lt;img&gt;)</div>
+                    <div class="category">Technology</div>
+                    <h2><a href="#">Major Breakthrough in Quantum Computing Changes Everything We Know</a></h2>
+                    <div class="byline">By Jane Smith | March 26, 2026 | 5 min read</div>
+                    <p class="excerpt">Scientists at the National Laboratory announced a historic achievement in quantum error correction, bringing practical quantum computing years closer to reality. The breakthrough could revolutionize fields from medicine to cryptography.</p>
+                </article>
+
+                <div class="pull-quote">
+                    <p>"This is the moment we've been working toward for decades. The implications are staggering."</p>
+                    <cite>Dr. Sarah Chen, Lead Researcher</cite>
+                </div>
+
+                <article class="headline-card">
+                    <div class="category">World</div>
+                    <h2><a href="#">Global Summit Reaches Historic Agreement on Climate Action</a></h2>
+                    <div class="byline">By Michael Torres | March 25, 2026 | 8 min read</div>
+                    <p class="excerpt">Representatives from 195 nations signed a landmark agreement that sets binding targets for carbon reduction, marking the most ambitious environmental pact in history.</p>
+                </article>
+            </main>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <h3>Most Read</h3>
+                <div class="sidebar-item">
+                    <span class="num">1</span>
+                    <h4><a href="#">New Study Reveals Surprising Health Benefits of Common Household Spice</a></h4>
+                    <div class="sidebar-meta">Health | 3 min read</div>
+                </div>
+                <div class="sidebar-item">
+                    <span class="num">2</span>
+                    <h4><a href="#">Stock Market Hits Record High Amid Tech Surge</a></h4>
+                    <div class="sidebar-meta">Finance | 4 min read</div>
+                </div>
+                <div class="sidebar-item">
+                    <span class="num">3</span>
+                    <h4><a href="#">Local Team Clinches Championship in Dramatic Overtime Victory</a></h4>
+                    <div class="sidebar-meta">Sports | 2 min read</div>
+                </div>
+                <div class="sidebar-item">
+                    <span class="num">4</span>
+                    <h4><a href="#">Review: The Must-Watch Film Everyone Is Talking About</a></h4>
+                    <div class="sidebar-meta">Culture | 6 min read</div>
+                </div>
+                <div class="sidebar-item">
+                    <span class="num">5</span>
+                    <h4><a href="#">Space Agency Unveils Plans for Mars Colony by 2035</a></h4>
+                    <div class="sidebar-meta">Science | 5 min read</div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- More Articles -->
+        <div class="article-grid">
+            <div class="article-mini">
+                <div class="placeholder-sm">Image</div>
+                <div class="category">Science</div>
+                <h4><a href="#">Researchers Discover New Species in Deep Ocean Expedition</a></h4>
+                <p>A team of marine biologists found three previously unknown species during a month-long expedition...</p>
+            </div>
+            <div class="article-mini">
+                <div class="placeholder-sm">Image</div>
+                <div class="category">Culture</div>
+                <h4><a href="#">The Rise of Independent Game Development in 2026</a></h4>
+                <p>Small studios are producing some of the year's most innovative and critically acclaimed titles...</p>
+            </div>
+            <div class="article-mini">
+                <div class="placeholder-sm">Image</div>
+                <div class="category">Opinion</div>
+                <h4><a href="#">Why We Need to Rethink How We Teach Programming</a></h4>
+                <p>With AI coding assistants becoming mainstream, the skills we teach need to evolve beyond syntax...</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-links">
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+            <a href="#">Advertise</a>
+            <a href="#">Subscribe</a>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+        </div>
+        <p>&copy; 2026 The Daily Chronicle. All rights reserved.</p>
+    </footer>
+</body>
+</html>

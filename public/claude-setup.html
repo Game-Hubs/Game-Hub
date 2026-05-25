@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Step-by-step guide to set up Claude AI for Roblox Studio. Use Claude to write, debug and review your Roblox Luau scripts.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>How to Set Up Claude AI for Roblox Studio Development | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .setup-container { max-width: 850px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .platform-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; justify-content: center; }
+        .platform-tab { padding: 0.8rem 2rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #888; cursor: pointer; font-size: 1rem; font-family: 'Inter', sans-serif; transition: all 0.3s; font-weight: 600; }
+        .platform-tab.active { background: rgba(108,92,231,0.2); border-color: rgba(108,92,231,0.4); color: #fff; }
+        .platform-tab:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+        .platform-content { display: none; }
+        .platform-content.active { display: block; }
+        .setup-section { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; }
+        .setup-section h3 { font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.1rem; margin-bottom: 1rem; }
+        .setup-section p { color: #aaa; line-height: 1.8; margin-bottom: 0.8rem; }
+        .setup-section strong { color: #fff; }
+        .step { display: flex; gap: 1rem; margin-bottom: 1.2rem; align-items: flex-start; }
+        .step-num { background: linear-gradient(135deg, #6c5ce7, #00cec9); color: white; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.9rem; min-width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .step-content { color: #aaa; line-height: 1.7; }
+        .step-content strong { color: #fff; }
+        .code-block { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem 1.2rem; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #00cec9; margin: 0.8rem 0; overflow-x: auto; white-space: pre-wrap; position: relative; }
+        .code-copy-btn { position:absolute;top:0.4rem;right:0.5rem;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:5px;color:#888;font-size:0.7rem;padding:0.2rem 0.5rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.2s;opacity:0; }
+        .code-block:hover .code-copy-btn { opacity:1; }
+        .code-copy-btn:hover { background:rgba(108,92,231,0.2);color:#a29bfe;border-color:rgba(108,92,231,0.4); }
+        .code-copy-btn.copied { background:rgba(0,184,148,0.2);color:#00b894;border-color:rgba(0,184,148,0.4);opacity:1; }
+        .tip-box { background: rgba(108,92,231,0.1); border-left: 3px solid #6c5ce7; border-radius: 0 8px 8px 0; padding: 1rem 1.2rem; margin: 1rem 0; color: #a29bfe; font-size: 0.9rem; }
+        .tip-box strong { color: #6c5ce7; }
+        .warning-box { background: rgba(225,112,85,0.1); border-left: 3px solid #e17055; border-radius: 0 8px 8px 0; padding: 1rem 1.2rem; margin: 1rem 0; color: #e17055; font-size: 0.9rem; }
+        .option-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .option-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.2rem; text-align: center; }
+        .option-card h4 { color: #fff; font-size: 1rem; margin-bottom: 0.4rem; }
+        .option-card p { color: #888; font-size: 0.8rem; margin: 0; }
+        .option-card .price { color: #00cec9; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; margin-top: 0.5rem; }
+        .nav-back { display: inline-block; margin-bottom: 1.5rem; color: #6c5ce7; text-decoration: none; font-size: 0.9rem; }
+        .nav-back:hover { color: #a29bfe; }
+        .img-placeholder { background: rgba(108,92,231,0.08); border: 1px dashed rgba(108,92,231,0.3); border-radius: 8px; padding: 2rem; text-align: center; color: #555; font-size: 0.85rem; margin: 0.8rem 0; }
+        .guide-links { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+        .guide-links a { color: #a29bfe; text-decoration: none; font-size: 0.9rem; }
+        .guide-links a:hover { color: #fff; }
+
+        /* Collapsible dropdowns */
+        .dropdown { margin-bottom: 1rem; }
+        .dropdown-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.2rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; cursor: pointer; transition: all 0.3s; user-select: none; }
+        .dropdown-header:hover { border-color: rgba(108,92,231,0.3); background: rgba(108,92,231,0.05); }
+        .dropdown-header.active { border-color: rgba(108,92,231,0.4); background: rgba(108,92,231,0.1); border-radius: 10px 10px 0 0; }
+        .dropdown-left { display: flex; align-items: center; gap: 1rem; }
+        .dropdown-icon { font-size: 1.5rem; }
+        .dropdown-title { color: #fff; font-weight: 600; font-size: 1rem; }
+        .dropdown-subtitle { color: #888; font-size: 0.8rem; }
+        .dropdown-badge { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; }
+        .badge-free { background: rgba(0,184,148,0.15); color: #00b894; }
+        .badge-paid { background: rgba(225,112,85,0.15); color: #e17055; }
+        .badge-optional { background: rgba(108,92,231,0.15); color: #a29bfe; }
+        .dropdown-arrow { color: #555; font-size: 1.2rem; transition: transform 0.3s; }
+        .dropdown-header.active .dropdown-arrow { transform: rotate(180deg); color: #6c5ce7; }
+        .dropdown-body { display: none; border: 1px solid rgba(108,92,231,0.2); border-top: none; border-radius: 0 0 10px 10px; padding: 1.5rem; background: rgba(255,255,255,0.02); }
+        .dropdown-body.open { display: block; }
+
+        /* Light theme overrides */
+        [data-theme="light"] .platform-tab { background: #fff; border-color: rgba(0,0,0,0.1); color: #666; }
+        [data-theme="light"] .platform-tab.active { background: rgba(108,92,231,0.1); border-color: rgba(108,92,231,0.3); color: #1a1a2e; }
+        [data-theme="light"] .platform-tab:hover { border-color: rgba(108,92,231,0.25); color: #444; }
+        [data-theme="light"] .setup-section { background: #fff; border-color: rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .setup-section h3 { color: #1a1a2e; }
+        [data-theme="light"] .setup-section p { color: #555; }
+        [data-theme="light"] .setup-section strong { color: #1a1a2e; }
+        [data-theme="light"] .step-content { color: #555; }
+        [data-theme="light"] .step-content strong { color: #1a1a2e; }
+        [data-theme="light"] .code-block { background: #1e1e2e; border-color: rgba(0,0,0,0.1); color: #00cec9; }
+        [data-theme="light"] .code-copy-btn { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: #aaa; }
+        [data-theme="light"] .tip-box { background: rgba(108,92,231,0.06); }
+        [data-theme="light"] .warning-box { background: rgba(225,112,85,0.06); }
+        [data-theme="light"] .option-card { background: #fff; border-color: rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .option-card h4 { color: #1a1a2e; }
+        [data-theme="light"] .option-card p { color: #666; }
+        [data-theme="light"] .img-placeholder { background: rgba(108,92,231,0.04); border-color: rgba(108,92,231,0.2); color: #777; }
+        [data-theme="light"] .dropdown-header { background: #fff; border-color: rgba(0,0,0,0.1); }
+        [data-theme="light"] .dropdown-header:hover { border-color: rgba(108,92,231,0.25); background: rgba(108,92,231,0.03); }
+        [data-theme="light"] .dropdown-header.active { border-color: rgba(108,92,231,0.3); background: rgba(108,92,231,0.06); }
+        [data-theme="light"] .dropdown-title { color: #1a1a2e; }
+        [data-theme="light"] .dropdown-subtitle { color: #666; }
+        [data-theme="light"] .dropdown-arrow { color: #999; }
+        [data-theme="light"] .dropdown-body { background: #fafafa; border-color: rgba(108,92,231,0.15); }
+    </style>
+    <meta property="og:title" content="How to Set Up Claude AI for Roblox Studio Development | Game-Hub">
+    <meta property="og:description" content="Step-by-step guide to set up Claude AI for Roblox Studio. Use Claude to write, debug and review your Roblox Luau scripts.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/claude-setup.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to Set Up Claude AI for Roblox Studio Development | Game-Hub">
+    <meta name="twitter:description" content="Step-by-step guide to set up Claude AI for Roblox Studio. Use Claude to write, debug and review your Roblox Luau scripts.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link active">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="setup-container">
+        <a href="/tutorials.html" class="nav-back">&larr; Back to Tutorials</a>
+        <h2 class="section-title">Setting Up Claude</h2>
+        <p class="section-desc">Step-by-step guides for getting Claude running on your computer</p>
+
+        <div class="platform-tabs">
+            <button class="platform-tab active" onclick="switchPlatform('windows')">Windows</button>
+            <button class="platform-tab" onclick="switchPlatform('mac')">Mac</button>
+        </div>
+
+        <!-- ==================== WINDOWS ==================== -->
+        <div id="windows" class="platform-content active">
+
+            <p style="color:#888; text-align:center; margin-bottom:1.5rem;">Click an option below to see the setup guide</p>
+
+            <!-- Claude.ai -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">🌐</span>
+                        <div>
+                            <div class="dropdown-title">Claude.ai (Browser)</div>
+                            <div class="dropdown-subtitle">No install needed. Best for beginners.</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-free">FREE</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open your browser and go to <strong><a href="https://claude.ai" target="_blank" style="color:#00cec9;">claude.ai</a></strong></div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Click <strong>"Sign Up"</strong> — you can use your Google account or email</div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Verify your email if prompted</div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-content">Click <strong>"New Chat"</strong> and start talking to Claude!</div></div>
+                    <div class="tip-box"><strong>Tip:</strong> Bookmark <a href="https://claude.ai" target="_blank" style="color:#6c5ce7;">claude.ai</a> for quick access. The free plan gives you plenty of messages per day.</div>
+                </div>
+            </div>
+
+            <!-- Desktop App -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">💻</span>
+                        <div>
+                            <div class="dropdown-title">Claude Desktop App</div>
+                            <div class="dropdown-subtitle">Standalone Windows app. Clean interface.</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-free">FREE</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Go to <strong><a href="https://claude.ai/download" target="_blank" style="color:#00cec9;">claude.ai/download</a></strong> in your browser</div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Click <strong>"Download for Windows"</strong> — downloads an installer (.exe)</div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Run the installer and follow the prompts. Installs like any other app.</div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-content">Open <strong>Claude</strong> from your Start Menu</div></div>
+                    <div class="step"><div class="step-num">5</div><div class="step-content">Sign in with your Claude account (same as <a href="https://claude.ai" target="_blank" style="color:#00cec9;">claude.ai</a>)</div></div>
+                    <div class="tip-box"><strong>Tip:</strong> Drag and drop files into the chat to share code with Claude!</div>
+                </div>
+            </div>
+
+            <!-- Claude Code -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">⚡</span>
+                        <div>
+                            <div class="dropdown-title">Claude Code (Command Line)</div>
+                            <div class="dropdown-subtitle">Most powerful. Reads, writes & runs code on your PC. One-line install.</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-paid">PRO PLAN</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <p style="color:#aaa;">Requires a <strong>Claude Pro or Max plan</strong>. The native installer handles everything — no Node.js needed.</p>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 1: Install (one-liner)</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open <strong>PowerShell</strong> (search "PowerShell" in Start Menu) and run:<div class="code-block">irm https://claude.ai/install.ps1 | iex</div>That downloads and installs Claude Code in ~30 seconds. It also auto-updates from now on.</div></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 2: Launch and sign in</h3>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Open a new terminal (PowerShell or Command Prompt) and type:<div class="code-block">claude</div></div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">A browser window opens. Sign in with your Claude account and approve. You're done.</div></div>
+
+                    <div class="tip-box"><strong>Tip:</strong> Always navigate to your project folder before running <code>claude</code> — that becomes the working directory:<div class="code-block">cd Desktop\MyRobloxProject
+claude</div></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Alternative install methods</h3>
+                    <p style="color:#888; font-size:0.85rem;">If the one-liner is blocked on your machine (corporate policy, no admin rights), use one of these:</p>
+                    <div class="code-block">winget install Anthropic.ClaudeCode</div>
+                    <p style="color:#888; font-size:0.85rem; margin-top:0.5rem;">Or, if you already have Node.js 18+:</p>
+                    <div class="code-block">npm install -g @anthropic-ai/claude-code</div>
+                    <p style="color:#888; font-size:0.85rem; margin-top:0.5rem;">Only the native installer (Step 1) auto-updates.</p>
+                </div>
+            </div>
+
+            <!-- IDE Extensions (NEW) -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">🧩</span>
+                        <div>
+                            <div class="dropdown-title">VS Code / JetBrains / Cursor Extension</div>
+                            <div class="dropdown-subtitle">Claude Code inside your IDE. Inline diffs, @-mentions, plan review.</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-paid">PRO PLAN</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <p style="color:#aaa;">Requires <strong>Claude Code installed</strong> first (above). The extensions share auth and chat history with the CLI.</p>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">VS Code or Cursor</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open the Extensions panel (<strong>Ctrl + Shift + X</strong>)</div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Search <strong>"Claude Code"</strong> (publisher: Anthropic) and click <strong>Install</strong></div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Open the Claude Code panel from the sidebar — it picks up your existing CLI login automatically</div></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">JetBrains (IntelliJ, PyCharm, WebStorm, Rider...)</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Go to <strong>Settings → Plugins → Marketplace</strong></div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Search <strong>"Claude Code"</strong> and install. Restart the IDE when prompted.</div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Open Claude Code panel. Use <strong>Ctrl + Alt + K</strong> to share the current selection or file as context.</div></div>
+
+                    <div class="tip-box"><strong>What you get vs the CLI:</strong> Inline diff review before code changes apply, @-mention any file from the project tree, conversation history per project, and one-click plan approval.</div>
+                </div>
+            </div>
+
+            <!-- Roblox Studio (Windows) -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">🎮</span>
+                        <div>
+                            <div class="dropdown-title">Connect to Roblox Studio</div>
+                            <div class="dropdown-subtitle">Let Claude read and write scripts in Studio via MCP</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-optional">OPTIONAL</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <p style="color:#aaa;">Requires <strong>Claude Code</strong> to be installed first. Roblox Studio has a <strong>built-in MCP server</strong> — no plugins needed.</p>
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 1: Enable MCP in Roblox Studio</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open <strong>Roblox Studio</strong> and open any place</div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Click the <strong>Assistant</strong> button (top bar) → <strong>Settings</strong> → <strong>MCP Servers</strong></div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Toggle <strong>"Enable Studio as MCP server"</strong> to ON</div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-content">Note the URL shown — usually <strong>http://localhost:3002/mcp</strong></div></div>
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 2: Register with Claude Code (one command)</h3>
+                    <div class="step"><div class="step-num">5</div><div class="step-content">Open <strong>PowerShell</strong> and run:<div class="code-block">claude mcp add --transport http roblox-studio http://localhost:3002/mcp</div>No JSON editing required. Use <code>--scope project</code> if you want this saved with the current project instead of globally.</div></div>
+                    <div class="step"><div class="step-num">6</div><div class="step-content">Verify it's registered:<div class="code-block">claude mcp list</div>You should see <strong>roblox-studio</strong> in the list.</div></div>
+                    <div class="step"><div class="step-num">7</div><div class="step-content">Launch Claude Code — with Studio open, it will connect automatically:<div class="code-block">claude</div></div></div>
+                    <div class="tip-box"><strong>What Claude can do:</strong> Read your game's scripts, create new scripts, run Luau code in Studio, insert models, modify terrain and lighting — all from your terminal.</div>
+                    <div class="warning-box"><strong>Important:</strong> Roblox Studio must be open with MCP enabled <em>before</em> you start Claude Code. If you see "No clients connected", restart Claude Code while Studio is running.</div>
+                </div>
+            </div>
+
+            <!-- Unity MCP (Windows) -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">&#9878;</span>
+                        <div>
+                            <div class="dropdown-title">Connect to Unity</div>
+                            <div class="dropdown-subtitle">Let Claude create scripts, GameObjects, and scenes in Unity</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-optional">OPTIONAL</span>
+                    <span class="dropdown-arrow">&#9660;</span>
+                </div>
+                <div class="dropdown-body">
+                    <p style="color:#aaa;">Requires <strong>Claude Code</strong> installed first. Uses the maintained <strong>CoplayDev Unity MCP</strong> package — auto-registers with Claude Code, no JSON editing.</p>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 1: Install the Unity Editor Package</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open your <strong>Unity project</strong></div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Go to <strong>Window → Package Manager</strong> → <strong>+</strong> → <strong>"Add package from git URL..."</strong></div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Paste and click <strong>Add</strong>:
+                        <div class="code-block">https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main</div>
+                    </div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-content">After install, open <strong>Window → MCP for Unity</strong>. The setup window will guide you through installing Python and <code>uv</code> (its small dependencies).</div></div>
+                    <div class="step"><div class="step-num">5</div><div class="step-content">Click <strong>Enable</strong>. It auto-detects Claude Code and registers itself — you should see a green "Connected" indicator.</div></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 2: Test It</h3>
+                    <div class="step"><div class="step-num">6</div><div class="step-content">With Unity open, open PowerShell, <code>cd</code> to your Unity project, and run <code>claude</code>:
+                        <div class="code-block">cd Desktop\MyUnityProject
+claude</div>
+                    </div></div>
+                    <div class="step"><div class="step-num">7</div><div class="step-content">Verify the MCP is connected:
+                        <div class="code-block">claude mcp list</div>
+                        You should see <strong>unity</strong> in the list.
+                    </div></div>
+                    <div class="step"><div class="step-num">8</div><div class="step-content">Try a real command in Claude Code:
+                        <div class="code-block">Create a new empty GameObject called 'GameManager' and add a C# script that prints 'Hello from Claude!' in Start()</div>
+                        Claude will create the .cs file and add it to a GameObject in your scene.
+                    </div></div>
+
+                    <div class="tip-box"><strong>What Claude can do with Unity MCP:</strong>
+                        <ul style="margin-top:0.5rem;padding-left:1.2rem;line-height:2;color:#a29bfe;">
+                            <li>Create and modify C# scripts</li>
+                            <li>Create GameObjects and add components</li>
+                            <li>Modify scene hierarchy</li>
+                            <li>Read and edit project settings</li>
+                            <li>Create prefabs and ScriptableObjects</li>
+                            <li>Run Editor scripts and custom tools</li>
+                        </ul>
+                    </div>
+
+                    <div class="warning-box"><strong>Important:</strong> Unity must be open with MCP enabled before starting Claude Code. If Claude can't see the MCP, restart Unity then restart Claude Code.</div>
+
+                    <div class="tip-box"><strong>Tip:</strong> Always tell Claude your <strong>Unity version</strong> (e.g. "Unity 6" or "2022 LTS") and <strong>render pipeline</strong> (URP, HDRP, or Built-in) so it generates compatible code. Example: <em>"I'm using Unity 6 with URP. Create a dissolve shader."</em></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Manual fallback (if auto-register didn't work)</h3>
+                    <p style="color:#888;font-size:0.85rem;">Register the Unity MCP from PowerShell manually (replace the port if Unity is on a different one):</p>
+                    <div class="code-block">claude mcp add --transport http unity http://localhost:8080</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MAC ==================== -->
+        <div id="mac" class="platform-content">
+
+            <p style="color:#888; text-align:center; margin-bottom:1.5rem;">Click an option below to see the setup guide</p>
+
+            <!-- Claude.ai -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">🌐</span>
+                        <div>
+                            <div class="dropdown-title">Claude.ai (Browser)</div>
+                            <div class="dropdown-subtitle">No install needed. Best for beginners.</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-free">FREE</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open <strong>Safari</strong> or <strong>Chrome</strong> and go to <strong><a href="https://claude.ai" target="_blank" style="color:#00cec9;">claude.ai</a></strong></div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Click <strong>"Sign Up"</strong> — use your Google account or email</div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Verify your email if prompted</div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-content">Click <strong>"New Chat"</strong> and start talking to Claude!</div></div>
+                </div>
+            </div>
+
+            <!-- Desktop App -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">💻</span>
+                        <div>
+                            <div class="dropdown-title">Claude Desktop App</div>
+                            <div class="dropdown-subtitle">Native Mac app. Clean interface.</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-free">FREE</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Go to <strong><a href="https://claude.ai/download" target="_blank" style="color:#00cec9;">claude.ai/download</a></strong> in your browser</div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Click <strong>"Download for Mac"</strong> — downloads a .dmg file</div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Open the .dmg and <strong>drag Claude to your Applications folder</strong></div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-content">Open <strong>Claude</strong> from Launchpad or Applications</div></div>
+                    <div class="step"><div class="step-num">5</div><div class="step-content">If macOS says "unidentified developer", go to <strong>System Settings > Privacy & Security</strong> and click <strong>"Open Anyway"</strong></div></div>
+                    <div class="step"><div class="step-num">6</div><div class="step-content">Sign in with your Claude account</div></div>
+                    <div class="tip-box"><strong>Tip:</strong> Use <strong>Cmd + N</strong> for a new chat and <strong>Cmd + Shift + V</strong> to paste code without formatting issues.</div>
+                </div>
+            </div>
+
+            <!-- Claude Code -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">⚡</span>
+                        <div>
+                            <div class="dropdown-title">Claude Code (Command Line)</div>
+                            <div class="dropdown-subtitle">Most powerful. Reads, writes & runs code on your Mac. One-line install.</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-paid">PRO PLAN</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <p style="color:#aaa;">Requires a <strong>Claude Pro or Max plan</strong>. The native installer handles everything — no Node.js needed.</p>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 1: Install (one-liner)</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open <strong>Terminal</strong> (Cmd + Space, search "Terminal") and run:<div class="code-block">curl -fsSL https://claude.ai/install.sh | bash</div>Downloads and installs Claude Code in ~30 seconds. Auto-updates from now on.</div></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 2: Launch and sign in</h3>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">In Terminal, run:<div class="code-block">claude</div></div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">A browser window opens. Sign in with your Claude account and approve. Done.</div></div>
+
+                    <div class="tip-box"><strong>Tip:</strong> Always <code>cd</code> into your project folder before running <code>claude</code>:<div class="code-block">cd ~/Desktop/MyRobloxProject
+claude</div></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Alternative install methods</h3>
+                    <p style="color:#888; font-size:0.85rem;">If you prefer a package manager:</p>
+                    <div class="code-block">brew install --cask claude-code</div>
+                    <p style="color:#888; font-size:0.85rem; margin-top:0.5rem;">Or, if you already have Node.js 18+:</p>
+                    <div class="code-block">npm install -g @anthropic-ai/claude-code</div>
+                    <p style="color:#888; font-size:0.85rem; margin-top:0.5rem;">Only the native installer (Step 1) auto-updates.</p>
+                </div>
+            </div>
+
+            <!-- IDE Extensions (NEW) -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">🧩</span>
+                        <div>
+                            <div class="dropdown-title">VS Code / JetBrains / Cursor Extension</div>
+                            <div class="dropdown-subtitle">Claude Code inside your IDE. Inline diffs, @-mentions, plan review.</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-paid">PRO PLAN</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <p style="color:#aaa;">Requires <strong>Claude Code installed</strong> first (above). The extensions share auth and chat history with the CLI.</p>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">VS Code or Cursor</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open the Extensions panel (<strong>Cmd + Shift + X</strong>)</div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Search <strong>"Claude Code"</strong> (publisher: Anthropic) and click <strong>Install</strong></div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Open the Claude Code panel from the sidebar — picks up your existing CLI login automatically</div></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">JetBrains (IntelliJ, PyCharm, WebStorm, Rider...)</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Go to <strong>Settings → Plugins → Marketplace</strong></div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Search <strong>"Claude Code"</strong> and install. Restart the IDE when prompted.</div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Open the Claude Code panel. Use <strong>Cmd + Option + K</strong> to share the current selection or file as context.</div></div>
+
+                    <div class="tip-box"><strong>What you get vs the CLI:</strong> Inline diff review before code changes apply, @-mention any file from the project tree, conversation history per project, and one-click plan approval.</div>
+                </div>
+            </div>
+
+            <!-- Roblox Studio (Mac) -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">🎮</span>
+                        <div>
+                            <div class="dropdown-title">Connect to Roblox Studio</div>
+                            <div class="dropdown-subtitle">Let Claude read and write scripts in Studio via MCP</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-optional">OPTIONAL</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-body">
+                    <p style="color:#aaa;">Requires <strong>Claude Code</strong> installed first. Roblox Studio has a <strong>built-in MCP server</strong> — no plugins needed.</p>
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 1: Enable MCP in Roblox Studio</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open <strong>Roblox Studio</strong> and open any place</div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Click the <strong>Assistant</strong> button (top bar) → <strong>Settings</strong> → <strong>MCP Servers</strong></div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Toggle <strong>"Enable Studio as MCP server"</strong> to ON</div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-content">Note the URL shown — usually <strong>http://localhost:3002/mcp</strong></div></div>
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 2: Register with Claude Code (one command)</h3>
+                    <div class="step"><div class="step-num">5</div><div class="step-content">Open <strong>Terminal</strong> and run:<div class="code-block">claude mcp add --transport http roblox-studio http://localhost:3002/mcp</div>No JSON editing required. Use <code>--scope project</code> if you want it saved with the current project instead of globally.</div></div>
+                    <div class="step"><div class="step-num">6</div><div class="step-content">Verify it's registered:<div class="code-block">claude mcp list</div>You should see <strong>roblox-studio</strong> in the list.</div></div>
+                    <div class="step"><div class="step-num">7</div><div class="step-content">Launch Claude Code — with Studio open, it will connect automatically:<div class="code-block">claude</div></div></div>
+                    <div class="tip-box"><strong>What Claude can do:</strong> Read your game's scripts, create new scripts, run Luau code in Studio, insert models, modify terrain and lighting — all from your terminal.</div>
+                    <div class="warning-box"><strong>Important:</strong> Roblox Studio must be open with MCP enabled <em>before</em> you start Claude Code. If you see "No clients connected", restart Claude Code while Studio is running.</div>
+                </div>
+            </div>
+
+            <!-- Unity MCP (Mac) -->
+            <div class="dropdown">
+                <div class="dropdown-header" onclick="toggleDropdown(this)">
+                    <div class="dropdown-left">
+                        <span class="dropdown-icon">&#9878;</span>
+                        <div>
+                            <div class="dropdown-title">Connect to Unity</div>
+                            <div class="dropdown-subtitle">Let Claude create scripts, GameObjects, and scenes in Unity</div>
+                        </div>
+                    </div>
+                    <span class="dropdown-badge badge-optional">OPTIONAL</span>
+                    <span class="dropdown-arrow">&#9660;</span>
+                </div>
+                <div class="dropdown-body">
+                    <p style="color:#aaa;">Requires <strong>Claude Code</strong> installed first. Uses the maintained <strong>CoplayDev Unity MCP</strong> package — auto-registers with Claude Code, no JSON editing.</p>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 1: Install the Unity Editor Package</h3>
+                    <div class="step"><div class="step-num">1</div><div class="step-content">Open your <strong>Unity project</strong></div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-content">Go to <strong>Window → Package Manager</strong> → <strong>+</strong> → <strong>"Add package from git URL..."</strong></div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-content">Paste and click <strong>Add</strong>:
+                        <div class="code-block">https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main</div>
+                    </div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-content">After install, open <strong>Window → MCP for Unity</strong>. The setup window will guide you through installing Python and <code>uv</code>. On Mac:
+                        <div class="code-block">brew install python uv</div>
+                    </div></div>
+                    <div class="step"><div class="step-num">5</div><div class="step-content">Click <strong>Enable</strong>. It auto-detects Claude Code and registers itself — you should see a green "Connected" indicator.</div></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Step 2: Test It</h3>
+                    <div class="step"><div class="step-num">6</div><div class="step-content">With Unity open, in Terminal:
+                        <div class="code-block">cd ~/Desktop/MyUnityProject
+claude</div>
+                    </div></div>
+                    <div class="step"><div class="step-num">7</div><div class="step-content">Verify the MCP is connected:
+                        <div class="code-block">claude mcp list</div>
+                        You should see <strong>unity</strong> in the list.
+                    </div></div>
+                    <div class="step"><div class="step-num">8</div><div class="step-content">Try a real command:
+                        <div class="code-block">Create a cube at position (0, 5, 0) with a Rigidbody so it falls when I press Play</div>
+                    </div></div>
+
+                    <div class="tip-box"><strong>What Claude can do with Unity MCP:</strong> Create/modify C# scripts, create GameObjects, add components, edit scene hierarchy, create prefabs and ScriptableObjects, run Editor scripts.</div>
+                    <div class="warning-box"><strong>Important:</strong> Unity must be open with MCP enabled before starting Claude Code. If Claude can't see the MCP, restart Unity then restart Claude Code.</div>
+                    <div class="tip-box"><strong>Tip:</strong> Tell Claude your Unity version and render pipeline. Example: <em>"I'm using Unity 6 with URP."</em></div>
+
+                    <h3 style="font-family:'Orbitron',sans-serif; color:#fff; font-size:1rem; margin:1rem 0 0.8rem;">Manual fallback (if auto-register didn't work)</h3>
+                    <p style="color:#888;font-size:0.85rem;">Register the Unity MCP from Terminal manually (replace the port if Unity is on a different one):</p>
+                    <div class="code-block">claude mcp add --transport http unity http://localhost:8080</div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Common section -->
+        <div class="setup-section">
+            <h3>What Next?</h3>
+            <p>Now that Claude is set up, check out our other guides:</p>
+            <div class="guide-links">
+                <a href="/tutorials.html">&rarr; How to Use Claude for Roblox Dev</a>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script>
+        function switchPlatform(platform) {
+            document.querySelectorAll('.platform-content').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.platform-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(platform).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function toggleDropdown(header) {
+            const body = header.nextElementSibling;
+            const isOpen = body.classList.contains('open');
+
+            // Close all dropdowns
+            document.querySelectorAll('.dropdown-body').forEach(b => b.classList.remove('open'));
+            document.querySelectorAll('.dropdown-header').forEach(h => h.classList.remove('active'));
+
+            // Toggle clicked one
+            if (!isOpen) {
+                body.classList.add('open');
+                header.classList.add('active');
+            }
+        }
+        // Add copy buttons to all code blocks
+        document.querySelectorAll('.code-block').forEach(block => {
+            const btn = document.createElement('button');
+            btn.className = 'code-copy-btn';
+            btn.textContent = 'Copy';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const text = block.textContent.replace('Copy','').replace('Copied!','').trim();
+                copyText(text).then(() => {
+                    btn.textContent = 'Copied!';
+                    btn.classList.add('copied');
+                    setTimeout(() => {
+                        btn.textContent = 'Copy';
+                        btn.classList.remove('copied');
+                    }, 2000);
+                });
+            });
+            block.appendChild(btn);
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

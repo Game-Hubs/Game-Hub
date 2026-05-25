@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse and share community-made Roblox Luau scripts. Free Lua code library contributed by Roblox developers around the world.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Community Roblox Lua Scripts — Free Shared Code | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .scripts-container { max-width: 960px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle { color: #888; font-size: 1.05rem; margin-bottom: 2rem; }
+
+        .controls-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; align-items: center; }
+        .sort-btn {
+            padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); color: #888; cursor: pointer; font-size: 0.85rem;
+            font-family: 'Inter', sans-serif; transition: all 0.3s;
+        }
+        .sort-btn.active { background: rgba(108,92,231,0.2); border-color: rgba(108,92,231,0.4); color: #fff; }
+        .sort-btn:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+        .cat-filter {
+            padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); color: #ccc; font-size: 0.85rem;
+            font-family: 'Inter', sans-serif; outline: none; cursor: pointer; margin-left: auto;
+        }
+        .cat-filter option { background: #1a1a2e; color: #fff; }
+
+        .submit-form {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;
+        }
+        .submit-form h3 { font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1rem; margin-bottom: 1rem; }
+        .form-group { margin-bottom: 0.8rem; }
+        .form-group label { display: block; color: #888; font-size: 0.8rem; margin-bottom: 0.3rem; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 0.6rem 1rem; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff;
+            font-size: 0.9rem; font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box;
+        }
+        .form-group textarea.code-input {
+            font-family: 'Courier New', Consolas, monospace; background: #12121f;
+            border-color: rgba(255,255,255,0.08); min-height: 120px; font-size: 0.85rem;
+            line-height: 1.5; resize: vertical; tab-size: 4;
+        }
+        .form-group select option { background: #1a1a2e; color: #fff; }
+        .form-group input:focus, .form-group textarea:focus { border-color: rgba(108,92,231,0.5); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+        .login-prompt { text-align: center; padding: 1.5rem; color: #666; }
+        .login-prompt a { color: #6c5ce7; text-decoration: none; }
+
+        .status-msg { padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; text-align: center; font-size: 0.85rem; display: none; }
+        .status-msg.success { display: block; background: rgba(0,184,148,0.1); color: #00b894; }
+        .status-msg.error { display: block; background: rgba(231,76,60,0.1); color: #e74c3c; }
+
+        .script-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; padding: 1.2rem; margin-bottom: 0.8rem; display: flex; gap: 1rem;
+            transition: border-color 0.3s;
+        }
+        .script-card:hover { border-color: rgba(108,92,231,0.2); }
+        .vote-box { display: flex; flex-direction: column; align-items: center; min-width: 50px; }
+        .vote-btn {
+            background: none; border: none; cursor: pointer; font-size: 1.2rem; color: #555;
+            transition: color 0.2s; padding: 0.2rem;
+        }
+        .vote-btn:hover { color: #6c5ce7; }
+        .vote-btn.voted { color: #6c5ce7; }
+        .vote-count { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: #fff; font-weight: 700; }
+        .script-content { flex: 1; min-width: 0; }
+        .script-title { color: #fff; font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
+        .script-desc { color: #888; font-size: 0.85rem; line-height: 1.5; margin-bottom: 0.5rem; }
+        .script-meta { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.6rem; }
+        .script-category {
+            font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 600;
+            background: rgba(108,92,231,0.15); color: #a29bfe;
+        }
+        .script-author { color: #555; font-size: 0.75rem; }
+        .btn-del {
+            background: none; border: none; color: #555; cursor: pointer; font-size: 0.8rem;
+            padding: 0.2rem 0.4rem; margin-left: auto;
+        }
+        .btn-del:hover { color: #e74c3c; }
+
+        .code-toggle {
+            background: none; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px;
+            color: #888; cursor: pointer; font-size: 0.78rem; padding: 0.3rem 0.7rem;
+            font-family: 'Inter', sans-serif; transition: all 0.2s;
+        }
+        .code-toggle:hover { border-color: rgba(108,92,231,0.4); color: #ccc; }
+        .code-block-wrapper { display: none; margin-top: 0.6rem; position: relative; }
+        .code-block-wrapper.open { display: block; }
+        .code-block {
+            background: #12121f; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px;
+            padding: 1rem; overflow-x: auto; font-family: 'Courier New', Consolas, monospace;
+            font-size: 0.82rem; color: #c8d6e5; line-height: 1.6; white-space: pre; tab-size: 4;
+        }
+        .copy-btn {
+            position: absolute; top: 0.5rem; right: 0.5rem; background: rgba(108,92,231,0.2);
+            border: 1px solid rgba(108,92,231,0.3); border-radius: 6px; color: #a29bfe;
+            cursor: pointer; font-size: 0.72rem; padding: 0.25rem 0.6rem;
+            font-family: 'Inter', sans-serif; transition: all 0.2s;
+        }
+        .copy-btn:hover { background: rgba(108,92,231,0.35); color: #fff; }
+        .copy-btn.copied { background: rgba(0,184,148,0.2); border-color: rgba(0,184,148,0.3); color: #00b894; }
+
+        .empty-state { text-align: center; padding: 3rem; color: #555; }
+
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+            .script-card { flex-direction: column; }
+            .vote-box { flex-direction: row; gap: 0.5rem; }
+            .controls-bar { flex-direction: column; align-items: stretch; }
+            .cat-filter { margin-left: 0; }
+        }
+        /* Light theme overrides */
+        [data-theme="light"] .section-subtitle { color: #666; }
+        [data-theme="light"] .sort-btn { background: #fff; border-color: rgba(0,0,0,0.1); color: #666; }
+        [data-theme="light"] .sort-btn:hover { color: #444; }
+        [data-theme="light"] .sort-btn.active { color: #1a1a2e; }
+        [data-theme="light"] .cat-filter { background: #fff; border-color: rgba(0,0,0,0.1); color: #1a1a2e; }
+        [data-theme="light"] .cat-filter option { background: #fff; color: #1a1a2e; }
+        [data-theme="light"] .submit-form { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .submit-form h3 { color: #1a1a2e; }
+        [data-theme="light"] .form-group label { color: #666; }
+        [data-theme="light"] .form-group input,
+        [data-theme="light"] .form-group textarea,
+        [data-theme="light"] .form-group select { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+        [data-theme="light"] .form-group select option { background: #fff; color: #1a1a2e; }
+        [data-theme="light"] .form-group textarea.code-input { background: #1e1e2e; color: #c8d6e5; border-color: rgba(255,255,255,0.08); }
+        [data-theme="light"] .login-prompt { color: #777; }
+        [data-theme="light"] .script-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .vote-count { color: #1a1a2e; }
+        [data-theme="light"] .script-title { color: #1a1a2e; }
+        [data-theme="light"] .script-desc { color: #666; }
+        [data-theme="light"] .script-author { color: #888; }
+        [data-theme="light"] .vote-btn { color: #999; }
+        [data-theme="light"] .btn-del { color: #999; }
+        [data-theme="light"] .code-toggle { border-color: rgba(0,0,0,0.1); color: #666; }
+        [data-theme="light"] .code-toggle:hover { color: #444; }
+        [data-theme="light"] .code-block { background: #1e1e2e; color: #c8d6e5; border-color: rgba(255,255,255,0.06); }
+        [data-theme="light"] .empty-state { color: #999; }
+    </style>
+    <meta property="og:title" content="Community Roblox Lua Scripts — Free Shared Code | Game-Hub">
+    <meta property="og:description" content="Browse and share community-made Roblox Luau scripts. Free Lua code library contributed by Roblox developers around the world.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/community-code.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Community Roblox Lua Scripts — Free Shared Code | Game-Hub">
+    <meta name="twitter:description" content="Browse and share community-made Roblox Luau scripts. Free Lua code library contributed by Roblox developers around the world.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="scripts-container">
+        <a href="/" style="display:inline-block; margin-bottom:1.5rem; color:#6c5ce7; text-decoration:none; font-size:0.9rem;">&larr; Back to Home</a>
+        <h2 class="section-title">Community Scripts</h2>
+        <p class="section-subtitle">Share your code, discover others' &mdash; vote on the best</p>
+
+        <div class="controls-bar">
+            <button class="sort-btn active" data-sort="votes" onclick="setSort('votes')">Most Voted</button>
+            <button class="sort-btn" data-sort="newest" onclick="setSort('newest')">Newest</button>
+            <select class="cat-filter" id="catFilter" onchange="setCategoryFilter(this.value)">
+                <option value="all">All Categories</option>
+                <option value="General">General</option>
+                <option value="UI">UI</option>
+                <option value="Combat">Combat</option>
+                <option value="Data">Data</option>
+                <option value="Movement">Movement</option>
+                <option value="Utility">Utility</option>
+                <option value="Effects">Effects</option>
+                <option value="Economy">Economy</option>
+            </select>
+        </div>
+
+        <div id="statusMsg" class="status-msg"></div>
+
+        <div id="submitForm" style="display:none">
+            <div class="submit-form">
+                <h3>Share a Script</h3>
+                <div class="form-group">
+                    <label>Title (max 100 chars)</label>
+                    <input type="text" id="scriptTitle" placeholder="Name your script" maxlength="100">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="scriptCategory">
+                            <option value="General">General</option>
+                            <option value="UI">UI</option>
+                            <option value="Combat">Combat</option>
+                            <option value="Data">Data</option>
+                            <option value="Movement">Movement</option>
+                            <option value="Utility">Utility</option>
+                            <option value="Effects">Effects</option>
+                            <option value="Economy">Economy</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (max 300 chars)</label>
+                        <input type="text" id="scriptDesc" placeholder="Brief description of what it does" maxlength="300">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Luau Code</label>
+                    <textarea class="code-input" id="scriptCode" rows="8" placeholder="-- Paste your Luau script here..." spellcheck="false"></textarea>
+                </div>
+                <button class="btn btn-tool" onclick="submitScript()">Submit Script</button>
+            </div>
+        </div>
+
+        <div id="loginPrompt" class="login-prompt">
+            <a href="/auth/login">Log in with Roblox</a> to share scripts
+        </div>
+
+        <div id="scriptsList"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        var allScripts = [];
+        var currentUser = null;
+        var isAdmin = false;
+        var currentSort = 'votes';
+        var currentCategory = 'all';
+
+        async function init() {
+            try {
+                var res = await fetch('/auth/me');
+                if (res.ok) {
+                    currentUser = await res.json();
+                    document.getElementById('submitForm').style.display = 'block';
+                    document.getElementById('loginPrompt').style.display = 'none';
+                    var adminRes = await fetch('/api/admin-check');
+                    if (adminRes.ok) isAdmin = true;
+                }
+            } catch (e) {}
+
+            await loadScripts();
+        }
+
+        async function loadScripts() {
+            try {
+                var res = await fetch('/api/shared-scripts');
+                if (res.ok) allScripts = await res.json();
+            } catch (e) {}
+            renderScripts();
+        }
+
+        function renderScripts() {
+            var list = document.getElementById('scriptsList');
+            var scripts = allScripts.slice();
+
+            // Category filter
+            if (currentCategory !== 'all') {
+                scripts = scripts.filter(function(s) { return s.category === currentCategory; });
+            }
+
+            // Sort
+            if (currentSort === 'votes') {
+                scripts.sort(function(a, b) { return (b.votes || 0) - (a.votes || 0); });
+            } else {
+                scripts.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+            }
+
+            if (scripts.length === 0) {
+                list.innerHTML = '<div class="empty-state">No scripts shared yet. Be the first to contribute!</div>';
+                return;
+            }
+
+            var userId = currentUser ? String(currentUser.id) : null;
+
+            list.innerHTML = scripts.map(function(s) {
+                var hasVoted = userId && s.votedBy && s.votedBy.indexOf(userId) !== -1;
+                var canDelete = isAdmin || (userId && s.authorId === userId);
+                var escapedCode = escapeHtml(s.code || '');
+
+                return '<div class="script-card">' +
+                    '<div class="vote-box">' +
+                        '<button class="vote-btn' + (hasVoted ? ' voted' : '') + '" onclick="voteScript(\'' + s.id + '\')">&#9650;</button>' +
+                        '<span class="vote-count">' + (s.votes || 0) + '</span>' +
+                    '</div>' +
+                    '<div class="script-content">' +
+                        '<div class="script-title">' + escapeHtml(s.title) + '</div>' +
+                        '<div class="script-meta">' +
+                            '<span class="script-category">' + escapeHtml(s.category || 'General') + '</span>' +
+                            '<span class="script-author">by ' + escapeHtml(s.authorName || 'Unknown') + '</span>' +
+                            (canDelete ? '<button class="btn-del" onclick="deleteScript(\'' + s.id + '\')">Delete</button>' : '') +
+                        '</div>' +
+                        (s.description ? '<div class="script-desc">' + escapeHtml(s.description) + '</div>' : '') +
+                        '<button class="code-toggle" onclick="toggleCode(this)">Show Code</button>' +
+                        '<div class="code-block-wrapper" data-code="' + escapedCode.replace(/"/g, '&quot;') + '">' +
+                            '<button class="copy-btn" onclick="copyCode(this)">Copy</button>' +
+                            '<pre class="code-block">' + escapedCode + '</pre>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            var div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function setSort(sort) {
+            currentSort = sort;
+            var btns = document.querySelectorAll('.sort-btn');
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].classList.toggle('active', btns[i].getAttribute('data-sort') === sort);
+            }
+            renderScripts();
+        }
+
+        function setCategoryFilter(cat) {
+            currentCategory = cat;
+            renderScripts();
+        }
+
+        function toggleCode(btn) {
+            var wrapper = btn.nextElementSibling;
+            var isOpen = wrapper.classList.contains('open');
+            wrapper.classList.toggle('open');
+            btn.textContent = isOpen ? 'Show Code' : 'Hide Code';
+        }
+
+        function copyCode(btn) {
+            var codeEl = btn.nextElementSibling;
+            var text = codeEl.textContent;
+            copyText(text).then(function() {
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(function() {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(function() {
+                // Fallback for older browsers
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(function() {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function showStatus(msg, type) {
+            var el = document.getElementById('statusMsg');
+            el.textContent = msg;
+            el.className = 'status-msg ' + type;
+            setTimeout(function() { el.className = 'status-msg'; }, 4000);
+        }
+
+        async function submitScript() {
+            if (!currentUser) { showStatus('Please log in first', 'error'); return; }
+            var title = document.getElementById('scriptTitle').value.trim();
+            var description = document.getElementById('scriptDesc').value.trim();
+            var category = document.getElementById('scriptCategory').value;
+            var code = document.getElementById('scriptCode').value.trim();
+
+            if (!title) { showStatus('Title is required', 'error'); return; }
+            if (!code) { showStatus('Code is required', 'error'); return; }
+
+            try {
+                var res = await fetch('/api/shared-scripts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: title, description: description, category: category, code: code })
+                });
+                var data = await res.json();
+                if (data.success) {
+                    showStatus('Script shared!', 'success');
+                    document.getElementById('scriptTitle').value = '';
+                    document.getElementById('scriptDesc').value = '';
+                    document.getElementById('scriptCode').value = '';
+                    await loadScripts();
+                } else {
+                    showStatus(data.error || 'Failed to submit', 'error');
+                }
+            } catch (e) { showStatus('Failed to submit', 'error'); }
+        }
+
+        async function voteScript(id) {
+            if (!currentUser) { showStatus('Log in to vote', 'error'); return; }
+            try {
+                var res = await fetch('/api/shared-scripts?action=vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                if (res.ok) await loadScripts();
+            } catch (e) {}
+        }
+
+        async function deleteScript(id) {
+            if (!confirm('Delete this script?')) return;
+            try {
+                var res = await fetch('/api/shared-scripts', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                if (res.ok) {
+                    showStatus('Script deleted', 'success');
+                    await loadScripts();
+                }
+            } catch (e) {}
+        }
+
+        // Allow Tab key in code textarea for indentation
+        document.addEventListener('DOMContentLoaded', function() {
+            var codeInput = document.getElementById('scriptCode');
+            if (codeInput) {
+                codeInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Tab') {
+                        e.preventDefault();
+                        var start = this.selectionStart;
+                        var end = this.selectionEnd;
+                        this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+                        this.selectionStart = this.selectionEnd = start + 4;
+                    }
+                });
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>

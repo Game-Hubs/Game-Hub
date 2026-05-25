@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Roblox developer documentation hub. Free reference for Luau, Roblox Studio, services, datastores and the Roblox API.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Developer Docs — Lua, Studio & API Reference | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .docs-container { max-width: 900px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .nav-back { display: inline-block; margin-bottom: 1.5rem; color: #6c5ce7; text-decoration: none; font-size: 0.9rem; }
+        .nav-back:hover { color: #a29bfe; }
+
+        .doc-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; cursor: pointer; transition: all 0.3s; }
+        .doc-card:hover { border-color: rgba(108,92,231,0.3); background: rgba(108,92,231,0.05); }
+        .doc-card.active { border-color: rgba(108,92,231,0.4); background: rgba(108,92,231,0.08); cursor: default; }
+        .doc-card h3 { color: #fff; font-family: 'Orbitron', sans-serif; font-size: 1.1rem; margin-bottom: 0.3rem; }
+        .doc-card .doc-meta { color: #666; font-size: 0.8rem; margin-bottom: 0.5rem; }
+        .doc-card .doc-preview { color: #888; font-size: 0.9rem; line-height: 1.5; }
+
+        .doc-content { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06); }
+        .doc-card.active .doc-content { display: block; }
+        .doc-card.active .doc-preview { display: none; }
+
+        /* Rich content styles */
+        .doc-content h1, .doc-content h2, .doc-content h3 { color: #fff; font-family: 'Orbitron', sans-serif; margin: 1rem 0 0.5rem; }
+        .doc-content h1 { font-size: 1.5rem; }
+        .doc-content h2 { font-size: 1.2rem; }
+        .doc-content h3 { font-size: 1rem; }
+        .doc-content p { color: #aaa; line-height: 1.8; margin-bottom: 0.8rem; }
+        .doc-content strong { color: #fff; }
+        .doc-content em { color: #bbb; }
+        .doc-content a { color: #00cec9; text-decoration: none; }
+        .doc-content a:hover { text-decoration: underline; }
+        .doc-content ul, .doc-content ol { color: #aaa; padding-left: 1.5rem; margin-bottom: 0.8rem; line-height: 1.8; }
+        .doc-content blockquote { border-left: 3px solid #6c5ce7; padding-left: 1rem; color: #a29bfe; margin: 0.8rem 0; }
+        .doc-content pre, .doc-content .ql-syntax { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem; color: #00cec9; overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.85rem; margin: 0.8rem 0; white-space: pre-wrap; word-break: break-word; position: relative; }
+        .doc-content code { background: rgba(0,0,0,0.3); padding: 0.15rem 0.4rem; border-radius: 4px; color: #00cec9; font-size: 0.85rem; }
+        .doc-content pre code, .doc-content .ql-syntax code { background: none; padding: 0; border-radius: 0; }
+        .doc-content img { max-width: 100%; border-radius: 8px; margin: 0.8rem 0; }
+        .doc-content iframe { max-width: 100%; border-radius: 8px; margin: 0.8rem 0; }
+
+        .no-docs { text-align: center; padding: 3rem 1rem; color: #555; }
+        .no-docs p { margin-bottom: 0.5rem; }
+
+        .doc-collapse-btn { display: inline-block; margin-top: 1rem; color: #6c5ce7; font-size: 0.85rem; cursor: pointer; }
+        .doc-collapse-btn:hover { color: #a29bfe; }
+
+        /* Light theme overrides */
+        [data-theme="light"] .doc-card { background: #fff; border-color: rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .doc-card:hover { background: rgba(108,92,231,0.04); border-color: rgba(108,92,231,0.25); }
+        [data-theme="light"] .doc-card.active { background: rgba(108,92,231,0.06); border-color: rgba(108,92,231,0.3); }
+        [data-theme="light"] .doc-card h3 { color: #1a1a2e; }
+        [data-theme="light"] .doc-card .doc-meta { color: #777; }
+        [data-theme="light"] .doc-card .doc-preview { color: #555; }
+        [data-theme="light"] .doc-content { border-top-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .doc-content h1,
+        [data-theme="light"] .doc-content h2,
+        [data-theme="light"] .doc-content h3 { color: #1a1a2e; }
+        [data-theme="light"] .doc-content p { color: #555; }
+        [data-theme="light"] .doc-content strong { color: #1a1a2e; }
+        [data-theme="light"] .doc-content em { color: #444; }
+        [data-theme="light"] .doc-content ul,
+        [data-theme="light"] .doc-content ol { color: #555; }
+        [data-theme="light"] .doc-content blockquote { color: #6c5ce7; }
+        [data-theme="light"] .doc-content code { background: rgba(0,0,0,0.06); color: #d63384; }
+        [data-theme="light"] .doc-content pre,
+        [data-theme="light"] .doc-content .ql-syntax { background: #1e1e2e; border-color: rgba(0,0,0,0.1); color: #00cec9; }
+        [data-theme="light"] .doc-content pre code,
+        [data-theme="light"] .doc-content .ql-syntax code { background: none; color: #00cec9; }
+        [data-theme="light"] .no-docs { color: #777; }
+        [data-theme="light"] #docsSearch { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+    </style>
+    <meta property="og:title" content="Roblox Developer Docs — Lua, Studio & API Reference | Game-Hub">
+    <meta property="og:description" content="Roblox developer documentation hub. Free reference for Luau, Roblox Studio, services, datastores and the Roblox API.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/docs.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Developer Docs — Lua, Studio & API Reference | Game-Hub">
+    <meta name="twitter:description" content="Roblox developer documentation hub. Free reference for Luau, Roblox Studio, services, datastores and the Roblox API.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link active">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="docs-container">
+        <a href="/" class="nav-back">&larr; Back to Home</a>
+        <h2 class="section-title">Documents</h2>
+        <p class="section-desc">Guides, tutorials, and announcements from the team</p>
+
+        <input type="text" id="docsSearch" placeholder="Search documents..." oninput="filterDocs()" style="width:100%;padding:0.7rem 1rem;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:0.9rem;font-family:'Inter',sans-serif;outline:none;box-sizing:border-box;margin-bottom:1.5rem;">
+
+        <div id="docsList">
+            <div class="no-docs">
+                <p>Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+    <script>
+        // Built-in docs that don't require login to create
+        const builtInDocs = [
+            {
+                id: 'install-skills',
+                title: 'How to Install Claude Code Skills',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What Are Skills?</h2>
+                    <p>Skills are custom slash commands for <strong>Claude Code</strong> (Anthropic's CLI tool). They teach Claude new abilities — like setting up admin commands, deploying a project, or scaffolding code. You run them by typing <code>/skill-name</code> in Claude Code.</p>
+
+                    <h2>How to Install a Skill</h2>
+
+                    <h3>Step 1: Download the Skill File</h3>
+                    <p>Download the <code>SKILL.md</code> file from the links below. Each skill is a single markdown file.</p>
+
+                    <h3>Step 2: Create the Skill Folder</h3>
+                    <p>Skills live in a specific folder on your computer. Open a terminal and run:</p>
+
+                    <p><strong>Windows (PowerShell):</strong></p>
+                    <pre>mkdir -Force "$HOME\\.claude\\skills\\setup-cmdr"</pre>
+
+                    <p><strong>Mac / Linux:</strong></p>
+                    <pre>mkdir -p ~/.claude/skills/setup-cmdr</pre>
+
+                    <h3>Step 3: Move the File</h3>
+                    <p>Move the downloaded <code>SKILL.md</code> file into the folder you just created:</p>
+
+                    <p><strong>Windows:</strong></p>
+                    <pre>move "$HOME\\Downloads\\setup-cmdr-SKILL.md" "$HOME\\.claude\\skills\\setup-cmdr\\SKILL.md"</pre>
+
+                    <p><strong>Mac / Linux:</strong></p>
+                    <pre>mv ~/Downloads/setup-cmdr-SKILL.md ~/.claude/skills/setup-cmdr/SKILL.md</pre>
+
+                    <h3>Step 4: Use It!</h3>
+                    <p>Open Claude Code and type the skill command. For example:</p>
+                    <pre>/setup-cmdr</pre>
+                    <p>Claude will load the skill and walk you through it.</p>
+
+                    <h2>Skill Locations</h2>
+                    <ul>
+                        <li><strong>Personal skills</strong> (all projects): <code>~/.claude/skills/skill-name/SKILL.md</code></li>
+                        <li><strong>Project skills</strong> (one project only): <code>.claude/skills/skill-name/SKILL.md</code> in your project root</li>
+                    </ul>
+
+                    <h2>Requirements</h2>
+                    <ul>
+                        <li><strong>Claude Code</strong> installed — <a href="/claude-setup.html">Setup Guide</a></li>
+                        <li>Some skills need the <strong>Roblox Studio MCP</strong> server connected (for Roblox-related skills)</li>
+                    </ul>
+
+                    <h2>Available Skills</h2>
+                    <ul>
+                        <li><strong>setup-cmdr</strong> — Admin command framework — <a href="/downloads/setup-cmdr-SKILL.md" download="SKILL.md">Download</a></li>
+                        <li><strong>setup-datastore</strong> — Player data save system — <a href="/downloads/setup-datastore-SKILL.md" download="SKILL.md">Download</a></li>
+                        <li><strong>setup-shop</strong> — In-game shop with GUI — <a href="/downloads/setup-shop-SKILL.md" download="SKILL.md">Download</a></li>
+                        <li><strong>setup-leaderboard</strong> — Leaderboard and global rankings — <a href="/downloads/setup-leaderboard-SKILL.md" download="SKILL.md">Download</a></li>
+                        <li><strong>setup-lobby</strong> — Lobby and round system — <a href="/downloads/setup-lobby-SKILL.md" download="SKILL.md">Download</a></li>
+                        <li><strong>setup-inventory</strong> — Inventory system with GUI — <a href="/downloads/setup-inventory-SKILL.md" download="SKILL.md">Download</a></li>
+                        <li><strong>setup-combat</strong> — Combat system with health bars — <a href="/downloads/setup-combat-SKILL.md" download="SKILL.md">Download</a></li>
+                        <li><strong>setup-vip</strong> — Game Pass and VIP perks — <a href="/downloads/setup-vip-SKILL.md" download="SKILL.md">Download</a></li>
+                        <li><strong>setup-game-idea</strong> — Generate a full game concept with roadmap — <a href="/downloads/setup-game-idea-SKILL.md" download="SKILL.md">Download</a></li>
+                    </ul>
+                `
+            },
+            {
+                id: 'datastore-setup',
+                title: 'Setting Up DataStore — Save Player Data',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What is a DataStore?</h2>
+                    <p>DataStoreService is how Roblox games save player data between sessions. Without it, everything resets when a player leaves. This skill sets up a complete, production-ready save system.</p>
+
+                    <h2>How to Set It Up</h2>
+                    <p>With <strong>Claude Code</strong> and the Roblox Studio MCP, type:</p>
+                    <pre>/setup-datastore</pre>
+                    <p>Claude will ask you what data to save and build the entire system.</p>
+
+                    <h2>What You Can Save</h2>
+                    <h3>Core Data</h3>
+                    <ul>
+                        <li><strong>Coins / Cash</strong> — In-game currency</li>
+                        <li><strong>Level / XP</strong> — Player progression</li>
+                        <li><strong>Wins / Losses / Kills / Deaths</strong> — Stats tracking</li>
+                        <li><strong>Settings</strong> — Player preferences (volume, etc.)</li>
+                    </ul>
+                    <h3>Advanced Data</h3>
+                    <ul>
+                        <li><strong>Inventory</strong> — Owned items list</li>
+                        <li><strong>Equipped Items</strong> — Currently wearing/using</li>
+                        <li><strong>Quests / Missions</strong> — Progress tracking</li>
+                        <li><strong>Custom fields</strong> — Anything you need</li>
+                    </ul>
+
+                    <h2>Features</h2>
+                    <ul>
+                        <li><strong>Auto-save</strong> — Saves every 30 or 60 seconds automatically</li>
+                        <li><strong>Session locking</strong> — Prevents data duplication across servers</li>
+                        <li><strong>Data validation</strong> — Checks data integrity before saving</li>
+                        <li><strong>Backup system</strong> — Periodic backups to a separate DataStore</li>
+                        <li><strong>Retry logic</strong> — Retries up to 3 times on failure</li>
+                        <li><strong>BindToClose</strong> — Saves all data when server shuts down</li>
+                    </ul>
+
+                    <h2>Download</h2>
+                    <p><a href="/downloads/setup-datastore-SKILL.md" download="SKILL.md"><strong>Download the setup-datastore skill</strong></a></p>
+                `
+            },
+            {
+                id: 'shop-setup',
+                title: 'Setting Up a Shop System',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What Does This Skill Do?</h2>
+                    <p>Creates a complete in-game shop where players can buy items, upgrades, or both. Includes a GUI, server-side validation (so players can't cheat), and support for both in-game currency and Robux.</p>
+
+                    <h2>How to Set It Up</h2>
+                    <pre>/setup-shop</pre>
+
+                    <h2>Shop Types</h2>
+                    <ul>
+                        <li><strong>Item Shop</strong> — Buy swords, tools, cosmetics</li>
+                        <li><strong>Upgrade Shop</strong> — Buy stat upgrades (speed, damage, health)</li>
+                        <li><strong>Both</strong> — Items and upgrades in separate tabs</li>
+                    </ul>
+
+                    <h2>Currency Options</h2>
+                    <ul>
+                        <li><strong>In-game coins</strong> — Earned by playing</li>
+                        <li><strong>Robux</strong> — Real money via Developer Products</li>
+                        <li><strong>Multiple currencies</strong> — Mix of both</li>
+                    </ul>
+
+                    <h2>GUI Styles</h2>
+                    <ul>
+                        <li><strong>Grid layout</strong> — Items in a scrollable grid with icons</li>
+                        <li><strong>List layout</strong> — Vertical list with details</li>
+                        <li><strong>Category tabs</strong> — Grid with tabs at the top</li>
+                        <li><strong>NPC dialog</strong> — Talk to an NPC to open the shop</li>
+                    </ul>
+
+                    <h2>Extra Features</h2>
+                    <ul>
+                        <li>Item previews on hover</li>
+                        <li>Sale/discount system</li>
+                        <li>Stock limits (items can sell out)</li>
+                        <li>Purchase confirmation dialogs</li>
+                    </ul>
+
+                    <h2>Download</h2>
+                    <p><a href="/downloads/setup-shop-SKILL.md" download="SKILL.md"><strong>Download the setup-shop skill</strong></a></p>
+                `
+            },
+            {
+                id: 'leaderboard-setup',
+                title: 'Setting Up Leaderboards and Rankings',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What Does This Skill Do?</h2>
+                    <p>Sets up leaderboards for your game — from the simple in-game player list stats to a full global top-100 rankings board using OrderedDataStore.</p>
+
+                    <h2>How to Set It Up</h2>
+                    <pre>/setup-leaderboard</pre>
+
+                    <h2>Stats You Can Track</h2>
+                    <ul>
+                        <li><strong>Coins / Cash</strong> — Currency</li>
+                        <li><strong>Kills / Deaths / KDR</strong> — Combat stats</li>
+                        <li><strong>Wins / Losses</strong> — Round stats</li>
+                        <li><strong>Level / XP</strong> — Progression</li>
+                    </ul>
+
+                    <h2>Leaderboard Types</h2>
+                    <ul>
+                        <li><strong>Leaderstats</strong> — The default Roblox tab list showing stats next to player names</li>
+                        <li><strong>Global top players board</strong> — A physical in-game board showing the top 100 players across all servers</li>
+                        <li><strong>Weekly/daily reset</strong> — Leaderboard that resets on a schedule for competitive seasons</li>
+                        <li><strong>Team leaderboard</strong> — Track team scores instead of individual</li>
+                    </ul>
+
+                    <h2>Features</h2>
+                    <ul>
+                        <li>Color-coded ranks (gold, silver, bronze for top 3)</li>
+                        <li>Auto-refresh every 30 seconds</li>
+                        <li>Click a name to see their full stats</li>
+                        <li>Connects to existing DataStore systems</li>
+                    </ul>
+
+                    <h2>Download</h2>
+                    <p><a href="/downloads/setup-leaderboard-SKILL.md" download="SKILL.md"><strong>Download the setup-leaderboard skill</strong></a></p>
+                `
+            },
+            {
+                id: 'lobby-setup',
+                title: 'Setting Up a Lobby and Round System',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What Does This Skill Do?</h2>
+                    <p>Creates a complete game loop: players wait in a lobby, get teleported to an arena, play a round, see results, earn rewards, and loop back. Perfect for minigames, arena fighters, and competitive games.</p>
+
+                    <h2>How to Set It Up</h2>
+                    <pre>/setup-lobby</pre>
+
+                    <h2>Game Modes</h2>
+                    <ul>
+                        <li><strong>Free-for-all</strong> — Every player for themselves</li>
+                        <li><strong>Teams</strong> — Players split into teams</li>
+                        <li><strong>Elimination</strong> — Last player/team standing wins</li>
+                        <li><strong>Objective-based</strong> — Capture the flag, hold the point, etc.</li>
+                    </ul>
+
+                    <h2>Round Flow</h2>
+                    <pre>Lobby (waiting) > Countdown > Teleport to Arena > Round Active > Round Ends > Results Screen > Rewards > Back to Lobby</pre>
+
+                    <h2>Lobby Features</h2>
+                    <ul>
+                        <li>Countdown timer before rounds start</li>
+                        <li>Minimum player requirement</li>
+                        <li>Map voting system</li>
+                        <li>Ready-up buttons</li>
+                        <li>Team selection phase</li>
+                    </ul>
+
+                    <h2>Rewards</h2>
+                    <ul>
+                        <li>Winner gets coins</li>
+                        <li>XP for participating</li>
+                        <li>Per-kill rewards</li>
+                        <li>MVP display at end of round</li>
+                    </ul>
+
+                    <h2>Download</h2>
+                    <p><a href="/downloads/setup-lobby-SKILL.md" download="SKILL.md"><strong>Download the setup-lobby skill</strong></a></p>
+                `
+            },
+            {
+                id: 'inventory-setup',
+                title: 'Setting Up an Inventory System',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What Does This Skill Do?</h2>
+                    <p>Builds a full inventory system with a GUI, item database, equip/unequip, stacking, rarity tiers, and DataStore saving.</p>
+
+                    <h2>How to Set It Up</h2>
+                    <pre>/setup-inventory</pre>
+
+                    <h2>Item Types</h2>
+                    <ul>
+                        <li><strong>Weapons / Tools</strong> — Swords, guns, pickaxes</li>
+                        <li><strong>Armor / Cosmetics</strong> — Hats, skins, outfits</li>
+                        <li><strong>Consumables</strong> — Potions, food, boosts</li>
+                        <li><strong>Materials / Resources</strong> — Wood, stone, ore (stackable)</li>
+                    </ul>
+
+                    <h2>Features</h2>
+                    <ul>
+                        <li><strong>Equip system</strong> — Equip and unequip items, visible on character</li>
+                        <li><strong>Item stacking</strong> — Stack multiples of the same item</li>
+                        <li><strong>Rarity tiers</strong> — Common (grey), Rare (green), Epic (purple), Legendary (gold)</li>
+                        <li><strong>Inventory limit</strong> — Configurable max slots</li>
+                        <li><strong>DataStore saving</strong> — Items persist between sessions</li>
+                    </ul>
+
+                    <h2>GUI Styles</h2>
+                    <ul>
+                        <li><strong>Grid slots</strong> — Classic grid like Minecraft</li>
+                        <li><strong>List view</strong> — Scrollable list with details</li>
+                        <li><strong>Hotbar + backpack</strong> — Bottom hotbar with expandable storage</li>
+                        <li><strong>Category tabs</strong> — Tabs per item type</li>
+                    </ul>
+
+                    <h2>Download</h2>
+                    <p><a href="/downloads/setup-inventory-SKILL.md" download="SKILL.md"><strong>Download the setup-inventory skill</strong></a></p>
+                `
+            },
+            {
+                id: 'combat-setup',
+                title: 'Setting Up a Combat System',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What Does This Skill Do?</h2>
+                    <p>Creates a combat system with weapons, health bars, damage numbers, knockback, and respawning. Supports melee, ranged, and ability-based combat.</p>
+
+                    <h2>How to Set It Up</h2>
+                    <pre>/setup-combat</pre>
+
+                    <h2>Combat Styles</h2>
+                    <ul>
+                        <li><strong>Melee</strong> — Swords, fists, close-range</li>
+                        <li><strong>Ranged</strong> — Guns, bows, projectiles with raycasting</li>
+                        <li><strong>Both</strong> — Mix of melee and ranged weapons</li>
+                        <li><strong>Ability-based</strong> — Special powers with cooldowns (Q, E, R, F keys)</li>
+                    </ul>
+
+                    <h2>Core Features</h2>
+                    <ul>
+                        <li><strong>Custom health bar</strong> — Gradient bar that changes color (green > yellow > red)</li>
+                        <li><strong>Damage numbers</strong> — Floating text showing damage dealt</li>
+                        <li><strong>Knockback</strong> — Push players back on hit</li>
+                        <li><strong>Hit effects</strong> — Visual flash + sound + particles</li>
+                    </ul>
+
+                    <h2>Advanced Features</h2>
+                    <ul>
+                        <li><strong>Combo system</strong> — Chain attacks for bonus damage</li>
+                        <li><strong>Blocking / Parry</strong> — Defend against attacks</li>
+                        <li><strong>Critical hits</strong> — Random chance for extra damage</li>
+                        <li><strong>Stamina system</strong> — Attacks cost stamina that regenerates</li>
+                    </ul>
+
+                    <h2>Respawn Options</h2>
+                    <ul>
+                        <li>Instant respawn</li>
+                        <li>Timed respawn (3-5 seconds)</li>
+                        <li>Spectate while waiting</li>
+                        <li>No respawn (elimination mode)</li>
+                    </ul>
+
+                    <h2>Download</h2>
+                    <p><a href="/downloads/setup-combat-SKILL.md" download="SKILL.md"><strong>Download the setup-combat skill</strong></a></p>
+                `
+            },
+            {
+                id: 'vip-setup',
+                title: 'Setting Up VIP and Game Pass Perks',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What Does This Skill Do?</h2>
+                    <p>Adds a monetization system with Game Passes, VIP perks, and Developer Products. Includes a VIP shop GUI and automatic perk application.</p>
+
+                    <h2>How to Set It Up</h2>
+                    <pre>/setup-vip</pre>
+
+                    <h2>Pass Types</h2>
+                    <ul>
+                        <li><strong>VIP Pass</strong> — General VIP with multiple perks</li>
+                        <li><strong>2x Coins / XP</strong> — Double earnings multiplier</li>
+                        <li><strong>Speed Boost</strong> — Permanent walkspeed increase</li>
+                        <li><strong>Custom passes</strong> — Define your own</li>
+                    </ul>
+
+                    <h2>VIP Perks</h2>
+                    <ul>
+                        <li><strong>VIP chat tag</strong> — Special colored name in chat</li>
+                        <li><strong>VIP nameplate</strong> — Overhead badge above character</li>
+                        <li><strong>Exclusive area</strong> — VIP-only zone with barrier</li>
+                        <li><strong>Extra inventory slots</strong> — More storage</li>
+                        <li><strong>Daily rewards boost</strong> — Better daily rewards</li>
+                    </ul>
+
+                    <h2>Monetization Extras</h2>
+                    <ul>
+                        <li><strong>Developer Products</strong> — Consumable purchases (coin packs, instant boosts)</li>
+                        <li><strong>Roblox Premium benefits</strong> — Bonus rewards for Premium subscribers</li>
+                    </ul>
+
+                    <h2>How It Works</h2>
+                    <p>The system checks if a player owns each Game Pass when they join. Perks are applied automatically — VIP players get their speed boost, chat tag, and access to exclusive areas without doing anything. A VIP shop GUI lets players browse and purchase passes they don't own yet.</p>
+
+                    <h2>Download</h2>
+                    <p><a href="/downloads/setup-vip-SKILL.md" download="SKILL.md"><strong>Download the setup-vip skill</strong></a></p>
+                `
+            },
+            {
+                id: 'game-idea-setup',
+                title: 'Generate a Full Game Idea',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What Does This Skill Do?</h2>
+                    <p>Generates a complete, original Roblox game concept based on your preferences. Includes detailed mechanics, progression systems, monetization plans, world design, and a phased development roadmap.</p>
+
+                    <h2>How to Use It</h2>
+                    <pre>/setup-game-idea</pre>
+                    <p>Claude will ask you about your preferred genre, player count, complexity, and priorities — then generate a full game design document.</p>
+
+                    <h2>What You Get</h2>
+                    <ul>
+                        <li><strong>3 title options</strong> — Creative, memorable game names</li>
+                        <li><strong>Elevator pitch</strong> — One paragraph that sells the game</li>
+                        <li><strong>Core gameplay loop</strong> — Minute-to-minute gameplay and "first 5 minutes" walkthrough</li>
+                        <li><strong>3-5 key mechanics</strong> — How they work and why they're fun</li>
+                        <li><strong>Progression system</strong> — Early/mid/end game content, milestones, prestige</li>
+                        <li><strong>Monetization plan</strong> — Game Passes, Developer Products, revenue estimates</li>
+                        <li><strong>Map/world design</strong> — 4-6 zones with themes and navigation</li>
+                        <li><strong>Social features</strong> — Trading, parties, co-op/competitive elements</li>
+                        <li><strong>Development roadmap</strong> — 4 phases from prototype to launch</li>
+                    </ul>
+
+                    <h2>Genre Options</h2>
+                    <ul>
+                        <li><strong>Adventure / Exploration</strong> — Open world, quests, story</li>
+                        <li><strong>Combat / PvP</strong> — Fighting, battle royale, arena</li>
+                        <li><strong>Simulator</strong> — Tycoon, clicker, farming</li>
+                        <li><strong>Obby / Parkour</strong> — Obstacle courses, platforming</li>
+                        <li><strong>Horror / Survival</strong> — Scary atmosphere, resource management</li>
+                        <li><strong>Social / Roleplay</strong> — Hangout, life sim</li>
+                        <li><strong>Puzzle / Strategy</strong> — Tower defense, tactics</li>
+                        <li><strong>Surprise me</strong> — Random genre mashup</li>
+                    </ul>
+
+                    <h2>After Generating</h2>
+                    <p>Once you have your game idea, the skill tells you which other Claude Code skills to run to start building it — like <code>/setup-datastore</code> for saving data, <code>/setup-combat</code> for combat mechanics, or <code>/setup-shop</code> for in-game shops.</p>
+
+                    <h2>Download</h2>
+                    <p><a href="/downloads/setup-game-idea-SKILL.md" download="SKILL.md"><strong>Download the setup-game-idea skill</strong></a></p>
+                `
+            },
+            {
+                id: 'publishing-websites',
+                title: 'Publishing Websites with Vercel — Step by Step',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What is Vercel?</h2>
+                    <p>Vercel is a free hosting platform that takes your code from GitHub and puts it online with a real URL. It handles HTTPS, custom domains, and automatically redeploys when you push new code. The Game-Hub website runs on Vercel.</p>
+
+                    <h2>What You Need Before Starting</h2>
+                    <ul>
+                        <li>A website project on your computer (HTML/CSS/JS files, or a Node.js app)</li>
+                        <li>A <strong>GitHub account</strong> — <a href="https://github.com/signup" target="_blank">Sign up free</a></li>
+                        <li><strong>Git</strong> installed on your computer — <a href="https://git-scm.com/downloads" target="_blank">Download Git</a></li>
+                        <li>A <strong>Vercel account</strong> — <a href="https://vercel.com/signup" target="_blank">Sign up free</a> (use your GitHub account)</li>
+                    </ul>
+
+                    <h2>Step 1: Set Up Git in Your Project</h2>
+                    <p>Open a terminal in your project folder and run:</p>
+                    <pre>cd my-website
+git init
+git add .
+git commit -m "Initial commit"</pre>
+                    <p>This creates a Git repository and saves all your files as the first snapshot.</p>
+
+                    <h2>Step 2: Create a GitHub Repository</h2>
+                    <ol>
+                        <li>Go to <a href="https://github.com/new" target="_blank">github.com/new</a></li>
+                        <li>Name your repository (e.g. <code>my-website</code>)</li>
+                        <li>Leave it as <strong>Public</strong> (or Private, both work with Vercel)</li>
+                        <li>Do NOT check "Add a README" — your project already has files</li>
+                        <li>Click <strong>Create repository</strong></li>
+                    </ol>
+                    <p>GitHub will show you commands. Run these in your terminal:</p>
+                    <pre>git remote add origin https://github.com/YOUR-USERNAME/my-website.git
+git branch -M main
+git push -u origin main</pre>
+                    <p>Replace <code>YOUR-USERNAME</code> with your actual GitHub username. Your code is now on GitHub!</p>
+
+                    <h2>Step 3: Connect to Vercel</h2>
+                    <ol>
+                        <li>Go to <a href="https://vercel.com/new" target="_blank">vercel.com/new</a></li>
+                        <li>Click <strong>Import Git Repository</strong></li>
+                        <li>Select your <code>my-website</code> repo from the list</li>
+                        <li>Vercel auto-detects your project type:
+                            <ul>
+                                <li><strong>Static site</strong> (just HTML/CSS/JS) — no config needed</li>
+                                <li><strong>Node.js app</strong> (with server.js) — Vercel runs it as serverless functions</li>
+                            </ul>
+                        </li>
+                        <li>Click <strong>Deploy</strong></li>
+                    </ol>
+                    <p>Wait 30-60 seconds. Vercel builds and deploys your site. You'll get a live URL like:</p>
+                    <pre>https://my-website-abc123.vercel.app</pre>
+                    <p>That's it — your website is live on the internet!</p>
+
+                    <h2>Step 4: Auto-Deploy on Changes</h2>
+                    <p>Every time you push code to GitHub, Vercel automatically rebuilds and deploys. The workflow is:</p>
+                    <pre># Make changes to your code, then:
+git add .
+git commit -m "Added new feature"
+git push</pre>
+                    <p>Within a minute, your live site updates automatically. No manual uploading, no FTP, no SSH.</p>
+
+                    <h2>Step 5: Custom Domain (Optional)</h2>
+                    <p>Want a real domain like <code>mygame.com</code> instead of <code>.vercel.app</code>?</p>
+                    <ol>
+                        <li>Buy a domain from <strong>Namecheap</strong>, <strong>Google Domains</strong>, or <strong>Cloudflare</strong> (~$10/year)</li>
+                        <li>In Vercel, go to your project → <strong>Settings</strong> → <strong>Domains</strong></li>
+                        <li>Type your domain name and click <strong>Add</strong></li>
+                        <li>Vercel shows you DNS records to add at your domain registrar:
+                            <ul>
+                                <li>An <strong>A record</strong> pointing to <code>76.76.21.21</code></li>
+                                <li>A <strong>CNAME record</strong> for <code>www</code> pointing to <code>cname.vercel-dns.com</code></li>
+                            </ul>
+                        </li>
+                        <li>Add those records at your domain registrar</li>
+                        <li>Wait 5-30 minutes for DNS to update</li>
+                        <li>Vercel automatically sets up HTTPS — free SSL certificate</li>
+                    </ol>
+
+                    <h2>Project Structure for Vercel</h2>
+                    <h3>Static Site (HTML/CSS/JS only)</h3>
+                    <p>Put all your files in the root or a <code>public/</code> folder:</p>
+                    <pre>my-website/
+  index.html       ← Your homepage
+  about.html       ← Other pages
+  style.css
+  script.js
+  images/</pre>
+                    <p>Vercel serves these files directly. No config needed.</p>
+
+                    <h3>Node.js App (with a backend)</h3>
+                    <p>If you have a <code>server.js</code> with Express:</p>
+                    <pre>my-website/
+  server.js         ← Your Express server
+  package.json      ← Dependencies
+  public/
+    index.html
+    style.css
+    script.js</pre>
+                    <p>Add a <code>vercel.json</code> file to tell Vercel how to run it:</p>
+                    <pre>{
+  "version": 2,
+  "builds": [
+    { "src": "server.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/(.*)", "dest": "server.js" }
+  ]
+}</pre>
+
+                    <h2>Environment Variables</h2>
+                    <p>If your project uses <code>.env</code> variables (API keys, secrets), add them in Vercel:</p>
+                    <ol>
+                        <li>Go to your project → <strong>Settings</strong> → <strong>Environment Variables</strong></li>
+                        <li>Add each variable (e.g. <code>SESSION_SECRET</code>, <code>CLIENT_ID</code>)</li>
+                        <li>Click <strong>Save</strong></li>
+                        <li>Redeploy for changes to take effect</li>
+                    </ol>
+                    <p>Never commit your <code>.env</code> file to GitHub! Add it to <code>.gitignore</code>:</p>
+                    <pre># .gitignore
+.env
+node_modules/</pre>
+
+                    <h2>Troubleshooting</h2>
+                    <h3>Build Failed</h3>
+                    <ul>
+                        <li>Check the build log in Vercel for the error message</li>
+                        <li>Make sure <code>package.json</code> has all dependencies listed</li>
+                        <li>Run <code>npm install</code> and <code>node server.js</code> locally first to check for errors</li>
+                    </ul>
+                    <h3>404 Page Not Found</h3>
+                    <ul>
+                        <li>For static sites: make sure the file exists (e.g. <code>about.html</code> not <code>About.html</code> — URLs are case-sensitive)</li>
+                        <li>For Node.js: check your <code>vercel.json</code> routes configuration</li>
+                    </ul>
+                    <h3>API Routes Not Working</h3>
+                    <ul>
+                        <li>Make sure <code>express.json()</code> middleware is declared <strong>before</strong> your API routes</li>
+                        <li>Check that environment variables are set in Vercel dashboard</li>
+                        <li>Remember: Vercel is serverless — no persistent file system, no persistent memory between requests</li>
+                    </ul>
+                    <h3>Page Works Locally but Not on Vercel</h3>
+                    <ul>
+                        <li>Vercel doesn't support <code>fs.writeFile</code> — use a database or external storage instead</li>
+                        <li>Localhost URLs won't work — use relative paths (<code>/api/data</code> not <code>http://localhost:3000/api/data</code>)</li>
+                    </ul>
+
+                    <h2>Useful Vercel Features</h2>
+                    <ul>
+                        <li><strong>Preview Deployments</strong> — Every pull request gets its own preview URL to test before merging</li>
+                        <li><strong>Analytics</strong> — See how many visitors your site gets (free tier available)</li>
+                        <li><strong>Serverless Functions</strong> — Run backend code without managing servers</li>
+                        <li><strong>Edge Functions</strong> — Run code at the nearest server to your visitors for faster responses</li>
+                        <li><strong>Cron Jobs</strong> — Schedule tasks to run automatically</li>
+                    </ul>
+
+                    <h2>Quick Reference</h2>
+                    <pre># First time setup
+git init
+git add .
+git commit -m "Initial commit"
+git remote add origin https://github.com/USER/REPO.git
+git push -u origin main
+# Then connect repo at vercel.com/new
+
+# Every update after that
+git add .
+git commit -m "Description of changes"
+git push
+# Vercel auto-deploys in ~30 seconds</pre>
+
+                    <blockquote>The Game-Hub website you're reading this on was deployed exactly this way. Every feature you see was pushed to GitHub and auto-deployed by Vercel within seconds.</blockquote>
+                `
+            },
+            {
+                id: 'making-websites',
+                title: 'Making Websites — A Beginner\'s Guide',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What You'll Learn</h2>
+                    <p>This guide covers everything you need to know to build a website from scratch — from writing your first line of HTML to deploying it online for the world to see.</p>
+
+                    <h2>The 3 Languages of the Web</h2>
+                    <p>Every website is built with three core technologies:</p>
+                    <ul>
+                        <li><strong>HTML</strong> — The structure. Headings, paragraphs, images, links, buttons. Think of it as the skeleton.</li>
+                        <li><strong>CSS</strong> — The style. Colors, fonts, spacing, layouts, animations. It makes things look good.</li>
+                        <li><strong>JavaScript</strong> — The behavior. Click handlers, dynamic content, API calls, games. It makes things interactive.</li>
+                    </ul>
+
+                    <h2>Your First Web Page</h2>
+                    <p>Create a file called <code>index.html</code> and paste this:</p>
+                    <pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;My Website&lt;/title&gt;
+    &lt;style&gt;
+        body {
+            font-family: sans-serif;
+            background: #1a1a2e;
+            color: #fff;
+            text-align: center;
+            padding: 50px;
+        }
+        h1 { color: #00cec9; }
+        button {
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Hello World!&lt;/h1&gt;
+    &lt;p&gt;This is my first website.&lt;/p&gt;
+    &lt;button onclick="alert('It works!')"&gt;Click Me&lt;/button&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+                    <p>Open it in your browser — that's it, you made a website!</p>
+
+                    <h2>Key HTML Tags</h2>
+                    <ul>
+                        <li><code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code> — Headings (h1 is biggest)</li>
+                        <li><code>&lt;p&gt;</code> — Paragraph</li>
+                        <li><code>&lt;a href="url"&gt;</code> — Link</li>
+                        <li><code>&lt;img src="url"&gt;</code> — Image</li>
+                        <li><code>&lt;button&gt;</code> — Clickable button</li>
+                        <li><code>&lt;div&gt;</code> — Generic container (for layout)</li>
+                        <li><code>&lt;input&gt;</code> — Text field, checkbox, etc.</li>
+                        <li><code>&lt;ul&gt;</code> / <code>&lt;ol&gt;</code> — Lists (unordered / ordered)</li>
+                    </ul>
+
+                    <h2>CSS Basics</h2>
+                    <p>CSS goes inside a <code>&lt;style&gt;</code> tag or a separate <code>.css</code> file. The syntax is:</p>
+                    <pre>selector {
+    property: value;
+}
+
+/* Examples */
+body { background: #0a0a0f; color: white; }
+h1 { font-size: 2rem; color: #00cec9; }
+.card { padding: 20px; border-radius: 12px; }
+#main { max-width: 800px; margin: 0 auto; }</pre>
+                    <ul>
+                        <li><strong>Classes</strong> (<code>.card</code>) — Reusable styles, apply to many elements</li>
+                        <li><strong>IDs</strong> (<code>#main</code>) — Unique styles, one element only</li>
+                        <li><strong>Flexbox</strong> — <code>display: flex</code> for horizontal/vertical layouts</li>
+                        <li><strong>Grid</strong> — <code>display: grid</code> for complex grid layouts</li>
+                    </ul>
+
+                    <h2>JavaScript Basics</h2>
+                    <p>JavaScript goes in a <code>&lt;script&gt;</code> tag or a separate <code>.js</code> file.</p>
+                    <pre>// Variables
+let score = 0;
+const name = "Player1";
+
+// Functions
+function greet(name) {
+    alert("Hello, " + name + "!");
+}
+
+// DOM manipulation
+document.getElementById("myBtn").addEventListener("click", () => {
+    score++;
+    document.getElementById("score").textContent = score;
+});
+
+// Fetch data from an API
+async function loadData() {
+    const res = await fetch("/api/data");
+    const data = await res.json();
+    console.log(data);
+}</pre>
+
+                    <h2>Project Structure</h2>
+                    <p>A typical website project looks like this:</p>
+                    <pre>my-website/
+  index.html        ← Main page
+  style.css         ← Styles
+  script.js         ← JavaScript
+  images/           ← Images folder
+  server.js         ← Backend (if needed)</pre>
+
+                    <h2>Making It a Server (Node.js)</h2>
+                    <p>If you need a backend (login, database, APIs), use Node.js with Express:</p>
+                    <pre>// server.js
+const express = require("express");
+const app = express();
+
+app.use(express.static("public")); // Serve your HTML/CSS/JS
+app.use(express.json());           // Parse JSON bodies
+
+app.get("/api/hello", (req, res) => {
+    res.json({ message: "Hello from the server!" });
+});
+
+app.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+});</pre>
+                    <p>Install and run:</p>
+                    <pre>npm init -y
+npm install express
+node server.js</pre>
+
+                    <h2>Deploying Online</h2>
+                    <p>To put your website on the internet for free:</p>
+                    <ul>
+                        <li><strong>Vercel</strong> — Best for Node.js sites. Push to GitHub, connect to Vercel, auto-deploys. Free.</li>
+                        <li><strong>GitHub Pages</strong> — Best for static sites (no backend). Free hosting from a GitHub repo.</li>
+                        <li><strong>Netlify</strong> — Similar to Vercel, great for static sites with forms.</li>
+                    </ul>
+                    <p>Steps for Vercel:</p>
+                    <pre>1. Push your code to GitHub
+2. Go to vercel.com and sign in with GitHub
+3. Click "Import Project" and select your repo
+4. Click Deploy — done!</pre>
+
+                    <h2>Responsive Design</h2>
+                    <p>Make your site look good on phones with media queries:</p>
+                    <pre>/* Desktop: side-by-side */
+.container { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* Mobile: stack vertically */
+@media (max-width: 768px) {
+    .container { grid-template-columns: 1fr; }
+}</pre>
+
+                    <h2>Useful Tools</h2>
+                    <ul>
+                        <li><strong>VS Code</strong> — Best code editor (free)</li>
+                        <li><strong>Claude Code</strong> — AI assistant that builds code for you</li>
+                        <li><strong>Chrome DevTools</strong> — Press F12 to inspect elements, debug JS, test CSS live</li>
+                        <li><strong>Google Fonts</strong> — Free fonts you can add with one line of CSS</li>
+                        <li><strong>MDN Web Docs</strong> — The official reference for HTML/CSS/JS</li>
+                    </ul>
+
+                    <h2>Next Steps</h2>
+                    <ul>
+                        <li>Build a personal portfolio page</li>
+                        <li>Add a dark/light theme toggle</li>
+                        <li>Connect to an API (weather, game stats, etc.)</li>
+                        <li>Learn a framework like React or Vue (after you're comfortable with the basics)</li>
+                        <li>Check out the Game-Hub website source code as a real-world example</li>
+                    </ul>
+
+                    <h2>Starter Templates</h2>
+                    <p>Download these ready-to-use website templates. Each is a single HTML file with multiple pages built in — open it in your browser, then edit in VS Code to make it your own.</p>
+
+                    <h3>Multi-Page Templates</h3>
+                    <ul>
+                        <li><strong>E-Commerce Store</strong> — Full online store with Home, Shop, Product Detail, Cart, About, and Contact pages. Includes 8 products, add-to-cart, quantity selector, cart summary, checkout, promo banner, team section, and contact form. <a href="/downloads/template-ecommerce.html" download="template-ecommerce.html">Download</a></li>
+                        <li><strong>Tech Blog</strong> — Developer blog with Home (post list + featured post), full Article page (with table of contents sidebar), and About page. Includes 6 posts, code syntax styling, newsletter signup, tags, and reading time. GitHub-dark theme. <a href="/downloads/template-blog.html" download="template-blog.html">Download</a></li>
+                    </ul>
+
+                    <h3>Single-Page Templates</h3>
+                    <ul>
+                        <li><strong>Sci-Fi / Gaming</strong> — Dark neon theme with gradient text, animated hero, feature cards, and stats. Perfect for game projects or tech sites. <a href="/downloads/template-scifi.html" download="template-scifi.html">Download</a></li>
+                        <li><strong>Newspaper</strong> — Classic newspaper layout with masthead, breaking news banner, article grid, sidebar "Most Read", pull quotes, and bylines. <a href="/downloads/template-newspaper.html" download="template-newspaper.html">Download</a></li>
+                        <li><strong>Portfolio</strong> — Minimal dark portfolio with project cards, skill tags, and contact links. Great for showing off your work. <a href="/downloads/template-portfolio.html" download="template-portfolio.html">Download</a></li>
+                    </ul>
+                    <p>All templates are fully responsive, use Google Fonts, and have no dependencies — just one HTML file with embedded CSS and JS. The multi-page templates use a page-switching system so all pages are in one file.</p>
+
+                    <blockquote>Tip: The best way to learn is to build something. Start small, copy things you like, and modify them. Every professional developer started with "Hello World."</blockquote>
+                `
+            },
+            {
+                id: 'cmdr-setup',
+                title: 'Setting Up Cmdr — Admin Commands for Your Game',
+                updatedAt: Date.now(),
+                content: `
+                    <h2>What is Cmdr?</h2>
+                    <p>Cmdr is an admin command framework for Roblox. It gives you a clean, professional command bar (like a developer console) that lets admins run commands in-game — kick players, teleport, change speed, announce messages, and more.</p>
+                    <p>Game - Hub uses a lightweight version of Cmdr that's easy to set up with <strong>Claude Code</strong>.</p>
+
+                    <h2>How to Set It Up</h2>
+                    <p>If you have <strong>Claude Code</strong> installed with the Roblox Studio MCP, just type:</p>
+                    <pre>/setup-cmdr</pre>
+                    <p>Claude will walk you through the entire process — you pick your commands, choose how admins are authorized, and it builds everything directly in your Roblox Studio place.</p>
+
+                    <h2>Available Commands</h2>
+
+                    <h3>Player Commands</h3>
+                    <ul>
+                        <li><strong>kick</strong> — Kick a player from the server</li>
+                        <li><strong>ban</strong> — Ban a player (session ban, lasts until server restarts)</li>
+                        <li><strong>kill</strong> — Kill a player's character</li>
+                        <li><strong>heal</strong> — Heal a player to full health</li>
+                        <li><strong>respawn</strong> — Force respawn a player</li>
+                        <li><strong>freeze / unfreeze</strong> — Freeze or unfreeze a player in place</li>
+                        <li><strong>tp</strong> — Teleport yourself to another player</li>
+                        <li><strong>bring</strong> — Teleport a player to you</li>
+                    </ul>
+
+                    <h3>Server Commands</h3>
+                    <ul>
+                        <li><strong>announce</strong> — Show a server-wide announcement to all players</li>
+                        <li><strong>shutdown</strong> — Shut down the server</li>
+                        <li><strong>lock / unlock</strong> — Lock the server to prevent new players from joining</li>
+                        <li><strong>fly</strong> — Toggle flight for a player</li>
+                    </ul>
+
+                    <h3>Fun / Utility Commands</h3>
+                    <ul>
+                        <li><strong>speed</strong> — Set a player's walk speed (default is 16)</li>
+                        <li><strong>jumppower</strong> — Set a player's jump power (default is 50)</li>
+                        <li><strong>god / ungod</strong> — Make a player invincible or remove it</li>
+                        <li><strong>invisible / visible</strong> — Make a player invisible or visible</li>
+                        <li><strong>explode</strong> — Explode a player (they respawn after)</li>
+                        <li><strong>ff / unff</strong> — Give or remove a forcefield</li>
+                    </ul>
+
+                    <h2>Admin Authorization</h2>
+                    <p>During setup, you choose how to authorize admins:</p>
+                    <ul>
+                        <li><strong>By UserId</strong> — You provide a list of Roblox user IDs that have admin access</li>
+                        <li><strong>By Group Rank</strong> — Anyone above a certain rank in your Roblox group gets admin</li>
+                        <li><strong>Both</strong> — Either method grants access</li>
+                    </ul>
+
+                    <h2>How It Works In-Game</h2>
+                    <p>Once installed, admins can open the command bar by typing <code>;</code> in chat (or whatever prefix you set). Then type any command:</p>
+                    <pre>;kick PlayerName
+;speed PlayerName 50
+;announce Server restarting in 5 minutes!
+;tp PlayerName
+;god PlayerName</pre>
+                    <p>Non-admins won't be able to use any commands — they'll get an "unauthorized" message.</p>
+
+                    <h2>Requirements</h2>
+                    <ul>
+                        <li><strong>Claude Code</strong> with the Roblox Studio MCP server connected</li>
+                        <li><strong>Roblox Studio</strong> open with your game</li>
+                        <li>The game must be published and tested in a <strong>live server</strong> (not solo play test) for full functionality</li>
+                    </ul>
+
+                    <h2>Download</h2>
+                    <p><a href="/downloads/setup-cmdr-SKILL.md" download="SKILL.md"><strong>Download the setup-cmdr skill</strong></a> — see the <a href="#" onclick="event.preventDefault(); document.querySelector('[data-id=install-skills]').click();">install guide</a> for instructions.</p>
+
+                    <blockquote>Need help? Ask in the Game - Hub community or check the <a href="/tutorials.html">Tutorials</a> page for Claude setup instructions.</blockquote>
+                `
+            }
+        ];
+
+        async function loadDocs() {
+            let apiDocs = [];
+            try {
+                const res = await fetch('/api/docs');
+                if (res.ok) apiDocs = await res.json();
+            } catch {}
+
+            allDocs = [...builtInDocs, ...apiDocs];
+            renderDocs(allDocs);
+        }
+
+        function getPreview(html) {
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            const text = div.textContent || '';
+            return text.length > 150 ? text.slice(0, 150) + '...' : text;
+        }
+
+        function renderDocs(docs) {
+            const list = document.getElementById('docsList');
+            if (docs.length === 0) {
+                list.innerHTML = '<div class="no-docs"><p>No documents published yet</p><p style="font-size:0.85rem;">Check back soon!</p></div>';
+                return;
+            }
+            docs.sort((a, b) => b.updatedAt - a.updatedAt);
+            list.innerHTML = docs.map(d => `
+                <div class="doc-card" onclick="toggleDoc(this)" data-id="${d.id}">
+                    <h3>${escapeHtml(d.title)}</h3>
+                    <div class="doc-meta">Updated ${new Date(d.updatedAt).toLocaleDateString()}</div>
+                    <div class="doc-preview">${escapeHtml(getPreview(d.content))}</div>
+                    <div class="doc-content">${DOMPurify.sanitize(d.content, { ADD_ATTR: ['target', 'download'] })}<div class="doc-collapse-btn" onclick="event.stopPropagation(); collapseDoc(this.closest('.doc-card'));">Collapse</div></div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function toggleDoc(card) {
+            if (card.classList.contains('active')) return;
+            document.querySelectorAll('.doc-card.active').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+        }
+
+        function collapseDoc(card) {
+            card.classList.remove('active');
+        }
+
+        let allDocs = [];
+
+        function filterDocs() {
+            const query = document.getElementById('docsSearch').value.toLowerCase().trim();
+            if (!query) {
+                renderDocs(allDocs);
+                return;
+            }
+            // Score each doc by title matches only
+            const scored = allDocs.map(d => {
+                const title = d.title.toLowerCase();
+                const words = query.split(/\s+/);
+                let score = 0;
+                for (const word of words) {
+                    if (title.includes(word)) score += 10;
+                }
+                return { doc: d, score };
+            });
+            const filtered = scored.filter(s => s.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .map(s => s.doc);
+
+            if (filtered.length === 0) {
+                document.getElementById('docsList').innerHTML = '<div class="no-docs"><p>No documents match your search</p></div>';
+            } else {
+                renderDocs(filtered);
+            }
+        }
+
+        loadDocs();
+
+        // Add copy buttons to all code blocks inside doc-content
+        function addCopyButtons() {
+            document.querySelectorAll('.doc-content pre, .doc-content .ql-syntax').forEach(pre => {
+                if (pre.dataset.copyReady) return;
+                pre.dataset.copyReady = '1';
+                pre.style.position = 'relative';
+                const btn = document.createElement('button');
+                btn.textContent = 'Copy';
+                btn.style.cssText = 'position:absolute;top:0.4rem;right:0.5rem;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:5px;color:#888;font-size:0.7rem;padding:0.2rem 0.5rem;cursor:pointer;font-family:Inter,sans-serif;transition:all 0.2s;opacity:0;z-index:2;';
+                pre.addEventListener('mouseenter', () => btn.style.opacity = '1');
+                pre.addEventListener('mouseleave', () => { if (!btn.classList.contains('copied')) btn.style.opacity = '0'; });
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    // Get text without the copy button text
+                    const clone = pre.cloneNode(true);
+                    clone.querySelectorAll('button').forEach(b => b.remove());
+                    const text = clone.textContent.trim();
+                    copyText(text).then(() => {
+                        btn.textContent = 'Copied!';
+                        btn.classList.add('copied');
+                        btn.style.opacity = '1';
+                        btn.style.background = 'rgba(0,184,148,0.2)';
+                        btn.style.color = '#00b894';
+                        btn.style.borderColor = 'rgba(0,184,148,0.4)';
+                        setTimeout(() => {
+                            btn.textContent = 'Copy';
+                            btn.classList.remove('copied');
+                            btn.style.background = 'rgba(255,255,255,0.08)';
+                            btn.style.color = '#888';
+                            btn.style.borderColor = 'rgba(255,255,255,0.15)';
+                            btn.style.opacity = '0';
+                        }, 2000);
+                    });
+                });
+                btn.addEventListener('mouseenter', () => { btn.style.background = 'rgba(108,92,231,0.2)'; btn.style.color = '#a29bfe'; btn.style.borderColor = 'rgba(108,92,231,0.4)'; });
+                btn.addEventListener('mouseleave', () => { if (!btn.classList.contains('copied')) { btn.style.background = 'rgba(255,255,255,0.08)'; btn.style.color = '#888'; btn.style.borderColor = 'rgba(255,255,255,0.15)'; } });
+                pre.appendChild(btn);
+            });
+        }
+        new MutationObserver(addCopyButtons).observe(document.getElementById('docsList'), { childList: true, subtree: true, attributes: true });
+        addCopyButtons();
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

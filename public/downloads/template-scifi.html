@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sci-Fi Website Template</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0a1a; color: #c0c0d0; overflow-x: hidden; }
+
+        /* Navbar */
+        nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem; background: rgba(10,10,26,0.9); border-bottom: 1px solid rgba(0,206,201,0.15); position: fixed; top: 0; left: 0; right: 0; z-index: 100; backdrop-filter: blur(10px); }
+        .nav-brand { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900; background: linear-gradient(135deg, #00cec9, #6c5ce7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: #888; text-decoration: none; font-size: 0.9rem; transition: color 0.3s; }
+        .nav-links a:hover { color: #00cec9; }
+        .nav-btn { background: linear-gradient(135deg, #6c5ce7, #00cec9); color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; }
+
+        /* Hero */
+        .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; position: relative; background: radial-gradient(ellipse at center, #1a1a3e 0%, #0a0a1a 70%); }
+        .hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='1' r='1' fill='rgba(0,206,201,0.15)'/%3E%3C/svg%3E"); }
+        .hero-content { position: relative; z-index: 1; max-width: 800px; }
+        .hero h1 { font-family: 'Orbitron', sans-serif; font-size: 3.5rem; font-weight: 900; background: linear-gradient(135deg, #6c5ce7, #00cec9, #6c5ce7); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer 3s ease-in-out infinite; margin-bottom: 1rem; }
+        @keyframes shimmer { 0%,100% { background-position: 0% center; } 50% { background-position: 200% center; } }
+        .hero p { font-size: 1.2rem; color: #888; margin-bottom: 2rem; line-height: 1.7; }
+        .hero-btn { display: inline-block; padding: 0.8rem 2.5rem; background: linear-gradient(135deg, #6c5ce7, #00cec9); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 1rem; transition: transform 0.3s, box-shadow 0.3s; }
+        .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(108,92,231,0.4); }
+
+        /* Sections */
+        .section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+        .section-title { font-family: 'Orbitron', sans-serif; font-size: 2rem; text-align: center; margin-bottom: 1rem; background: linear-gradient(135deg, #6c5ce7, #00cec9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .section-desc { text-align: center; color: #666; margin-bottom: 3rem; }
+
+        /* Cards */
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 2rem; transition: transform 0.3s, border-color 0.3s; }
+        .card:hover { transform: translateY(-4px); border-color: rgba(108,92,231,0.3); }
+        .card-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+        .card h3 { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: #fff; margin-bottom: 0.5rem; }
+        .card p { color: #888; font-size: 0.9rem; line-height: 1.6; }
+
+        /* Stats */
+        .stats { display: flex; justify-content: center; gap: 4rem; padding: 3rem 0; flex-wrap: wrap; }
+        .stat { text-align: center; }
+        .stat-num { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 700; color: #fff; }
+        .stat-label { color: #666; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 0.3rem; }
+
+        /* Footer */
+        footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 2rem; text-align: center; color: #444; font-size: 0.8rem; }
+        footer a { color: #6c5ce7; text-decoration: none; }
+
+        /* Glow effect */
+        .glow { box-shadow: 0 0 40px rgba(108,92,231,0.1); }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .nav-links { display: none; }
+            .stats { gap: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">NEXUS</div>
+        <ul class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#stats">Stats</a>
+            <a href="#about">About</a>
+        </ul>
+        <button class="nav-btn">Launch App</button>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>THE FUTURE IS NOW</h1>
+            <p>Build something extraordinary with cutting-edge technology. A platform designed for the next generation of creators.</p>
+            <a href="#features" class="hero-btn">Explore</a>
+        </div>
+    </section>
+
+    <section class="section" id="stats">
+        <div class="stats">
+            <div class="stat"><div class="stat-num">10K+</div><div class="stat-label">Users</div></div>
+            <div class="stat"><div class="stat-num">99.9%</div><div class="stat-label">Uptime</div></div>
+            <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Features</div></div>
+            <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Support</div></div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <h2 class="section-title">Features</h2>
+        <p class="section-desc">Everything you need to build the future</p>
+        <div class="card-grid">
+            <div class="card glow">
+                <div class="card-icon">&#9889;</div>
+                <h3>Lightning Fast</h3>
+                <p>Optimized for speed with sub-millisecond response times and global edge deployment.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">&#128274;</div>
+                <h3>Secure by Default</h3>
+                <p>End-to-end encryption, zero-trust architecture, and automated threat detection.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">&#127759;</div>
+                <h3>Global Scale</h3>
+                <p>Deploy to 200+ regions worldwide with automatic load balancing and failover.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="about">
+        <h2 class="section-title">About</h2>
+        <p class="section-desc">We're building the tools of tomorrow, today. Our mission is to make advanced technology accessible to everyone.</p>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 NEXUS. All rights reserved. | <a href="#">Privacy</a> | <a href="#">Terms</a></p>
+    </footer>
+</body>
+</html>

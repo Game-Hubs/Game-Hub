@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse the full Roblox API: services, classes, methods and properties with search. Free Roblox API reference for Lua developers.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox API Explorer — Browse Services, Classes & Methods | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .api-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 2rem 3rem;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            color: #888;
+            font-size: 1.05rem;
+            margin-bottom: 1.5rem;
+        }
+        .api-search-bar {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        .api-search {
+            width: 100%;
+            padding: 0.8rem 1.2rem 0.8rem 2.8rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .api-search:focus { border-color: rgba(108,92,231,0.5); }
+        .api-search::placeholder { color: #555; }
+        .api-search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #555;
+            font-size: 1rem;
+        }
+        .api-stats {
+            font-size: 0.82rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        .api-stats span { color: #00cec9; font-weight: 600; }
+        .api-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        .api-filter {
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            color: #888;
+            font-size: 0.8rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .api-filter:hover { border-color: rgba(108,92,231,0.4); color: #ccc; }
+        .api-filter.active {
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        /* API entries */
+        .api-service-group {
+            margin-bottom: 1.5rem;
+        }
+        .api-service-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #6c5ce7;
+            margin-bottom: 0.6rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid rgba(108,92,231,0.2);
+        }
+        .api-entry {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        .api-entry:hover { border-color: rgba(108,92,231,0.3); }
+        .api-entry-header {
+            display: flex;
+            align-items: center;
+            padding: 0.7rem 1rem;
+            gap: 0.8rem;
+        }
+        .api-entry-type {
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+        .type-method { background: rgba(108,92,231,0.2); color: #6c5ce7; }
+        .type-property { background: rgba(0,206,201,0.2); color: #00cec9; }
+        .type-event { background: rgba(225,112,85,0.2); color: #e17055; }
+        .api-entry-name {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #e0e0e0;
+        }
+        .api-entry-desc {
+            font-size: 0.82rem;
+            color: #888;
+            margin-left: auto;
+            text-align: right;
+            flex-shrink: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .api-entry-expand {
+            color: #555;
+            font-size: 0.8rem;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+        .api-entry.open .api-entry-expand { transform: rotate(90deg); }
+
+        .api-entry-details {
+            display: none;
+            padding: 0 1rem 1rem;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .api-entry.open .api-entry-details { display: block; }
+        .api-detail-row {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.3rem 0;
+            font-size: 0.82rem;
+        }
+        .api-detail-label {
+            color: #666;
+            min-width: 80px;
+            font-weight: 600;
+        }
+        .api-detail-value { color: #ccc; }
+        .api-detail-value code {
+            font-family: 'Courier New', monospace;
+            background: rgba(108,92,231,0.1);
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+        .api-code-example {
+            margin-top: 0.6rem;
+            background: rgba(0,0,0,0.4);
+            border-radius: 6px;
+            padding: 0.7rem 0.9rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #ccc;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-x: auto;
+            position: relative;
+            cursor: pointer;
+        }
+        .api-code-example:hover::after {
+            content: 'Click to copy';
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 0.65rem;
+            color: #6c5ce7;
+            font-family: 'Inter', sans-serif;
+        }
+        .api-hidden { display: none !important; }
+        .copy-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .copy-toast.show { opacity: 1; transform: translateY(0); }
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+            font-size: 1rem;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .api-entry-desc { display: none; }
+            .api-entry-header { flex-wrap: wrap; }
+        }
+
+        /* Light theme overrides */
+        [data-theme="light"] .api-search {
+            background: #f8f8fa;
+            border-color: rgba(0,0,0,0.12);
+            color: #1a1a2e;
+        }
+        [data-theme="light"] .api-search:focus { background: #fff; border-color: rgba(108,92,231,0.5); }
+        [data-theme="light"] .api-search::placeholder { color: #999; }
+        [data-theme="light"] .api-filter {
+            background: rgba(0,0,0,0.03);
+            border-color: rgba(0,0,0,0.1);
+            color: #666;
+        }
+        [data-theme="light"] .api-entry {
+            background: #fff;
+            border-color: rgba(0,0,0,0.08);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+        }
+        [data-theme="light"] .api-entry:hover { border-color: rgba(108,92,231,0.3); }
+        [data-theme="light"] .api-entry-name { color: #1a1a2e; }
+        [data-theme="light"] .api-entry-desc { color: #777; }
+        [data-theme="light"] .api-entry-details { border-top-color: rgba(0,0,0,0.06); }
+        [data-theme="light"] .api-detail-label { color: #888; }
+        [data-theme="light"] .api-detail-value { color: #333; }
+        [data-theme="light"] .api-code-example { background: #f0f0f4; color: #333; }
+        [data-theme="light"] .api-service-title { border-bottom-color: rgba(108,92,231,0.15); }
+        [data-theme="light"] .api-stats { color: #888; }
+        [data-theme="light"] .section-subtitle { color: #777; }
+    </style>
+    <meta property="og:title" content="Roblox API Explorer — Browse Services, Classes & Methods | Game-Hub">
+    <meta property="og:description" content="Browse the full Roblox API: services, classes, methods and properties with search. Free Roblox API reference for Lua developers.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/api-explorer.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox API Explorer — Browse Services, Classes & Methods | Game-Hub">
+    <meta name="twitter:description" content="Browse the full Roblox API: services, classes, methods and properties with search. Free Roblox API reference for Lua developers.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="api-container">
+        <h1 class="section-title">Roblox API Explorer</h1>
+        <p class="section-subtitle">Interactive searchable reference for commonly used Roblox APIs. Click any entry to expand details and code examples.</p>
+
+        <div class="api-search-bar">
+            <span class="api-search-icon">&#128269;</span>
+            <input type="text" class="api-search" id="apiSearch" placeholder="Search APIs by name, service, or description..." oninput="filterAPIs()">
+        </div>
+
+        <div class="api-stats">Showing <span id="visibleCount">0</span> of <span id="totalCount">0</span> API entries</div>
+
+        <div class="api-filters" id="apiFilters"></div>
+
+        <div id="apiContent"></div>
+
+        <div class="no-results" id="noResults">No API entries match your search.</div>
+    </div>
+
+    <div class="copy-toast" id="copyToast">Copied to clipboard</div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/cheatsheet.html">Cheat Sheet</a>
+                <a href="/formatter.html">Formatter</a>
+                <a href="/docs.html">Docs</a>
+                <a href="/learn.html">Learn</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    // API data: 30+ entries organized by service
+    var API_DATA = [
+        // Players
+        {
+            service: 'Players',
+            name: 'PlayerAdded',
+            type: 'event',
+            description: 'Fires when a player joins the game',
+            params: 'player: Player',
+            returns: 'RBXScriptSignal',
+            example: 'local Players = game:GetService("Players")\n\nPlayers.PlayerAdded:Connect(function(player)\n    print(player.Name .. " has joined the game")\nend)'
+        },
+        {
+            service: 'Players',
+            name: 'PlayerRemoving',
+            type: 'event',
+            description: 'Fires when a player is about to leave the game',
+            params: 'player: Player',
+            returns: 'RBXScriptSignal',
+            example: 'Players.PlayerRemoving:Connect(function(player)\n    -- Save player data before they leave\n    saveData(player)\n    print(player.Name .. " is leaving")\nend)'
+        },
+        {
+            service: 'Players',
+            name: 'GetPlayers',
+            type: 'method',
+            description: 'Returns an array of all currently connected players',
+            params: 'none',
+            returns: '{Player}',
+            example: 'local allPlayers = Players:GetPlayers()\nfor _, player in ipairs(allPlayers) do\n    print(player.Name)\nend'
+        },
+        {
+            service: 'Players',
+            name: 'GetPlayerFromCharacter',
+            type: 'method',
+            description: 'Returns the Player associated with a character model',
+            params: 'character: Model',
+            returns: 'Player?',
+            example: 'part.Touched:Connect(function(hit)\n    local player = Players:GetPlayerFromCharacter(hit.Parent)\n    if player then\n        print(player.Name .. " touched the part")\n    end\nend)'
+        },
+        {
+            service: 'Players',
+            name: 'LocalPlayer',
+            type: 'property',
+            description: 'The Player object for the local client (client-side only)',
+            params: 'n/a',
+            returns: 'Player',
+            example: '-- LocalScript only\nlocal player = Players.LocalPlayer\nlocal character = player.Character or player.CharacterAdded:Wait()\nprint("You are: " .. player.Name)'
+        },
+
+        // Workspace
+        {
+            service: 'Workspace',
+            name: 'FindFirstChild',
+            type: 'method',
+            description: 'Finds the first child with the given name',
+            params: 'name: string, recursive?: boolean',
+            returns: 'Instance?',
+            example: 'local part = workspace:FindFirstChild("SpawnPart")\nif part then\n    print("Found at", part.Position)\nend\n\n-- Recursive search:\nlocal deep = workspace:FindFirstChild("HiddenGem", true)'
+        },
+        {
+            service: 'Workspace',
+            name: 'GetChildren',
+            type: 'method',
+            description: 'Returns an array of all direct children',
+            params: 'none',
+            returns: '{Instance}',
+            example: 'for _, child in ipairs(workspace:GetChildren()) do\n    if child:IsA("BasePart") then\n        child.Anchored = true\n    end\nend'
+        },
+        {
+            service: 'Workspace',
+            name: 'GetDescendants',
+            type: 'method',
+            description: 'Returns an array of all descendants recursively',
+            params: 'none',
+            returns: '{Instance}',
+            example: 'local partCount = 0\nfor _, desc in ipairs(workspace:GetDescendants()) do\n    if desc:IsA("BasePart") then\n        partCount += 1\n    end\nend\nprint("Total parts:", partCount)'
+        },
+        {
+            service: 'Workspace',
+            name: 'Raycast',
+            type: 'method',
+            description: 'Casts a ray and returns the first hit result',
+            params: 'origin: Vector3, direction: Vector3, params?: RaycastParams',
+            returns: 'RaycastResult?',
+            example: 'local origin = Vector3.new(0, 50, 0)\nlocal direction = Vector3.new(0, -100, 0)\n\nlocal result = workspace:Raycast(origin, direction)\nif result then\n    print("Hit:", result.Instance.Name)\n    print("Position:", result.Position)\n    print("Normal:", result.Normal)\nend'
+        },
+        {
+            service: 'Workspace',
+            name: 'Gravity',
+            type: 'property',
+            description: 'The gravitational acceleration applied to falling objects',
+            params: 'n/a',
+            returns: 'number (default 196.2)',
+            example: '-- Normal gravity\nworkspace.Gravity = 196.2\n\n-- Moon gravity\nworkspace.Gravity = 40\n\n-- Zero gravity\nworkspace.Gravity = 0'
+        },
+
+        // TweenService
+        {
+            service: 'TweenService',
+            name: 'Create',
+            type: 'method',
+            description: 'Creates a new Tween for animating properties of an instance',
+            params: 'instance: Instance, tweenInfo: TweenInfo, goals: {[string]: any}',
+            returns: 'Tween',
+            example: 'local TS = game:GetService("TweenService")\n\nlocal info = TweenInfo.new(\n    1,                         -- duration\n    Enum.EasingStyle.Quad,     -- easing style\n    Enum.EasingDirection.Out   -- easing direction\n)\n\nlocal tween = TS:Create(part, info, {\n    Position = Vector3.new(0, 20, 0),\n    Transparency = 0.5,\n})\n\ntween:Play()\ntween.Completed:Wait()\nprint("Tween finished")'
+        },
+        {
+            service: 'TweenService',
+            name: 'GetValue',
+            type: 'method',
+            description: 'Returns the interpolated value for a given alpha using easing',
+            params: 'alpha: number, easingStyle: EasingStyle, easingDirection: EasingDirection',
+            returns: 'number',
+            example: 'local TS = game:GetService("TweenService")\n\nlocal value = TS:GetValue(\n    0.5,\n    Enum.EasingStyle.Quad,\n    Enum.EasingDirection.Out\n)\nprint(value)  -- approximately 0.75'
+        },
+
+        // DataStoreService
+        {
+            service: 'DataStoreService',
+            name: 'GetDataStore',
+            type: 'method',
+            description: 'Returns a DataStore with the given name',
+            params: 'name: string, scope?: string',
+            returns: 'DataStore',
+            example: 'local DSS = game:GetService("DataStoreService")\nlocal playerStore = DSS:GetDataStore("PlayerData")\nlocal settingsStore = DSS:GetDataStore("Settings")'
+        },
+        {
+            service: 'DataStoreService',
+            name: 'GetAsync',
+            type: 'method',
+            description: 'Retrieves the value of a key from a DataStore',
+            params: 'key: string',
+            returns: 'any',
+            example: 'local success, data = pcall(function()\n    return playerStore:GetAsync("Player_" .. player.UserId)\nend)\n\nif success and data then\n    print("Coins:", data.Coins)\n    print("Level:", data.Level)\nelse\n    warn("Failed to load data")\nend'
+        },
+        {
+            service: 'DataStoreService',
+            name: 'SetAsync',
+            type: 'method',
+            description: 'Sets the value of a key in a DataStore',
+            params: 'key: string, value: any',
+            returns: 'void',
+            example: 'local success, err = pcall(function()\n    playerStore:SetAsync("Player_" .. player.UserId, {\n        Coins = 500,\n        Level = 10,\n        Inventory = {"Sword", "Shield"},\n    })\nend)\n\nif not success then\n    warn("Save failed:", err)\nend'
+        },
+        {
+            service: 'DataStoreService',
+            name: 'UpdateAsync',
+            type: 'method',
+            description: 'Atomically updates a key by calling a transform function',
+            params: 'key: string, transformFunction: (old: any) -> any',
+            returns: 'any',
+            example: 'playerStore:UpdateAsync("Player_" .. player.UserId, function(oldData)\n    oldData = oldData or { Coins = 0 }\n    oldData.Coins += 100\n    return oldData\nend)'
+        },
+
+        // ReplicatedStorage
+        {
+            service: 'ReplicatedStorage',
+            name: 'WaitForChild',
+            type: 'method',
+            description: 'Yields until a child with the given name exists, then returns it',
+            params: 'name: string, timeOut?: number',
+            returns: 'Instance',
+            example: 'local RS = game:GetService("ReplicatedStorage")\n\nlocal remoteEvent = RS:WaitForChild("GameEvent")\nlocal module = require(RS:WaitForChild("GameConfig"))'
+        },
+        {
+            service: 'ReplicatedStorage',
+            name: 'FindFirstChildOfClass',
+            type: 'method',
+            description: 'Finds the first child that is of the specified class',
+            params: 'className: string',
+            returns: 'Instance?',
+            example: 'local RS = game:GetService("ReplicatedStorage")\n\nlocal folder = RS:FindFirstChildOfClass("Folder")\nif folder then\n    print("Found folder:", folder.Name)\nend'
+        },
+
+        // ServerScriptService
+        {
+            service: 'ServerScriptService',
+            name: 'GetDescendants',
+            type: 'method',
+            description: 'Returns all descendants; only accessible from server scripts',
+            params: 'none',
+            returns: '{Instance}',
+            example: 'local SSS = game:GetService("ServerScriptService")\n\nlocal scripts = {}\nfor _, desc in ipairs(SSS:GetDescendants()) do\n    if desc:IsA("Script") or desc:IsA("ModuleScript") then\n        table.insert(scripts, desc.Name)\n    end\nend\nprint("Server scripts:", #scripts)'
+        },
+
+        // UserInputService
+        {
+            service: 'UserInputService',
+            name: 'InputBegan',
+            type: 'event',
+            description: 'Fires when the user begins pressing a key or button',
+            params: 'input: InputObject, gameProcessedEvent: boolean',
+            returns: 'RBXScriptSignal',
+            example: 'local UIS = game:GetService("UserInputService")\n\nUIS.InputBegan:Connect(function(input, gameProcessed)\n    if gameProcessed then return end\n\n    if input.KeyCode == Enum.KeyCode.E then\n        print("E key pressed - interact!")\n    elseif input.KeyCode == Enum.KeyCode.Space then\n        print("Jump!")\n    end\nend)'
+        },
+        {
+            service: 'UserInputService',
+            name: 'InputEnded',
+            type: 'event',
+            description: 'Fires when the user stops pressing a key or button',
+            params: 'input: InputObject, gameProcessedEvent: boolean',
+            returns: 'RBXScriptSignal',
+            example: 'UIS.InputEnded:Connect(function(input, gameProcessed)\n    if input.KeyCode == Enum.KeyCode.LeftShift then\n        -- Stop sprinting\n        humanoid.WalkSpeed = 16\n    end\nend)'
+        },
+        {
+            service: 'UserInputService',
+            name: 'GetMouseLocation',
+            type: 'method',
+            description: 'Returns the current position of the mouse on screen',
+            params: 'none',
+            returns: 'Vector2',
+            example: 'local mousePos = UIS:GetMouseLocation()\nprint("Mouse at:", mousePos.X, mousePos.Y)'
+        },
+        {
+            service: 'UserInputService',
+            name: 'TouchEnabled',
+            type: 'property',
+            description: 'Whether the device has a touchscreen (mobile detection)',
+            params: 'n/a',
+            returns: 'boolean',
+            example: 'if UIS.TouchEnabled then\n    print("Mobile device detected")\n    -- Show mobile UI controls\n    mobileGui.Enabled = true\nelse\n    print("Desktop device")\nend'
+        },
+
+        // RunService
+        {
+            service: 'RunService',
+            name: 'Heartbeat',
+            type: 'event',
+            description: 'Fires every frame after physics simulation (main game loop)',
+            params: 'deltaTime: number',
+            returns: 'RBXScriptSignal',
+            example: 'local RunService = game:GetService("RunService")\n\nRunService.Heartbeat:Connect(function(dt)\n    -- Runs every frame\n    -- dt is time since last frame in seconds\n    local fps = math.round(1 / dt)\nend)'
+        },
+        {
+            service: 'RunService',
+            name: 'Stepped',
+            type: 'event',
+            description: 'Fires every frame before physics simulation',
+            params: 'time: number, deltaTime: number',
+            returns: 'RBXScriptSignal',
+            example: 'RunService.Stepped:Connect(function(time, dt)\n    -- Runs before physics each frame\n    -- Use for physics-related updates\n    part.Velocity = Vector3.new(0, 10, 0)\nend)'
+        },
+        {
+            service: 'RunService',
+            name: 'RenderStepped',
+            type: 'event',
+            description: 'Fires every frame before rendering (client only)',
+            params: 'deltaTime: number',
+            returns: 'RBXScriptSignal',
+            example: '-- LocalScript only\nRunService.RenderStepped:Connect(function(dt)\n    -- Update camera, UI, visual effects\n    local camera = workspace.CurrentCamera\n    camera.CFrame = CFrame.new(camPos, lookAt)\nend)'
+        },
+        {
+            service: 'RunService',
+            name: 'IsServer',
+            type: 'method',
+            description: 'Returns true if the code is running on the server',
+            params: 'none',
+            returns: 'boolean',
+            example: 'if RunService:IsServer() then\n    print("Running on server")\nelse\n    print("Running on client")\nend'
+        },
+
+        // Debris
+        {
+            service: 'Debris',
+            name: 'AddItem',
+            type: 'method',
+            description: 'Schedules an instance to be destroyed after a delay',
+            params: 'item: Instance, lifetime?: number',
+            returns: 'void',
+            example: 'local Debris = game:GetService("Debris")\n\n-- Create a temporary effect\nlocal explosion = Instance.new("Part")\nexplosion.Size = Vector3.new(4, 4, 4)\nexplosion.Position = Vector3.new(0, 10, 0)\nexplosion.Parent = workspace\n\n-- Auto-destroy after 3 seconds\nDebris:AddItem(explosion, 3)'
+        },
+
+        // HttpService
+        {
+            service: 'HttpService',
+            name: 'JSONEncode',
+            type: 'method',
+            description: 'Converts a Lua table to a JSON string',
+            params: 'input: table',
+            returns: 'string',
+            example: 'local HTTP = game:GetService("HttpService")\n\nlocal data = {\n    name = "Steve",\n    score = 1500,\n    items = {"Sword", "Shield"},\n}\n\nlocal json = HTTP:JSONEncode(data)\nprint(json)\n-- {"name":"Steve","score":1500,"items":["Sword","Shield"]}'
+        },
+        {
+            service: 'HttpService',
+            name: 'JSONDecode',
+            type: 'method',
+            description: 'Converts a JSON string to a Lua table',
+            params: 'input: string',
+            returns: 'table',
+            example: 'local json = \'{"name":"Steve","score":1500}\'\nlocal data = HTTP:JSONDecode(json)\nprint(data.name)   -- Steve\nprint(data.score)  -- 1500'
+        },
+        {
+            service: 'HttpService',
+            name: 'GenerateGUID',
+            type: 'method',
+            description: 'Generates a unique identifier string (UUID)',
+            params: 'wrapInCurlyBraces?: boolean',
+            returns: 'string',
+            example: 'local id = HTTP:GenerateGUID(false)\nprint(id) -- e.g. "a1b2c3d4-e5f6-7890-abcd-ef1234567890"'
+        },
+        {
+            service: 'HttpService',
+            name: 'RequestAsync',
+            type: 'method',
+            description: 'Sends an HTTP request (must enable HTTP requests in game settings)',
+            params: 'requestOptions: table',
+            returns: 'table (response)',
+            example: 'local response = HTTP:RequestAsync({\n    Url = "https://api.example.com/data",\n    Method = "GET",\n    Headers = {\n        ["Content-Type"] = "application/json",\n    },\n})\n\nif response.Success then\n    local data = HTTP:JSONDecode(response.Body)\n    print(data)\nend'
+        }
+    ];
+
+    var activeServiceFilter = 'all';
+
+    function init() {
+        document.getElementById('totalCount').textContent = API_DATA.length;
+
+        // Build service filters
+        var services = [];
+        for (var i = 0; i < API_DATA.length; i++) {
+            if (services.indexOf(API_DATA[i].service) === -1) {
+                services.push(API_DATA[i].service);
+            }
+        }
+
+        var filtersHTML = '<button class="api-filter active" data-service="all" onclick="setServiceFilter(\'all\', this)">All</button>';
+        for (var s = 0; s < services.length; s++) {
+            filtersHTML += '<button class="api-filter" data-service="' + services[s] + '" onclick="setServiceFilter(\'' + services[s] + '\', this)">' + services[s] + '</button>';
+        }
+        document.getElementById('apiFilters').innerHTML = filtersHTML;
+
+        renderAPIs();
+    }
+
+    function renderAPIs() {
+        var content = document.getElementById('apiContent');
+        content.innerHTML = '';
+
+        // Group by service
+        var grouped = {};
+        for (var i = 0; i < API_DATA.length; i++) {
+            var entry = API_DATA[i];
+            if (!grouped[entry.service]) grouped[entry.service] = [];
+            grouped[entry.service].push(entry);
+        }
+
+        for (var service in grouped) {
+            var group = document.createElement('div');
+            group.className = 'api-service-group';
+            group.setAttribute('data-service', service);
+
+            var title = document.createElement('div');
+            title.className = 'api-service-title';
+            title.textContent = service;
+            group.appendChild(title);
+
+            var entries = grouped[service];
+            for (var j = 0; j < entries.length; j++) {
+                var e = entries[j];
+                var card = document.createElement('div');
+                card.className = 'api-entry';
+                card.setAttribute('data-search', (e.service + ' ' + e.name + ' ' + e.description + ' ' + e.type).toLowerCase());
+                card.setAttribute('data-service', e.service);
+
+                var typeClass = 'type-' + e.type;
+
+                card.innerHTML =
+                    '<div class="api-entry-header" onclick="toggleEntry(this.parentElement)">' +
+                        '<span class="api-entry-type ' + typeClass + '">' + e.type + '</span>' +
+                        '<span class="api-entry-name">' + e.service + ':' + e.name + '</span>' +
+                        '<span class="api-entry-desc">' + e.description + '</span>' +
+                        '<span class="api-entry-expand">&#9654;</span>' +
+                    '</div>' +
+                    '<div class="api-entry-details">' +
+                        '<div class="api-detail-row">' +
+                            '<span class="api-detail-label">Type</span>' +
+                            '<span class="api-detail-value"><code>' + e.type + '</code></span>' +
+                        '</div>' +
+                        '<div class="api-detail-row">' +
+                            '<span class="api-detail-label">Parameters</span>' +
+                            '<span class="api-detail-value"><code>' + e.params + '</code></span>' +
+                        '</div>' +
+                        '<div class="api-detail-row">' +
+                            '<span class="api-detail-label">Returns</span>' +
+                            '<span class="api-detail-value"><code>' + e.returns + '</code></span>' +
+                        '</div>' +
+                        '<div class="api-detail-row">' +
+                            '<span class="api-detail-label">Description</span>' +
+                            '<span class="api-detail-value">' + e.description + '</span>' +
+                        '</div>' +
+                        '<div class="api-code-example" onclick="copyText(this.textContent); showToast(\'Code copied\')">' + escapeHTML(e.example) + '</div>' +
+                    '</div>';
+
+                group.appendChild(card);
+            }
+
+            content.appendChild(group);
+        }
+
+        updateCount();
+    }
+
+    function escapeHTML(str) {
+        var div = document.createElement('div');
+        div.appendChild(document.createTextNode(str));
+        return div.innerHTML;
+    }
+
+    function toggleEntry(el) {
+        el.classList.toggle('open');
+    }
+
+    function setServiceFilter(service, btn) {
+        activeServiceFilter = service;
+        document.querySelectorAll('.api-filter').forEach(function(f) { f.classList.remove('active'); });
+        btn.classList.add('active');
+        filterAPIs();
+    }
+
+    function filterAPIs() {
+        var query = document.getElementById('apiSearch').value.toLowerCase().trim();
+
+        var groups = document.querySelectorAll('.api-service-group');
+        var totalVisible = 0;
+
+        groups.forEach(function(group) {
+            var service = group.getAttribute('data-service');
+            var serviceMatch = (activeServiceFilter === 'all' || service === activeServiceFilter);
+
+            if (!serviceMatch) {
+                group.classList.add('api-hidden');
+                return;
+            }
+
+            var entries = group.querySelectorAll('.api-entry');
+            var anyVisible = false;
+
+            entries.forEach(function(entry) {
+                var searchText = entry.getAttribute('data-search');
+                if (!query || searchText.indexOf(query) !== -1) {
+                    entry.classList.remove('api-hidden');
+                    anyVisible = true;
+                    totalVisible++;
+                } else {
+                    entry.classList.add('api-hidden');
+                }
+            });
+
+            if (anyVisible) {
+                group.classList.remove('api-hidden');
+            } else {
+                group.classList.add('api-hidden');
+            }
+        });
+
+        document.getElementById('visibleCount').textContent = totalVisible;
+        document.getElementById('noResults').style.display = totalVisible === 0 ? 'block' : 'none';
+    }
+
+    function updateCount() {
+        var visible = document.querySelectorAll('.api-entry:not(.api-hidden)').length;
+        document.getElementById('visibleCount').textContent = visible;
+    }
+
+    function showToast(msg) {
+        var toast = document.getElementById('copyToast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 2000);
+    }
+
+    init();
+    </script>
+</body>
+</html>

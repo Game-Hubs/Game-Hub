@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Template</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #111; color: #eee; }
+
+        /* Hero */
+        .hero { min-height: 100vh; display: flex; align-items: center; padding: 4rem 2rem; max-width: 900px; margin: 0 auto; }
+        .hero-text h1 { font-size: 3.5rem; font-weight: 700; line-height: 1.1; margin-bottom: 1rem; }
+        .hero-text h1 span { color: #6c5ce7; }
+        .hero-text p { font-size: 1.2rem; color: #888; line-height: 1.7; max-width: 550px; margin-bottom: 2rem; }
+        .hero-links { display: flex; gap: 1rem; }
+        .hero-links a { padding: 0.7rem 1.8rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: all 0.3s; }
+        .btn-primary { background: #6c5ce7; color: white; }
+        .btn-primary:hover { background: #5a4bd1; }
+        .btn-outline { border: 1px solid #444; color: #ccc; }
+        .btn-outline:hover { border-color: #6c5ce7; color: #fff; }
+
+        /* Section */
+        .section { padding: 5rem 2rem; max-width: 900px; margin: 0 auto; }
+        .section-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px; color: #6c5ce7; font-weight: 600; margin-bottom: 0.5rem; }
+        .section h2 { font-size: 2rem; margin-bottom: 2rem; }
+
+        /* Projects */
+        .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .project { background: #1a1a1a; border: 1px solid #222; border-radius: 12px; overflow: hidden; transition: transform 0.3s, border-color 0.3s; }
+        .project:hover { transform: translateY(-4px); border-color: #6c5ce7; }
+        .project-img { height: 180px; background: linear-gradient(135deg, #1a1a2e, #2d2d44); display: flex; align-items: center; justify-content: center; color: #555; font-size: 0.9rem; }
+        .project-info { padding: 1.2rem; }
+        .project-info h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+        .project-info p { color: #888; font-size: 0.85rem; line-height: 1.5; margin-bottom: 0.8rem; }
+        .project-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+        .project-tag { background: rgba(108,92,231,0.12); color: #a29bfe; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+
+        /* Skills */
+        .skill-list { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+        .skill { background: #1a1a1a; border: 1px solid #222; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; color: #ccc; transition: border-color 0.2s; }
+        .skill:hover { border-color: #6c5ce7; }
+
+        /* Contact */
+        .contact-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+        .contact-links a { color: #6c5ce7; text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: color 0.2s; }
+        .contact-links a:hover { color: #a29bfe; }
+
+        /* Footer */
+        footer { text-align: center; padding: 2rem; color: #444; font-size: 0.8rem; border-top: 1px solid #222; }
+
+        @media (max-width: 600px) {
+            .hero-text h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Hi, I'm <span>Your Name</span></h1>
+            <p>I'm a developer and designer who builds clean, modern web experiences. Currently focused on creating tools for the Roblox community.</p>
+            <div class="hero-links">
+                <a href="#projects" class="btn-primary">View Work</a>
+                <a href="#contact" class="btn-outline">Contact Me</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="projects">
+        <div class="section-label">Portfolio</div>
+        <h2>Projects</h2>
+        <div class="project-grid">
+            <div class="project">
+                <div class="project-img">Project Screenshot</div>
+                <div class="project-info">
+                    <h3>Game Hub Website</h3>
+                    <p>A gaming community platform with tools, events, docs, and a visual GUI designer.</p>
+                    <div class="project-tags">
+                        <span class="project-tag">HTML</span>
+                        <span class="project-tag">CSS</span>
+                        <span class="project-tag">JavaScript</span>
+                        <span class="project-tag">Node.js</span>
+                    </div>
+                </div>
+            </div>
+            <div class="project">
+                <div class="project-img">Project Screenshot</div>
+                <div class="project-info">
+                    <h3>Roblox Game</h3>
+                    <p>A multiplayer combat game with custom inventory, shop, and leaderboard systems.</p>
+                    <div class="project-tags">
+                        <span class="project-tag">Lua</span>
+                        <span class="project-tag">Roblox</span>
+                        <span class="project-tag">Game Design</span>
+                    </div>
+                </div>
+            </div>
+            <div class="project">
+                <div class="project-img">Project Screenshot</div>
+                <div class="project-info">
+                    <h3>Another Project</h3>
+                    <p>Describe what you built, what problem it solves, and what you learned.</p>
+                    <div class="project-tags">
+                        <span class="project-tag">React</span>
+                        <span class="project-tag">API</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="skills">
+        <div class="section-label">Skills</div>
+        <h2>What I Use</h2>
+        <div class="skill-list">
+            <span class="skill">HTML / CSS</span>
+            <span class="skill">JavaScript</span>
+            <span class="skill">Node.js</span>
+            <span class="skill">Lua</span>
+            <span class="skill">Roblox Studio</span>
+            <span class="skill">Git</span>
+            <span class="skill">VS Code</span>
+            <span class="skill">Claude Code</span>
+            <span class="skill">Figma</span>
+        </div>
+    </section>
+
+    <section class="section" id="contact">
+        <div class="section-label">Contact</div>
+        <h2>Get In Touch</h2>
+        <p style="color:#888; margin-bottom:1.5rem; line-height:1.7;">I'm always open to new projects and opportunities. Feel free to reach out!</p>
+        <div class="contact-links">
+            <a href="#">GitHub</a>
+            <a href="#">Twitter</a>
+            <a href="#">Discord</a>
+            <a href="mailto:you@example.com">Email</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Your Name. Built with love and code.</p>
+    </footer>
+</body>
+</html>

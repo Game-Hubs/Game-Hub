@@ -1,0 +1,3288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A growing library of free Roblox Luau script snippets you can copy and paste into Studio. CFrame, datastore, UI, services and more.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Luau Script Snippets — Free Copy-Paste Lua Code | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .snippets-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 2rem 3rem;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            color: #888;
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Search & Filters */
+        .snippets-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .search-bar {
+            position: relative;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 0.8rem 1.2rem 0.8rem 2.8rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        .search-bar input:focus {
+            border-color: rgba(108,92,231,0.5);
+        }
+        .search-bar input::placeholder { color: #555; }
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #555;
+            font-size: 1rem;
+            pointer-events: none;
+        }
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .filter-tab {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            color: #888;
+            font-size: 0.82rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+        .filter-tab:hover {
+            border-color: rgba(108,92,231,0.4);
+            color: #a29bfe;
+        }
+        .filter-tab.active {
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            border-color: transparent;
+            color: #fff;
+            font-weight: 600;
+        }
+        .snippet-count {
+            color: #555;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Grid */
+        .snippets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        /* Card */
+        .snippet-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+        .snippet-card:hover {
+            border-color: rgba(108,92,231,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(108,92,231,0.1);
+        }
+        .snippet-card.expanded {
+            grid-column: 1 / -1;
+        }
+        .snippet-header {
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.8rem;
+        }
+        .snippet-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .snippet-title {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.3rem;
+        }
+        .snippet-desc {
+            color: #777;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .snippet-card.expanded .snippet-desc {
+            white-space: normal;
+        }
+        .snippet-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        .category-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .badge-basics { background: rgba(108,92,231,0.15); color: #a29bfe; }
+        .badge-ui { background: rgba(0,206,201,0.15); color: #00cec9; }
+        .badge-combat { background: rgba(225,112,85,0.15); color: #e17055; }
+        .badge-data { background: rgba(253,203,110,0.15); color: #fdcb6e; }
+        .badge-movement { background: rgba(0,184,148,0.15); color: #00b894; }
+        .badge-effects { background: rgba(162,155,254,0.15); color: #a29bfe; }
+        .badge-economy { background: rgba(255,159,67,0.15); color: #ff9f43; }
+        .badge-utility { background: rgba(116,185,255,0.15); color: #74b9ff; }
+
+        .copy-btn-small {
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: #888;
+            font-size: 0.72rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .copy-btn-small:hover {
+            background: rgba(108,92,231,0.15);
+            border-color: rgba(108,92,231,0.3);
+            color: #a29bfe;
+        }
+        .copy-btn-small.copied {
+            background: rgba(0,184,148,0.15);
+            border-color: rgba(0,184,148,0.3);
+            color: #00b894;
+        }
+
+        /* Expanded Details */
+        .snippet-details {
+            display: none;
+            padding: 0 1.2rem 1.2rem;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .snippet-card.expanded .snippet-details {
+            display: block;
+        }
+        .code-container {
+            position: relative;
+            margin-top: 0.8rem;
+        }
+        .code-block {
+            background: #12121f;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            color: #c0c0d0;
+            overflow-x: auto;
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.08);
+            color: #888;
+            font-size: 0.72rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .code-copy-btn:hover {
+            background: rgba(108,92,231,0.2);
+            color: #a29bfe;
+            border-color: rgba(108,92,231,0.4);
+        }
+        .code-copy-btn.copied {
+            background: rgba(0,184,148,0.2);
+            color: #00b894;
+            border-color: rgba(0,184,148,0.4);
+        }
+        .snippet-meta {
+            margin-top: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .meta-item {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+        .meta-label {
+            color: #6c5ce7;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .meta-value {
+            color: #888;
+        }
+
+        /* Syntax Highlights */
+        .code-block .kw { color: #c792ea; }
+        .code-block .fn { color: #82aaff; }
+        .code-block .str { color: #c3e88d; }
+        .code-block .num { color: #f78c6c; }
+        .code-block .cm { color: #546e7a; }
+        .code-block .op { color: #89ddff; }
+        .code-block .var { color: #ffcb6b; }
+        .code-block .bi { color: #80cbc4; }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #555;
+        }
+        .no-results-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .snippets-container { padding: 5rem 1rem 2rem; }
+            .section-title { font-size: 1.6rem; }
+            .snippets-grid { grid-template-columns: 1fr; }
+            .filter-tabs { gap: 0.4rem; }
+            .filter-tab { padding: 0.35rem 0.8rem; font-size: 0.78rem; }
+        }
+
+        /* Light Theme */
+        [data-theme="light"] .section-subtitle { color: #666 !important; }
+        [data-theme="light"] .snippet-count { color: #888 !important; }
+        [data-theme="light"] .search-bar input {
+            background: #f8f8fa !important; border-color: rgba(0,0,0,0.12) !important; color: #1a1a2e !important;
+        }
+        [data-theme="light"] .search-bar input::placeholder { color: #999 !important; }
+        [data-theme="light"] .search-icon { color: #999 !important; }
+        [data-theme="light"] .filter-tab {
+            background: #fff !important; border-color: rgba(0,0,0,0.1) !important; color: #666 !important;
+        }
+        [data-theme="light"] .filter-tab:hover { color: #6c5ce7 !important; }
+        [data-theme="light"] .filter-tab.active {
+            background: linear-gradient(135deg, #6c5ce7, #00cec9) !important; color: #fff !important; border-color: transparent !important;
+        }
+        [data-theme="light"] .snippet-card {
+            background: #fff !important; border: 1px solid rgba(0,0,0,0.1) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        [data-theme="light"] .snippet-card:hover {
+            border-color: rgba(108,92,231,0.3) !important; box-shadow: 0 6px 24px rgba(108,92,231,0.08) !important;
+        }
+        [data-theme="light"] .snippet-title { color: #1a1a2e !important; }
+        [data-theme="light"] .snippet-desc { color: #666 !important; }
+        [data-theme="light"] .copy-btn-small {
+            background: rgba(0,0,0,0.04) !important; border-color: rgba(0,0,0,0.1) !important; color: #777 !important;
+        }
+        [data-theme="light"] .snippet-details { border-top-color: rgba(0,0,0,0.06) !important; }
+        [data-theme="light"] .code-block {
+            background: #1e1e2e !important; border-color: rgba(0,0,0,0.1) !important;
+        }
+        [data-theme="light"] .code-copy-btn {
+            background: rgba(255,255,255,0.1) !important; border-color: rgba(255,255,255,0.2) !important; color: #aaa !important;
+        }
+        [data-theme="light"] .meta-value { color: #666 !important; }
+        [data-theme="light"] .no-results { color: #888 !important; }
+        [data-theme="light"] .no-results-title { color: #666 !important; }
+    </style>
+    <meta property="og:title" content="Roblox Luau Script Snippets — Free Copy-Paste Lua Code | Game-Hub">
+    <meta property="og:description" content="A growing library of free Roblox Luau script snippets you can copy and paste into Studio. CFrame, datastore, UI, services and more.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/snippets.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Luau Script Snippets — Free Copy-Paste Lua Code | Game-Hub">
+    <meta name="twitter:description" content="A growing library of free Roblox Luau script snippets you can copy and paste into Studio. CFrame, datastore, UI, services and more.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="snippets-container">
+        <h1 class="section-title">Script Snippets</h1>
+        <p class="section-subtitle">Ready-to-use Luau scripts for your Roblox games &mdash; just copy and paste</p>
+
+        <div class="snippets-controls">
+            <div class="search-bar">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" id="snippetSearch" placeholder="Search snippets by name, description, or code...">
+            </div>
+            <div class="filter-tabs" id="filterTabs">
+                <button class="filter-tab active" data-cat="all">All</button>
+                <button class="filter-tab" data-cat="basics">Basics</button>
+                <button class="filter-tab" data-cat="ui">UI</button>
+                <button class="filter-tab" data-cat="combat">Combat</button>
+                <button class="filter-tab" data-cat="data">Data</button>
+                <button class="filter-tab" data-cat="movement">Movement</button>
+                <button class="filter-tab" data-cat="effects">Effects</button>
+                <button class="filter-tab" data-cat="economy">Economy</button>
+                <button class="filter-tab" data-cat="utility">Utility</button>
+            </div>
+        </div>
+
+        <div class="snippet-count" id="snippetCount">Showing 0 of 0 snippets</div>
+        <div class="snippets-grid" id="snippetsGrid"></div>
+        <div class="no-results" id="noResults" style="display:none;">
+            <div class="no-results-title">No snippets found</div>
+            <p>Try a different search term or category</p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/playground.html">Playground</a>
+                <a href="/learn.html">Learn</a>
+                <a href="/challenges.html">Challenges</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    const SNIPPETS = [
+        // ==================== BASICS ====================
+        {
+            id: 1,
+            title: "Kill Brick",
+            category: "basics",
+            description: "Part that kills any player who touches it",
+            location: "ServerScriptService (Script)",
+            usage: "Create a Part in Workspace, parent this Script inside it. Any player touching the part will be killed instantly. The debounce prevents multiple triggers.",
+            code: `local killPart = script.Parent
+
+local debounce = {}
+
+killPart.Touched:Connect(function(hit)
+\tlocal character = hit.Parent
+\tlocal humanoid = character and character:FindFirstChildOfClass("Humanoid")
+\tif not humanoid then return end
+\tif debounce[character] then return end
+
+\tdebounce[character] = true
+\thumanoid.Health = 0
+
+\ttask.delay(1, function()
+\t\tdebounce[character] = nil
+\tend)
+end)`
+        },
+        {
+            id: 2,
+            title: "Teleporter",
+            category: "basics",
+            description: "Teleport player to another part on touch",
+            location: "ServerScriptService (Script inside the teleport pad)",
+            usage: "Place two Parts in Workspace. Name the destination part and set destinationName below. Parent this Script inside the source pad.",
+            code: `local teleportPad = script.Parent
+local destinationName = "TeleportDestination"
+
+local debounce = {}
+
+teleportPad.Touched:Connect(function(hit)
+\tlocal character = hit.Parent
+\tlocal humanoid = character and character:FindFirstChildOfClass("Humanoid")
+\tif not humanoid then return end
+\tif debounce[character] then return end
+
+\tlocal destination = workspace:FindFirstChild(destinationName)
+\tif not destination then
+\t\twarn("Destination part not found: " .. destinationName)
+\t\treturn
+\tend
+
+\tdebounce[character] = true
+
+\tlocal rootPart = character:FindFirstChild("HumanoidRootPart")
+\tif rootPart then
+\t\trootPart.CFrame = destination.CFrame + Vector3.new(0, 3, 0)
+\tend
+
+\ttask.delay(2, function()
+\t\tdebounce[character] = nil
+\tend)
+end)`
+        },
+        {
+            id: 3,
+            title: "Leaderstat Setup",
+            category: "basics",
+            description: "Create leaderstats folder with Coins for each player",
+            location: "ServerScriptService (Script)",
+            usage: "Place this Script in ServerScriptService. Every player who joins will get a leaderstats folder with a Coins IntValue visible on the leaderboard.",
+            code: `local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+\tlocal leaderstats = Instance.new("Folder")
+\tleaderstats.Name = "leaderstats"
+\tleaderstats.Parent = player
+
+\tlocal coins = Instance.new("IntValue")
+\tcoins.Name = "Coins"
+\tcoins.Value = 0
+\tcoins.Parent = leaderstats
+end)`
+        },
+        {
+            id: 4,
+            title: "Click Detector",
+            category: "basics",
+            description: "Handle click events on a part",
+            location: "ServerScriptService (Script inside the Part)",
+            usage: "Create a Part in Workspace, add a ClickDetector child, then parent this Script inside the Part. Clicking the part prints the player name and can run any logic.",
+            code: `local part = script.Parent
+local clickDetector = part:FindFirstChildOfClass("ClickDetector")
+\tor Instance.new("ClickDetector", part)
+
+clickDetector.MaxActivationDistance = 32
+
+clickDetector.MouseClick:Connect(function(player)
+\tprint(player.Name .. " clicked " .. part.Name)
+
+\t-- Example: change color on click
+\tpart.BrickColor = BrickColor.Random()
+end)
+
+clickDetector.MouseHoverEnter:Connect(function(player)
+\tpart.Material = Enum.Material.Neon
+end)
+
+clickDetector.MouseHoverLeave:Connect(function(player)
+\tpart.Material = Enum.Material.SmoothPlastic
+end)`
+        },
+        {
+            id: 5,
+            title: "Custom Respawn",
+            category: "basics",
+            description: "Respawn player after a custom delay",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Overrides default spawn time. When a player dies, they respawn after the configured delay at a SpawnLocation.",
+            code: `local Players = game:GetService("Players")
+
+local RESPAWN_DELAY = 5
+
+Players.PlayerAdded:Connect(function(player)
+\tplayer.CharacterAdded:Connect(function(character)
+\t\tlocal humanoid = character:WaitForChild("Humanoid")
+
+\t\thumanoid.Died:Connect(function()
+\t\t\ttask.wait(RESPAWN_DELAY)
+\t\t\tplayer:LoadCharacter()
+\t\tend)
+\tend)
+end)
+
+-- Disable default respawn
+Players.CharacterAutoLoads = false
+
+-- Manually load characters for players already in the game
+for _, player in Players:GetPlayers() do
+\tplayer:LoadCharacter()
+end`
+        },
+        {
+            id: 6,
+            title: "Debounce Pattern",
+            category: "basics",
+            description: "Prevent event spam with a reusable debounce",
+            location: "ServerScriptService or StarterPlayerScripts",
+            usage: "A fundamental pattern for preventing rapid re-triggering of events. Use with Touched, RemoteEvents, button clicks, etc.",
+            code: `-- Simple boolean debounce
+local debounce = false
+
+script.Parent.Touched:Connect(function(hit)
+\tif debounce then return end
+\tdebounce = true
+
+\t-- Your logic here
+\tprint("Touched by: " .. hit.Name)
+
+\ttask.wait(1) -- Cooldown duration
+\tdebounce = false
+end)
+
+-- Per-player debounce using a table
+local playerDebounce = {}
+
+script.Parent.Touched:Connect(function(hit)
+\tlocal player = game:GetService("Players"):GetPlayerFromCharacter(hit.Parent)
+\tif not player then return end
+\tif playerDebounce[player.UserId] then return end
+
+\tplayerDebounce[player.UserId] = true
+
+\tprint(player.Name .. " triggered the event")
+
+\ttask.delay(2, function()
+\t\tplayerDebounce[player.UserId] = nil
+\tend)
+end)`
+        },
+        // ==================== UI ====================
+        {
+            id: 7,
+            title: "TextButton Click",
+            category: "ui",
+            description: "Handle button click with visual feedback",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Create a ScreenGui > Frame > TextButton in StarterGui. Reference the button path below. Provides color feedback on click.",
+            code: `local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local button = playerGui:WaitForChild("ScreenGui")
+\t:WaitForChild("Frame")
+\t:WaitForChild("TextButton")
+
+local originalColor = button.BackgroundColor3
+local clickColor = Color3.fromRGB(0, 200, 150)
+
+button.MouseButton1Click:Connect(function()
+\tprint("Button clicked!")
+
+\t-- Visual feedback
+\tbutton.BackgroundColor3 = clickColor
+\tbutton.Text = "Clicked!"
+
+\ttask.wait(0.3)
+\tbutton.BackgroundColor3 = originalColor
+\tbutton.Text = "Click Me"
+end)`
+        },
+        {
+            id: 8,
+            title: "Health Bar",
+            category: "ui",
+            description: "Update a health bar UI from Humanoid.Health",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Create a ScreenGui with a Frame (background) containing a Frame named 'Fill' (the bar). This script scales the fill width based on current health.",
+            code: `local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local healthBar = player.PlayerGui:WaitForChild("ScreenGui")
+\t:WaitForChild("HealthBar")
+local fill = healthBar:WaitForChild("Fill")
+
+local function updateHealth()
+\tlocal character = player.Character
+\tif not character then return end
+
+\tlocal humanoid = character:FindFirstChildOfClass("Humanoid")
+\tif not humanoid then return end
+
+\tlocal healthPercent = humanoid.Health / humanoid.MaxHealth
+\tfill.Size = UDim2.new(healthPercent, 0, 1, 0)
+
+\t-- Color from green to red based on health
+\tif healthPercent > 0.5 then
+\t\tfill.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+\telseif healthPercent > 0.25 then
+\t\tfill.BackgroundColor3 = Color3.fromRGB(255, 200, 0)
+\telse
+\t\tfill.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+\tend
+end
+
+player.CharacterAdded:Connect(function(character)
+\tlocal humanoid = character:WaitForChild("Humanoid")
+\thumanoid.HealthChanged:Connect(updateHealth)
+\tupdateHealth()
+end)
+
+if player.Character then
+\tlocal humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+\tif humanoid then
+\t\thumanoid.HealthChanged:Connect(updateHealth)
+\t\tupdateHealth()
+\tend
+end`
+        },
+        {
+            id: 9,
+            title: "Countdown Timer",
+            category: "ui",
+            description: "Show a countdown on a TextLabel",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Create a ScreenGui with a TextLabel named 'TimerLabel'. This script counts down from a starting value and fires a callback at zero.",
+            code: `local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local timerLabel = player.PlayerGui:WaitForChild("ScreenGui")
+\t:WaitForChild("TimerLabel")
+
+local function startCountdown(seconds, onComplete)
+\tfor i = seconds, 1, -1 do
+\t\ttimerLabel.Text = tostring(i)
+\t\ttimerLabel.TextColor3 = if i <= 3
+\t\t\tthen Color3.fromRGB(255, 80, 80)
+\t\t\telse Color3.fromRGB(255, 255, 255)
+
+\t\t-- Scale pulse effect at low numbers
+\t\tif i <= 3 then
+\t\t\tlocal tween = game:GetService("TweenService"):Create(
+\t\t\t\ttimerLabel,
+\t\t\t\tTweenInfo.new(0.15, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+\t\t\t\t{ TextSize = 48 }
+\t\t\t)
+\t\t\ttween:Play()
+\t\t\ttask.wait(0.15)
+\t\t\ttimerLabel.TextSize = 36
+\t\tend
+
+\t\ttask.wait(1)
+\tend
+
+\ttimerLabel.Text = "GO!"
+\ttimerLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
+
+\ttask.wait(1)
+\ttimerLabel.Text = ""
+
+\tif onComplete then
+\t\tonComplete()
+\tend
+end
+
+-- Usage: start a 10-second countdown
+startCountdown(10, function()
+\tprint("Countdown finished!")
+end)`
+        },
+        {
+            id: 10,
+            title: "Notification Popup",
+            category: "ui",
+            description: "Slide-in notification UI with auto-dismiss",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Create a ScreenGui. This script dynamically creates notification frames that slide in from the right and auto-dismiss after a few seconds.",
+            code: `local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local gui = player.PlayerGui:WaitForChild("ScreenGui")
+
+local NOTIF_DURATION = 4
+local SLIDE_TIME = 0.3
+local notifOffset = 0
+
+local function showNotification(title, message)
+\tlocal frame = Instance.new("Frame")
+\tframe.Size = UDim2.new(0, 280, 0, 60)
+\tframe.Position = UDim2.new(1, 10, 0, 80 + notifOffset)
+\tframe.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+\tframe.BorderSizePixel = 0
+\tframe.Parent = gui
+
+\tlocal corner = Instance.new("UICorner", frame)
+\tcorner.CornerRadius = UDim.new(0, 8)
+
+\tlocal stroke = Instance.new("UIStroke", frame)
+\tstroke.Color = Color3.fromRGB(108, 92, 231)
+\tstroke.Thickness = 1
+
+\tlocal titleLabel = Instance.new("TextLabel", frame)
+\ttitleLabel.Size = UDim2.new(1, -16, 0, 24)
+\ttitleLabel.Position = UDim2.new(0, 8, 0, 6)
+\ttitleLabel.BackgroundTransparency = 1
+\ttitleLabel.Text = title
+\ttitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+\ttitleLabel.Font = Enum.Font.GothamBold
+\ttitleLabel.TextSize = 14
+\ttitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+\tlocal msgLabel = Instance.new("TextLabel", frame)
+\tmsgLabel.Size = UDim2.new(1, -16, 0, 20)
+\tmsgLabel.Position = UDim2.new(0, 8, 0, 30)
+\tmsgLabel.BackgroundTransparency = 1
+\tmsgLabel.Text = message
+\tmsgLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+\tmsgLabel.Font = Enum.Font.Gotham
+\tmsgLabel.TextSize = 12
+\tmsgLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+\tlocal currentOffset = notifOffset
+\tnotifOffset += 70
+
+\t-- Slide in
+\tlocal slideIn = TweenService:Create(frame,
+\t\tTweenInfo.new(SLIDE_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+\t\t{ Position = UDim2.new(1, -290, 0, 80 + currentOffset) }
+\t)
+\tslideIn:Play()
+
+\t-- Auto dismiss
+\ttask.delay(NOTIF_DURATION, function()
+\t\tlocal slideOut = TweenService:Create(frame,
+\t\t\tTweenInfo.new(SLIDE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+\t\t\t{ Position = UDim2.new(1, 10, 0, 80 + currentOffset) }
+\t\t)
+\t\tslideOut:Play()
+\t\tslideOut.Completed:Wait()
+\t\tframe:Destroy()
+\t\tnotifOffset -= 70
+\tend)
+end
+
+-- Usage
+showNotification("Welcome!", "Thanks for playing the game.")`
+        },
+        {
+            id: 11,
+            title: "Toggle Menu",
+            category: "ui",
+            description: "Show/hide a menu frame with smooth tween",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Create a ScreenGui with a Frame named 'Menu' and a TextButton named 'ToggleBtn'. The menu slides open/closed when the button is clicked.",
+            code: `local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local gui = player.PlayerGui:WaitForChild("ScreenGui")
+
+local menu = gui:WaitForChild("Menu")
+local toggleBtn = gui:WaitForChild("ToggleBtn")
+
+local isOpen = false
+local tweenInfo = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+
+local closedPos = UDim2.new(-0.3, 0, 0.1, 0)
+local openPos = UDim2.new(0.02, 0, 0.1, 0)
+
+menu.Position = closedPos
+menu.Visible = true
+
+local function toggleMenu()
+\tisOpen = not isOpen
+
+\tlocal targetPos = if isOpen then openPos else closedPos
+\tlocal tween = TweenService:Create(menu, tweenInfo, {
+\t\tPosition = targetPos,
+\t})
+\ttween:Play()
+
+\ttoggleBtn.Text = if isOpen then "Close" else "Menu"
+end
+
+toggleBtn.MouseButton1Click:Connect(toggleMenu)`
+        },
+        {
+            id: 12,
+            title: "Typewriter Text",
+            category: "ui",
+            description: "Reveal text letter by letter with sound",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Create a ScreenGui with a TextLabel named 'DialogLabel'. Optionally add a Sound named 'TypeSound' to the label. Call typewrite() with the target text.",
+            code: `local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local gui = player.PlayerGui:WaitForChild("ScreenGui")
+
+local label = gui:WaitForChild("DialogLabel")
+local typeSound = label:FindFirstChild("TypeSound")
+
+local function typewrite(text, charDelay)
+\tcharDelay = charDelay or 0.04
+\tlabel.Text = ""
+\tlabel.Visible = true
+
+\tfor i = 1, #text do
+\t\tlabel.Text = string.sub(text, 1, i)
+
+\t\tif typeSound then
+\t\t\ttypeSound:Play()
+\t\tend
+
+\t\t-- Pause longer on punctuation
+\t\tlocal char = string.sub(text, i, i)
+\t\tif char == "." or char == "!" or char == "?" then
+\t\t\ttask.wait(charDelay * 6)
+\t\telseif char == "," then
+\t\t\ttask.wait(charDelay * 3)
+\t\telse
+\t\t\ttask.wait(charDelay)
+\t\tend
+\tend
+end
+
+-- Usage
+typewrite("Hello, adventurer! Welcome to the world of Game - Hub.", 0.04)`
+        },
+        // ==================== COMBAT ====================
+        {
+            id: 13,
+            title: "Damage on Touch",
+            category: "combat",
+            description: "Deal damage with per-player cooldown on touch",
+            location: "ServerScriptService (Script inside the damage Part)",
+            usage: "Parent this Script inside a Part. Any player touching it takes damage with a per-player cooldown to prevent instant death from multiple touch events.",
+            code: `local damagePart = script.Parent
+local DAMAGE = 25
+local COOLDOWN = 1.5
+
+local cooldowns = {}
+
+damagePart.Touched:Connect(function(hit)
+\tlocal character = hit.Parent
+\tlocal humanoid = character and character:FindFirstChildOfClass("Humanoid")
+\tif not humanoid then return end
+\tif humanoid.Health <= 0 then return end
+
+\tlocal player = game:GetService("Players"):GetPlayerFromCharacter(character)
+\tif not player then return end
+
+\tlocal userId = player.UserId
+\tif cooldowns[userId] then return end
+
+\tcooldowns[userId] = true
+\thumanoid:TakeDamage(DAMAGE)
+
+\ttask.delay(COOLDOWN, function()
+\t\tcooldowns[userId] = nil
+\tend)
+end)`
+        },
+        {
+            id: 14,
+            title: "Projectile Shooter",
+            category: "combat",
+            description: "Fire a part forward from the player character",
+            location: "ServerScriptService (Script) + ReplicatedStorage (RemoteEvent named 'ShootEvent')",
+            usage: "Create a RemoteEvent named 'ShootEvent' in ReplicatedStorage. Fire it from a LocalScript when the player presses a key. This server Script handles projectile creation.",
+            code: `local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Debris = game:GetService("Debris")
+
+local shootEvent = ReplicatedStorage:WaitForChild("ShootEvent")
+
+local SPEED = 120
+local DAMAGE = 30
+local LIFETIME = 3
+
+shootEvent.OnServerEvent:Connect(function(player)
+\tlocal character = player.Character
+\tif not character then return end
+
+\tlocal rootPart = character:FindFirstChild("HumanoidRootPart")
+\tif not rootPart then return end
+
+\tlocal projectile = Instance.new("Part")
+\tprojectile.Size = Vector3.new(1, 1, 2)
+\tprojectile.Shape = Enum.PartType.Ball
+\tprojectile.Material = Enum.Material.Neon
+\tprojectile.BrickColor = BrickColor.new("Bright red")
+\tprojectile.CFrame = rootPart.CFrame * CFrame.new(0, 0, -4)
+\tprojectile.CanCollide = false
+\tprojectile.Anchored = false
+\tprojectile.Parent = workspace
+
+\tlocal velocity = Instance.new("BodyVelocity", projectile)
+\tvelocity.Velocity = rootPart.CFrame.LookVector * SPEED
+\tvelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+
+\tlocal hitPlayers = {}
+
+\tprojectile.Touched:Connect(function(hit)
+\t\tlocal hitChar = hit.Parent
+\t\tlocal humanoid = hitChar and hitChar:FindFirstChildOfClass("Humanoid")
+\t\tif not humanoid then return end
+\t\tif hitChar == character then return end
+\t\tif hitPlayers[hitChar] then return end
+
+\t\thitPlayers[hitChar] = true
+\t\thumanoid:TakeDamage(DAMAGE)
+\t\tprojectile:Destroy()
+\tend)
+
+\tDebris:AddItem(projectile, LIFETIME)
+end)`
+        },
+        {
+            id: 15,
+            title: "Health Regeneration",
+            category: "combat",
+            description: "Slowly regenerate player health over time",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Players will regenerate health gradually when not at full HP. Regeneration rate and interval are configurable.",
+            code: `local Players = game:GetService("Players")
+
+local REGEN_RATE = 2 -- Health points per tick
+local REGEN_INTERVAL = 1 -- Seconds between ticks
+local REGEN_DELAY = 5 -- Seconds after taking damage before regen starts
+
+Players.PlayerAdded:Connect(function(player)
+\tplayer.CharacterAdded:Connect(function(character)
+\t\tlocal humanoid = character:WaitForChild("Humanoid")
+\t\tlocal lastDamageTime = 0
+
+\t\thumanoid.HealthChanged:Connect(function(newHealth)
+\t\t\tif newHealth < humanoid.Health then
+\t\t\t\tlastDamageTime = tick()
+\t\t\tend
+\t\tend)
+
+\t\ttask.spawn(function()
+\t\t\twhile humanoid and humanoid.Health > 0 do
+\t\t\t\ttask.wait(REGEN_INTERVAL)
+
+\t\t\t\tif tick() - lastDamageTime >= REGEN_DELAY then
+\t\t\t\t\tif humanoid.Health < humanoid.MaxHealth then
+\t\t\t\t\t\thumanoid.Health = math.min(
+\t\t\t\t\t\t\thumanoid.Health + REGEN_RATE,
+\t\t\t\t\t\t\thumanoid.MaxHealth
+\t\t\t\t\t\t)
+\t\t\t\t\tend
+\t\t\t\tend
+\t\t\tend
+\t\tend)
+\tend)
+end)`
+        },
+        {
+            id: 16,
+            title: "Knockback",
+            category: "combat",
+            description: "Push a character away on hit",
+            location: "ServerScriptService (Script)",
+            usage: "Call applyKnockback() when you detect a hit. Pass the target character and the attacker position. Uses BodyVelocity for a quick impulse.",
+            code: `local Debris = game:GetService("Debris")
+
+local KNOCKBACK_FORCE = 80
+local KNOCKBACK_UP = 30
+local KNOCKBACK_DURATION = 0.2
+
+local function applyKnockback(targetCharacter, sourcePosition)
+\tlocal rootPart = targetCharacter:FindFirstChild("HumanoidRootPart")
+\tif not rootPart then return end
+
+\t-- Calculate direction away from source
+\tlocal direction = (rootPart.Position - sourcePosition).Unit
+
+\t-- Remove existing knockback if any
+\tlocal existing = rootPart:FindFirstChild("KnockbackVelocity")
+\tif existing then existing:Destroy() end
+
+\tlocal bodyVelocity = Instance.new("BodyVelocity")
+\tbodyVelocity.Name = "KnockbackVelocity"
+\tbodyVelocity.Velocity = direction * KNOCKBACK_FORCE + Vector3.new(0, KNOCKBACK_UP, 0)
+\tbodyVelocity.MaxForce = Vector3.new(100000, 100000, 100000)
+\tbodyVelocity.P = 5000
+\tbodyVelocity.Parent = rootPart
+
+\tDebris:AddItem(bodyVelocity, KNOCKBACK_DURATION)
+end
+
+-- Example usage with a damage part:
+local damagePart = script.Parent
+damagePart.Touched:Connect(function(hit)
+\tlocal character = hit.Parent
+\tlocal humanoid = character and character:FindFirstChildOfClass("Humanoid")
+\tif not humanoid then return end
+
+\thumanoid:TakeDamage(10)
+\tapplyKnockback(character, damagePart.Position)
+end)`
+        },
+        {
+            id: 17,
+            title: "Kill Streak Tracker",
+            category: "combat",
+            description: "Count consecutive kills per player",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Tracks each player's kill streak. Resets on death. Fires a BindableEvent you can listen to for streak milestones.",
+            code: `local Players = game:GetService("Players")
+
+local killStreaks = {}
+
+local function getKiller(humanoid)
+\tlocal tag = humanoid:FindFirstChild("creator")
+\tif tag and tag.Value then
+\t\treturn tag.Value
+\tend
+\treturn nil
+end
+
+Players.PlayerAdded:Connect(function(player)
+\tkillStreaks[player.UserId] = 0
+
+\tplayer.CharacterAdded:Connect(function(character)
+\t\tlocal humanoid = character:WaitForChild("Humanoid")
+
+\t\thumanoid.Died:Connect(function()
+\t\t\t-- Reset victim streak
+\t\t\tkillStreaks[player.UserId] = 0
+
+\t\t\t-- Credit killer
+\t\t\tlocal killer = getKiller(humanoid)
+\t\t\tif killer and killer ~= player then
+\t\t\t\tlocal killerId = killer.UserId
+\t\t\t\tkillStreaks[killerId] = (killStreaks[killerId] or 0) + 1
+\t\t\t\tlocal streak = killStreaks[killerId]
+
+\t\t\t\tprint(killer.Name .. " is on a " .. streak .. " kill streak!")
+
+\t\t\t\t-- Streak milestones
+\t\t\t\tif streak == 5 then
+\t\t\t\t\tprint(killer.Name .. " got a RAMPAGE!")
+\t\t\t\telseif streak == 10 then
+\t\t\t\t\tprint(killer.Name .. " is UNSTOPPABLE!")
+\t\t\t\tend
+\t\t\tend
+\t\tend)
+\tend)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+\tkillStreaks[player.UserId] = nil
+end)`
+        },
+        // ==================== DATA ====================
+        {
+            id: 18,
+            title: "Basic DataStore Save/Load",
+            category: "data",
+            description: "Save and load player data with pcall protection",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Loads player coins from DataStore on join and saves on leave. Always uses pcall to handle DataStore errors safely.",
+            code: `local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+
+local playerStore = DataStoreService:GetDataStore("PlayerData_v1")
+
+local function loadData(player)
+\tlocal key = "Player_" .. player.UserId
+
+\tlocal success, data = pcall(function()
+\t\treturn playerStore:GetAsync(key)
+\tend)
+
+\tif success then
+\t\tlocal leaderstats = Instance.new("Folder")
+\t\tleaderstats.Name = "leaderstats"
+\t\tleaderstats.Parent = player
+
+\t\tlocal coins = Instance.new("IntValue")
+\t\tcoins.Name = "Coins"
+\t\tcoins.Value = if data then data.Coins else 0
+\t\tcoins.Parent = leaderstats
+\telse
+\t\twarn("Failed to load data for " .. player.Name .. ": " .. tostring(data))
+\t\tplayer:Kick("Data failed to load. Please rejoin.")
+\tend
+end
+
+local function saveData(player)
+\tlocal leaderstats = player:FindFirstChild("leaderstats")
+\tif not leaderstats then return end
+
+\tlocal key = "Player_" .. player.UserId
+\tlocal data = {
+\t\tCoins = leaderstats.Coins.Value,
+\t}
+
+\tlocal success, err = pcall(function()
+\t\tplayerStore:SetAsync(key, data)
+\tend)
+
+\tif not success then
+\t\twarn("Failed to save data for " .. player.Name .. ": " .. tostring(err))
+\tend
+end
+
+Players.PlayerAdded:Connect(loadData)
+Players.PlayerRemoving:Connect(saveData)
+
+game:BindToClose(function()
+\tfor _, player in Players:GetPlayers() do
+\t\tsaveData(player)
+\tend
+end)`
+        },
+        {
+            id: 19,
+            title: "Auto-Save on Leave",
+            category: "data",
+            description: "Save all player data when they leave or server shuts down",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService alongside your data loading script. Ensures data is saved both when a player leaves and during server shutdown via BindToClose.",
+            code: `local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
+
+local dataStore = DataStoreService:GetDataStore("GameSave_v1")
+local sessionData = {}
+
+local function collectPlayerData(player)
+\tlocal leaderstats = player:FindFirstChild("leaderstats")
+\tif not leaderstats then return nil end
+
+\tlocal data = {}
+\tfor _, stat in leaderstats:GetChildren() do
+\t\tif stat:IsA("IntValue") or stat:IsA("NumberValue") then
+\t\t\tdata[stat.Name] = stat.Value
+\t\tend
+\tend
+\treturn data
+end
+
+local function savePlayerData(player)
+\tlocal data = collectPlayerData(player)
+\tif not data then return end
+
+\tlocal key = "Save_" .. player.UserId
+\tlocal retries = 3
+
+\tfor attempt = 1, retries do
+\t\tlocal success, err = pcall(function()
+\t\t\tdataStore:SetAsync(key, data)
+\t\tend)
+
+\t\tif success then
+\t\t\tprint("Saved data for " .. player.Name)
+\t\t\treturn
+\t\tend
+
+\t\twarn("Save attempt " .. attempt .. " failed for "
+\t\t\t.. player.Name .. ": " .. tostring(err))
+
+\t\tif attempt < retries then
+\t\t\ttask.wait(1)
+\t\tend
+\tend
+end
+
+Players.PlayerRemoving:Connect(function(player)
+\tsavePlayerData(player)
+\tsessionData[player.UserId] = nil
+end)
+
+game:BindToClose(function()
+\tif RunService:IsStudio() then
+\t\ttask.wait(2)
+\telse
+\t\tlocal threads = {}
+\t\tfor _, player in Players:GetPlayers() do
+\t\t\ttable.insert(threads, task.spawn(function()
+\t\t\t\tsavePlayerData(player)
+\t\t\tend))
+\t\tend
+\t\ttask.wait(5)
+\tend
+end)`
+        },
+        {
+            id: 20,
+            title: "OrderedDataStore Leaderboard",
+            category: "data",
+            description: "Fetch and display top 10 players from an OrderedDataStore",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Updates a SurfaceGui or fires a RemoteEvent with leaderboard data. Uses OrderedDataStore for sorted retrieval.",
+            code: `local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+
+local orderedStore = DataStoreService:GetOrderedDataStore("GlobalCoins_v1")
+local UPDATE_INTERVAL = 60
+
+local leaderboardData = {}
+
+local function updateLeaderboard()
+\tlocal success, pages = pcall(function()
+\t\treturn orderedStore:GetSortedAsync(false, 10)
+\tend)
+
+\tif not success then
+\t\twarn("Failed to fetch leaderboard: " .. tostring(pages))
+\t\treturn
+\tend
+
+\tlocal entries = pages:GetCurrentPage()
+\tleaderboardData = {}
+
+\tfor rank, entry in ipairs(entries) do
+\t\t-- Key format: "Player_<UserId>"
+\t\tlocal userId = tonumber(string.match(entry.key, "%d+"))
+\t\tlocal name = "[Unknown]"
+
+\t\tif userId then
+\t\t\tlocal nameSuccess, fetchedName = pcall(function()
+\t\t\t\treturn Players:GetNameFromUserIdAsync(userId)
+\t\t\tend)
+\t\t\tif nameSuccess then
+\t\t\t\tname = fetchedName
+\t\t\tend
+\t\tend
+
+\t\ttable.insert(leaderboardData, {
+\t\t\tRank = rank,
+\t\t\tName = name,
+\t\t\tScore = entry.value,
+\t\t})
+\tend
+
+\tprint("Leaderboard updated with " .. #leaderboardData .. " entries")
+end
+
+-- Save player score to ordered store
+local function saveToLeaderboard(player)
+\tlocal leaderstats = player:FindFirstChild("leaderstats")
+\tif not leaderstats then return end
+
+\tlocal coins = leaderstats:FindFirstChild("Coins")
+\tif not coins then return end
+
+\tlocal key = "Player_" .. player.UserId
+\tpcall(function()
+\t\torderedStore:SetAsync(key, coins.Value)
+\tend)
+end
+
+Players.PlayerRemoving:Connect(saveToLeaderboard)
+
+-- Periodic update
+task.spawn(function()
+\twhile true do
+\t\tupdateLeaderboard()
+\t\ttask.wait(UPDATE_INTERVAL)
+\tend
+end)`
+        },
+        {
+            id: 21,
+            title: "DataStore Retry",
+            category: "data",
+            description: "Retry failed DataStore requests with exponential backoff",
+            location: "ServerScriptService (ModuleScript)",
+            usage: "Require this module and use retryGetAsync / retrySetAsync instead of direct DataStore calls. Handles transient failures with exponential backoff.",
+            code: `local DataStoreRetry = {}
+
+local MAX_RETRIES = 5
+local BASE_DELAY = 1
+local BACKOFF_MULTIPLIER = 2
+
+function DataStoreRetry.retryGetAsync(store, key)
+\tlocal delay = BASE_DELAY
+
+\tfor attempt = 1, MAX_RETRIES do
+\t\tlocal success, result = pcall(function()
+\t\t\treturn store:GetAsync(key)
+\t\tend)
+
+\t\tif success then
+\t\t\treturn true, result
+\t\tend
+
+\t\twarn(string.format(
+\t\t\t"GetAsync attempt %d/%d failed for key '%s': %s",
+\t\t\tattempt, MAX_RETRIES, key, tostring(result)
+\t\t))
+
+\t\tif attempt < MAX_RETRIES then
+\t\t\ttask.wait(delay)
+\t\t\tdelay *= BACKOFF_MULTIPLIER
+\t\tend
+\tend
+
+\treturn false, "Max retries exceeded"
+end
+
+function DataStoreRetry.retrySetAsync(store, key, value)
+\tlocal delay = BASE_DELAY
+
+\tfor attempt = 1, MAX_RETRIES do
+\t\tlocal success, err = pcall(function()
+\t\t\tstore:SetAsync(key, value)
+\t\tend)
+
+\t\tif success then
+\t\t\treturn true
+\t\tend
+
+\t\twarn(string.format(
+\t\t\t"SetAsync attempt %d/%d failed for key '%s': %s",
+\t\t\tattempt, MAX_RETRIES, key, tostring(err)
+\t\t))
+
+\t\tif attempt < MAX_RETRIES then
+\t\t\ttask.wait(delay)
+\t\t\tdelay *= BACKOFF_MULTIPLIER
+\t\tend
+\tend
+
+\treturn false, "Max retries exceeded"
+end
+
+function DataStoreRetry.retryUpdateAsync(store, key, transformFunc)
+\tlocal delay = BASE_DELAY
+
+\tfor attempt = 1, MAX_RETRIES do
+\t\tlocal success, err = pcall(function()
+\t\t\tstore:UpdateAsync(key, transformFunc)
+\t\tend)
+
+\t\tif success then
+\t\t\treturn true
+\t\tend
+
+\t\twarn(string.format(
+\t\t\t"UpdateAsync attempt %d/%d failed for key '%s': %s",
+\t\t\tattempt, MAX_RETRIES, key, tostring(err)
+\t\t))
+
+\t\tif attempt < MAX_RETRIES then
+\t\t\ttask.wait(delay)
+\t\t\tdelay *= BACKOFF_MULTIPLIER
+\t\tend
+\tend
+
+\treturn false, "Max retries exceeded"
+end
+
+return DataStoreRetry`
+        },
+        {
+            id: 22,
+            title: "Session Lock",
+            category: "data",
+            description: "Prevent data duplication with session locking",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Prevents data loss from multiple servers loading the same player data simultaneously by using UpdateAsync with a session lock key.",
+            code: `local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
+
+local dataStore = DataStoreService:GetDataStore("SessionLocked_v1")
+local SERVER_ID = game.JobId
+local LOCK_EXPIRY = 1800 -- 30 minutes
+
+local activeSessions = {}
+
+local function acquireLock(player)
+\tlocal key = "Player_" .. player.UserId
+\tlocal acquired = false
+
+\tlocal success, result = pcall(function()
+\t\treturn dataStore:UpdateAsync(key, function(oldData)
+\t\t\toldData = oldData or { Data = {}, SessionLock = nil, LockTime = 0 }
+
+\t\t\tlocal lockAge = os.time() - (oldData.LockTime or 0)
+
+\t\t\tif oldData.SessionLock == nil or lockAge > LOCK_EXPIRY then
+\t\t\t\toldData.SessionLock = SERVER_ID
+\t\t\t\toldData.LockTime = os.time()
+\t\t\t\tacquired = true
+\t\t\t\treturn oldData
+\t\t\telseif oldData.SessionLock == SERVER_ID then
+\t\t\t\tacquired = true
+\t\t\t\treturn oldData
+\t\t\tend
+
+\t\t\t-- Locked by another server
+\t\t\treturn nil -- Cancel update
+\t\tend)
+\tend)
+
+\tif success and acquired then
+\t\tactiveSessions[player.UserId] = result
+\t\treturn true, result.Data
+\tend
+
+\treturn false, nil
+end
+
+local function releaseLock(player)
+\tlocal key = "Player_" .. player.UserId
+\tlocal sessionData = activeSessions[player.UserId]
+\tif not sessionData then return end
+
+\tpcall(function()
+\t\tdataStore:UpdateAsync(key, function(oldData)
+\t\t\tif oldData and oldData.SessionLock == SERVER_ID then
+\t\t\t\toldData.Data = sessionData.Data
+\t\t\t\toldData.SessionLock = nil
+\t\t\t\toldData.LockTime = 0
+\t\t\t\treturn oldData
+\t\t\tend
+\t\t\treturn nil
+\t\tend)
+\tend)
+
+\tactiveSessions[player.UserId] = nil
+end
+
+Players.PlayerAdded:Connect(function(player)
+\tlocal locked, data = acquireLock(player)
+\tif not locked then
+\t\tplayer:Kick("Your data is in use on another server. Try again shortly.")
+\t\treturn
+\tend
+\tprint("Session acquired for " .. player.Name)
+end)
+
+Players.PlayerRemoving:Connect(releaseLock)
+
+game:BindToClose(function()
+\tfor _, player in Players:GetPlayers() do
+\t\treleaseLock(player)
+\tend
+end)`
+        },
+        // ==================== MOVEMENT ====================
+        {
+            id: 23,
+            title: "Speed Boost Pad",
+            category: "movement",
+            description: "Temporary speed increase when player steps on a pad",
+            location: "ServerScriptService (Script inside the pad Part)",
+            usage: "Parent this Script inside a Part in Workspace. When a player touches it, their WalkSpeed increases for a duration, then reverts.",
+            code: `local pad = script.Parent
+local BOOST_SPEED = 50
+local BOOST_DURATION = 5
+local DEFAULT_SPEED = 16
+local COOLDOWN = 6
+
+local cooldowns = {}
+
+pad.Touched:Connect(function(hit)
+\tlocal character = hit.Parent
+\tlocal humanoid = character and character:FindFirstChildOfClass("Humanoid")
+\tif not humanoid then return end
+
+\tlocal player = game:GetService("Players"):GetPlayerFromCharacter(character)
+\tif not player then return end
+
+\tlocal userId = player.UserId
+\tif cooldowns[userId] then return end
+
+\tcooldowns[userId] = true
+\thumanoid.WalkSpeed = BOOST_SPEED
+
+\t-- Visual indicator
+\tpad.BrickColor = BrickColor.new("Lime green")
+
+\ttask.delay(BOOST_DURATION, function()
+\t\tif humanoid and humanoid.Health > 0 then
+\t\t\thumanoid.WalkSpeed = DEFAULT_SPEED
+\t\tend
+\t\tpad.BrickColor = BrickColor.new("Bright blue")
+\tend)
+
+\ttask.delay(COOLDOWN, function()
+\t\tcooldowns[userId] = nil
+\tend)
+end)`
+        },
+        {
+            id: 24,
+            title: "Jump Pad",
+            category: "movement",
+            description: "Launch player upward when they step on it",
+            location: "ServerScriptService (Script inside the pad Part)",
+            usage: "Parent this Script inside a Part. Players touching it get launched upward. Uses VectorForce for a reliable upward impulse.",
+            code: `local jumpPad = script.Parent
+local LAUNCH_FORCE = 120
+local COOLDOWN = 1
+
+local cooldowns = {}
+
+jumpPad.Touched:Connect(function(hit)
+\tlocal character = hit.Parent
+\tlocal humanoid = character and character:FindFirstChildOfClass("Humanoid")
+\tif not humanoid then return end
+
+\tlocal rootPart = character:FindFirstChild("HumanoidRootPart")
+\tif not rootPart then return end
+
+\tlocal player = game:GetService("Players"):GetPlayerFromCharacter(character)
+\tif not player then return end
+
+\tif cooldowns[player.UserId] then return end
+\tcooldowns[player.UserId] = true
+
+\t-- Apply upward velocity
+\trootPart.AssemblyLinearVelocity = Vector3.new(
+\t\trootPart.AssemblyLinearVelocity.X,
+\t\tLAUNCH_FORCE,
+\t\trootPart.AssemblyLinearVelocity.Z
+\t)
+
+\ttask.delay(COOLDOWN, function()
+\t\tcooldowns[player.UserId] = nil
+\tend)
+end)`
+        },
+        {
+            id: 25,
+            title: "Ladder Climb",
+            category: "movement",
+            description: "Detect ladder parts and enable climbing",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Tag parts as ladders using CollectionService with tag 'Ladder'. This LocalScript detects when the player touches a ladder and enables upward climbing with W/S keys.",
+            code: `local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local CLIMB_SPEED = 24
+
+local isClimbing = false
+local climbConnection = nil
+
+local function startClimbing(character)
+\tif isClimbing then return end
+\tisClimbing = true
+
+\tlocal humanoid = character:FindFirstChildOfClass("Humanoid")
+\tlocal rootPart = character:FindFirstChild("HumanoidRootPart")
+\tif not humanoid or not rootPart then return end
+
+\thumanoid.AutoRotate = false
+
+\tlocal bodyVelocity = Instance.new("BodyVelocity")
+\tbodyVelocity.Name = "ClimbVelocity"
+\tbodyVelocity.MaxForce = Vector3.new(0, 50000, 0)
+\tbodyVelocity.Velocity = Vector3.zero
+\tbodyVelocity.Parent = rootPart
+
+\tclimbConnection = RunService.Heartbeat:Connect(function()
+\t\tlocal moveDir = 0
+\t\tif UserInputService:IsKeyDown(Enum.KeyCode.W) then
+\t\t\tmoveDir = 1
+\t\telseif UserInputService:IsKeyDown(Enum.KeyCode.S) then
+\t\t\tmoveDir = -1
+\t\tend
+\t\tbodyVelocity.Velocity = Vector3.new(0, moveDir * CLIMB_SPEED, 0)
+\tend)
+end
+
+local function stopClimbing(character)
+\tif not isClimbing then return end
+\tisClimbing = false
+
+\tif climbConnection then
+\t\tclimbConnection:Disconnect()
+\t\tclimbConnection = nil
+\tend
+
+\tlocal humanoid = character:FindFirstChildOfClass("Humanoid")
+\tif humanoid then humanoid.AutoRotate = true end
+
+\tlocal rootPart = character:FindFirstChild("HumanoidRootPart")
+\tif rootPart then
+\t\tlocal bv = rootPart:FindFirstChild("ClimbVelocity")
+\t\tif bv then bv:Destroy() end
+\tend
+end
+
+player.CharacterAdded:Connect(function(character)
+\tfor _, ladder in CollectionService:GetTagged("Ladder") do
+\t\tladder.Touched:Connect(function(hit)
+\t\t\tif hit:IsDescendantOf(character) then
+\t\t\t\tstartClimbing(character)
+\t\t\tend
+\t\tend)
+\t\tladder.TouchEnded:Connect(function(hit)
+\t\t\tif hit:IsDescendantOf(character) then
+\t\t\t\tstopClimbing(character)
+\t\t\tend
+\t\tend)
+\tend
+end)`
+        },
+        {
+            id: 26,
+            title: "Sprint System",
+            category: "movement",
+            description: "Hold Shift to run faster with stamina",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Place in StarterPlayerScripts. Hold Left Shift to sprint. Stamina drains while sprinting and regenerates while walking.",
+            code: `local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+local WALK_SPEED = 16
+local SPRINT_SPEED = 32
+local MAX_STAMINA = 100
+local DRAIN_RATE = 20 -- Per second
+local REGEN_RATE = 15 -- Per second
+local REGEN_DELAY = 1 -- Seconds after stopping sprint
+
+local stamina = MAX_STAMINA
+local isSprinting = false
+local lastSprintEnd = 0
+
+UserInputService.InputBegan:Connect(function(input, processed)
+\tif processed then return end
+\tif input.KeyCode == Enum.KeyCode.LeftShift then
+\t\tisSprinting = true
+\tend
+end)
+
+UserInputService.InputEnded:Connect(function(input, processed)
+\tif input.KeyCode == Enum.KeyCode.LeftShift then
+\t\tisSprinting = false
+\t\tlastSprintEnd = tick()
+\tend
+end)
+
+RunService.Heartbeat:Connect(function(dt)
+\tlocal character = player.Character
+\tif not character then return end
+
+\tlocal humanoid = character:FindFirstChildOfClass("Humanoid")
+\tif not humanoid or humanoid.Health <= 0 then return end
+
+\tif isSprinting and stamina > 0 then
+\t\tstamina = math.max(0, stamina - DRAIN_RATE * dt)
+\t\thumanoid.WalkSpeed = SPRINT_SPEED
+
+\t\tif stamina <= 0 then
+\t\t\tisSprinting = false
+\t\t\tlastSprintEnd = tick()
+\t\tend
+\telse
+\t\thumanoid.WalkSpeed = WALK_SPEED
+
+\t\tif tick() - lastSprintEnd >= REGEN_DELAY then
+\t\t\tstamina = math.min(MAX_STAMINA, stamina + REGEN_RATE * dt)
+\t\tend
+\tend
+end)`
+        },
+        {
+            id: 27,
+            title: "Dash Ability",
+            category: "movement",
+            description: "Quick forward dash with cooldown on key press",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Place in StarterPlayerScripts. Press Q to dash forward quickly. Has a configurable cooldown between uses.",
+            code: `local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local Debris = game:GetService("Debris")
+
+local player = Players.LocalPlayer
+
+local DASH_KEY = Enum.KeyCode.Q
+local DASH_FORCE = 100
+local DASH_DURATION = 0.2
+local COOLDOWN = 2
+
+local canDash = true
+
+UserInputService.InputBegan:Connect(function(input, processed)
+\tif processed then return end
+\tif input.KeyCode ~= DASH_KEY then return end
+\tif not canDash then return end
+
+\tlocal character = player.Character
+\tif not character then return end
+
+\tlocal rootPart = character:FindFirstChild("HumanoidRootPart")
+\tlocal humanoid = character:FindFirstChildOfClass("Humanoid")
+\tif not rootPart or not humanoid then return end
+\tif humanoid.Health <= 0 then return end
+
+\tcanDash = false
+
+\t-- Dash in the direction the character is facing
+\tlocal dashDirection = rootPart.CFrame.LookVector
+
+\tlocal bodyVelocity = Instance.new("BodyVelocity")
+\tbodyVelocity.Velocity = dashDirection * DASH_FORCE
+\tbodyVelocity.MaxForce = Vector3.new(50000, 0, 50000)
+\tbodyVelocity.P = 10000
+\tbodyVelocity.Parent = rootPart
+
+\tDebris:AddItem(bodyVelocity, DASH_DURATION)
+
+\t-- Cooldown
+\ttask.delay(COOLDOWN, function()
+\t\tcanDash = true
+\tend)
+end)`
+        },
+        // ==================== EFFECTS ====================
+        {
+            id: 28,
+            title: "Part Tween",
+            category: "effects",
+            description: "Smooth position and size animation with TweenService",
+            location: "ServerScriptService or StarterPlayerScripts",
+            usage: "Parent this script inside a Part or reference a Part. Uses TweenService for smooth property transitions. Customize the properties table for different effects.",
+            code: `local TweenService = game:GetService("TweenService")
+
+local part = script.Parent
+
+local tweenInfo = TweenInfo.new(
+\t2, -- Duration in seconds
+\tEnum.EasingStyle.Sine,
+\tEnum.EasingDirection.InOut,
+\t-1, -- RepeatCount (-1 = infinite)
+\ttrue, -- Reverses
+\t0 -- DelayTime
+)
+
+local targetProperties = {
+\tPosition = part.Position + Vector3.new(0, 10, 0),
+\tSize = part.Size * 1.5,
+\tTransparency = 0.5,
+}
+
+local tween = TweenService:Create(part, tweenInfo, targetProperties)
+tween:Play()
+
+-- To stop: tween:Cancel()
+-- To pause: tween:Pause()
+
+-- Example: tween with callback
+local onceTween = TweenService:Create(
+\tpart,
+\tTweenInfo.new(1, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+\t{ Position = part.Position + Vector3.new(0, 5, 0) }
+)
+
+onceTween.Completed:Connect(function(playbackState)
+\tif playbackState == Enum.PlaybackState.Completed then
+\t\tprint("Tween finished!")
+\tend
+end)`
+        },
+        {
+            id: 29,
+            title: "Color Cycle",
+            category: "effects",
+            description: "Cycle a part through rainbow colors smoothly",
+            location: "ServerScriptService (Script inside the Part)",
+            usage: "Parent this Script inside any Part. It continuously cycles through the hue spectrum using Color3.fromHSV for a smooth rainbow effect.",
+            code: `local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local part = script.Parent
+local CYCLE_SPEED = 0.5 -- Full cycle per second
+
+-- Method 1: Using RunService for continuous color
+local hue = 0
+
+RunService.Heartbeat:Connect(function(dt)
+\thue = (hue + dt * CYCLE_SPEED) % 1
+\tpart.Color = Color3.fromHSV(hue, 1, 1)
+end)
+
+-- Method 2: Using TweenService for color transitions
+-- Uncomment below and comment out Method 1 if preferred
+--[[
+local colors = {
+\tColor3.fromRGB(255, 0, 0),
+\tColor3.fromRGB(255, 165, 0),
+\tColor3.fromRGB(255, 255, 0),
+\tColor3.fromRGB(0, 255, 0),
+\tColor3.fromRGB(0, 150, 255),
+\tColor3.fromRGB(130, 0, 255),
+}
+
+local index = 1
+local function nextColor()
+\tlocal target = colors[index]
+\tlocal tween = TweenService:Create(
+\t\tpart,
+\t\tTweenInfo.new(0.8, Enum.EasingStyle.Linear),
+\t\t{ Color = target }
+\t)
+\ttween:Play()
+\ttween.Completed:Connect(function()
+\t\tindex = (index % #colors) + 1
+\t\tnextColor()
+\tend)
+end
+nextColor()
+--]]`
+        },
+        {
+            id: 30,
+            title: "Particle Trail",
+            category: "effects",
+            description: "Attach particle effects to the player character",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Attaches a ParticleEmitter to each player's HumanoidRootPart. Customize the particle properties for different trail effects.",
+            code: `local Players = game:GetService("Players")
+
+local function createTrail(character)
+\tlocal rootPart = character:WaitForChild("HumanoidRootPart")
+
+\t-- Particle emitter
+\tlocal emitter = Instance.new("ParticleEmitter")
+\temitter.Name = "Trail"
+\temitter.Rate = 30
+\temitter.Lifetime = NumberRange.new(0.5, 1)
+\temitter.Speed = NumberRange.new(0.5, 2)
+\temitter.SpreadAngle = Vector2.new(15, 15)
+\temitter.RotSpeed = NumberRange.new(-180, 180)
+
+\temitter.Size = NumberSequence.new({
+\t\tNumberSequenceKeypoint.new(0, 0.5),
+\t\tNumberSequenceKeypoint.new(1, 0),
+\t})
+
+\temitter.Transparency = NumberSequence.new({
+\t\tNumberSequenceKeypoint.new(0, 0),
+\t\tNumberSequenceKeypoint.new(0.5, 0.3),
+\t\tNumberSequenceKeypoint.new(1, 1),
+\t})
+
+\temitter.Color = ColorSequence.new({
+\t\tColorSequenceKeypoint.new(0, Color3.fromRGB(108, 92, 231)),
+\t\tColorSequenceKeypoint.new(1, Color3.fromRGB(0, 206, 201)),
+\t})
+
+\temitter.LightEmission = 0.8
+\temitter.Parent = rootPart
+
+\t-- Optional: Trail attachment
+\tlocal att0 = Instance.new("Attachment", rootPart)
+\tatt0.Position = Vector3.new(0, -0.5, 0.5)
+\tlocal att1 = Instance.new("Attachment", rootPart)
+\tatt1.Position = Vector3.new(0, -0.5, -0.5)
+
+\tlocal trail = Instance.new("Trail")
+\ttrail.Attachment0 = att0
+\ttrail.Attachment1 = att1
+\ttrail.Lifetime = 0.4
+\ttrail.MinLength = 0.1
+\ttrail.Color = ColorSequence.new(
+\t\tColor3.fromRGB(108, 92, 231),
+\t\tColor3.fromRGB(0, 206, 201)
+\t)
+\ttrail.Transparency = NumberSequence.new({
+\t\tNumberSequenceKeypoint.new(0, 0.3),
+\t\tNumberSequenceKeypoint.new(1, 1),
+\t})
+\ttrail.Parent = rootPart
+end
+
+Players.PlayerAdded:Connect(function(player)
+\tplayer.CharacterAdded:Connect(createTrail)
+end)`
+        },
+        {
+            id: 31,
+            title: "Screen Shake",
+            category: "effects",
+            description: "Camera shake effect for impacts and explosions",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Place in StarterPlayerScripts. Call shakeCamera() when an impact occurs. Intensity and duration are configurable. Works by offsetting the CFrame of the current camera.",
+            code: `local RunService = game:GetService("RunService")
+
+local camera = workspace.CurrentCamera
+local shaking = false
+local shakeIntensity = 0
+local shakeDuration = 0
+local shakeTimer = 0
+
+local function shakeCamera(intensity, duration)
+\tshakeIntensity = intensity or 1
+\tshakeDuration = duration or 0.5
+\tshakeTimer = 0
+\tshaking = true
+end
+
+RunService.RenderStepped:Connect(function(dt)
+\tif not shaking then return end
+
+\tshakeTimer += dt
+\tif shakeTimer >= shakeDuration then
+\t\tshaking = false
+\t\treturn
+\tend
+
+\t-- Decay intensity over time
+\tlocal progress = shakeTimer / shakeDuration
+\tlocal currentIntensity = shakeIntensity * (1 - progress)
+
+\tlocal offsetX = (math.random() - 0.5) * 2 * currentIntensity
+\tlocal offsetY = (math.random() - 0.5) * 2 * currentIntensity
+\tlocal offsetZ = (math.random() - 0.5) * currentIntensity * 0.5
+
+\tcamera.CFrame = camera.CFrame * CFrame.new(offsetX, offsetY, offsetZ)
+end)
+
+-- Usage examples:
+-- Light shake (footstep, small hit)
+-- shakeCamera(0.2, 0.15)
+
+-- Medium shake (explosion nearby)
+-- shakeCamera(0.8, 0.4)
+
+-- Heavy shake (big explosion, boss slam)
+-- shakeCamera(2, 0.6)
+
+-- Expose globally so other scripts can use it
+_G.shakeCamera = shakeCamera`
+        },
+        {
+            id: 32,
+            title: "Fade In/Out",
+            category: "effects",
+            description: "Full-screen fade transition effect",
+            location: "StarterPlayerScripts (LocalScript)",
+            usage: "Place in StarterPlayerScripts. Call fadeOut() to darken the screen and fadeIn() to reveal it. Useful for scene transitions, teleports, and cutscenes.",
+            code: `local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Create fade overlay
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "FadeGui"
+screenGui.IgnoreGuiInset = true
+screenGui.DisplayOrder = 999
+screenGui.Parent = playerGui
+
+local overlay = Instance.new("Frame")
+overlay.Size = UDim2.new(1, 0, 1, 0)
+overlay.BackgroundColor3 = Color3.new(0, 0, 0)
+overlay.BackgroundTransparency = 1
+overlay.BorderSizePixel = 0
+overlay.Parent = screenGui
+
+local function fadeOut(duration)
+\tduration = duration or 0.5
+\toverlay.BackgroundTransparency = 1
+
+\tlocal tween = TweenService:Create(
+\t\toverlay,
+\t\tTweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+\t\t{ BackgroundTransparency = 0 }
+\t)
+\ttween:Play()
+\ttween.Completed:Wait()
+end
+
+local function fadeIn(duration)
+\tduration = duration or 0.5
+\toverlay.BackgroundTransparency = 0
+
+\tlocal tween = TweenService:Create(
+\t\toverlay,
+\t\tTweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+\t\t{ BackgroundTransparency = 1 }
+\t)
+\ttween:Play()
+\ttween.Completed:Wait()
+end
+
+-- Full transition: fade out, do something, fade in
+local function transition(callback, holdTime)
+\tfadeOut(0.4)
+\tif callback then callback() end
+\ttask.wait(holdTime or 0.3)
+\tfadeIn(0.4)
+end
+
+-- Usage:
+-- transition(function()
+--     player.Character.HumanoidRootPart.CFrame = CFrame.new(0, 50, 0)
+-- end, 0.2)
+
+_G.fadeOut = fadeOut
+_G.fadeIn = fadeIn
+_G.transition = transition`
+        },
+        {
+            id: 33,
+            title: "Floating Part",
+            category: "effects",
+            description: "Hovering bob animation using sine wave",
+            location: "ServerScriptService (Script inside the Part)",
+            usage: "Parent this Script inside an anchored Part. The Part will float up and down with a smooth sine wave motion. Customize amplitude and speed.",
+            code: `local RunService = game:GetService("RunService")
+
+local part = script.Parent
+part.Anchored = true
+
+local startPosition = part.Position
+local AMPLITUDE = 2 -- How far up and down
+local FREQUENCY = 1.5 -- Bobs per second
+local ROTATION_SPEED = 30 -- Degrees per second
+
+local elapsed = 0
+
+RunService.Heartbeat:Connect(function(dt)
+\telapsed += dt
+
+\tlocal yOffset = math.sin(elapsed * FREQUENCY * math.pi * 2) * AMPLITUDE
+\tlocal rotation = math.rad(elapsed * ROTATION_SPEED)
+
+\tpart.CFrame = CFrame.new(
+\t\tstartPosition.X,
+\t\tstartPosition.Y + yOffset,
+\t\tstartPosition.Z
+\t) * CFrame.Angles(0, rotation, 0)
+end)`
+        },
+        // ==================== ECONOMY ====================
+        {
+            id: 34,
+            title: "Coin Pickup",
+            category: "economy",
+            description: "Touch a part to collect coins with respawn",
+            location: "ServerScriptService (Script inside the coin Part)",
+            usage: "Parent this Script inside a Part that represents a collectible coin. Touching it awards coins to the player's leaderstats and the part respawns after a delay.",
+            code: `local Players = game:GetService("Players")
+
+local coin = script.Parent
+local COIN_VALUE = 10
+local RESPAWN_TIME = 15
+
+local collected = false
+
+coin.Touched:Connect(function(hit)
+\tif collected then return end
+
+\tlocal character = hit.Parent
+\tlocal humanoid = character and character:FindFirstChildOfClass("Humanoid")
+\tif not humanoid then return end
+
+\tlocal player = Players:GetPlayerFromCharacter(character)
+\tif not player then return end
+
+\tlocal leaderstats = player:FindFirstChild("leaderstats")
+\tif not leaderstats then return end
+
+\tlocal coins = leaderstats:FindFirstChild("Coins")
+\tif not coins then return end
+
+\tcollected = true
+\tcoins.Value += COIN_VALUE
+
+\t-- Hide coin
+\tcoin.Transparency = 1
+\tcoin.CanCollide = false
+
+\t-- Disable particles/effects if any
+\tfor _, child in coin:GetChildren() do
+\t\tif child:IsA("ParticleEmitter") then
+\t\t\tchild.Enabled = false
+\t\tend
+\tend
+
+\t-- Respawn after delay
+\ttask.delay(RESPAWN_TIME, function()
+\t\tcoin.Transparency = 0
+\t\tcoin.CanCollide = true
+\t\tfor _, child in coin:GetChildren() do
+\t\t\tif child:IsA("ParticleEmitter") then
+\t\t\t\tchild.Enabled = true
+\t\t\tend
+\t\tend
+\t\tcollected = false
+\tend)
+end)`
+        },
+        {
+            id: 35,
+            title: "Shop Purchase",
+            category: "economy",
+            description: "Buy an item and deduct currency with validation",
+            location: "ServerScriptService (Script) + ReplicatedStorage (RemoteEvent 'PurchaseEvent')",
+            usage: "Create a RemoteEvent named 'PurchaseEvent' in ReplicatedStorage. The client fires it with an item name. The server validates and processes the purchase.",
+            code: `local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local purchaseEvent = ReplicatedStorage:WaitForChild("PurchaseEvent")
+
+local shopItems = {
+\tSword = { Price = 100, Type = "Tool" },
+\tShield = { Price = 150, Type = "Tool" },
+\tSpeedBoost = { Price = 200, Type = "Gamepass" },
+\tDoubleCoins = { Price = 500, Type = "Gamepass" },
+}
+
+purchaseEvent.OnServerEvent:Connect(function(player, itemName)
+\t-- Validate item exists
+\tif typeof(itemName) ~= "string" then return end
+\tlocal item = shopItems[itemName]
+\tif not item then
+\t\twarn(player.Name .. " tried to buy invalid item: " .. tostring(itemName))
+\t\treturn
+\tend
+
+\t-- Check currency
+\tlocal leaderstats = player:FindFirstChild("leaderstats")
+\tif not leaderstats then return end
+
+\tlocal coins = leaderstats:FindFirstChild("Coins")
+\tif not coins then return end
+
+\tif coins.Value < item.Price then
+\t\tpurchaseEvent:FireClient(player, "NotEnoughCoins", itemName)
+\t\treturn
+\tend
+
+\t-- Deduct currency
+\tcoins.Value -= item.Price
+
+\t-- Grant item
+\tif item.Type == "Tool" then
+\t\tlocal tool = game.ServerStorage:FindFirstChild(itemName)
+\t\tif tool then
+\t\t\tlocal clone = tool:Clone()
+\t\t\tclone.Parent = player.Backpack
+\t\tend
+\tend
+
+\tpurchaseEvent:FireClient(player, "Success", itemName)
+\tprint(player.Name .. " purchased " .. itemName .. " for " .. item.Price .. " coins")
+end)`
+        },
+        {
+            id: 36,
+            title: "Daily Reward",
+            category: "economy",
+            description: "Once-per-day login bonus with DataStore tracking",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Checks when the player last claimed their daily reward. If 24+ hours have passed, awards a bonus. Uses DataStore to persist timestamps.",
+            code: `local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+
+local dailyStore = DataStoreService:GetDataStore("DailyReward_v1")
+local REWARD_AMOUNT = 100
+local COOLDOWN_SECONDS = 86400 -- 24 hours
+local STREAK_BONUS = 25 -- Extra per consecutive day
+
+Players.PlayerAdded:Connect(function(player)
+\tlocal key = "Daily_" .. player.UserId
+
+\tlocal success, data = pcall(function()
+\t\treturn dailyStore:GetAsync(key)
+\tend)
+
+\tif not success then
+\t\twarn("Failed to load daily data for " .. player.Name)
+\t\treturn
+\tend
+
+\tdata = data or { LastClaim = 0, Streak = 0 }
+\tlocal now = os.time()
+\tlocal elapsed = now - data.LastClaim
+
+\tif elapsed >= COOLDOWN_SECONDS then
+\t\t-- Check if streak continues (within 48 hours)
+\t\tlocal streak = data.Streak
+\t\tif elapsed < COOLDOWN_SECONDS * 2 then
+\t\t\tstreak += 1
+\t\telse
+\t\t\tstreak = 1 -- Reset streak
+\t\tend
+
+\t\tlocal totalReward = REWARD_AMOUNT + (STREAK_BONUS * (streak - 1))
+
+\t\t-- Wait for leaderstats
+\t\tlocal leaderstats = player:WaitForChild("leaderstats", 10)
+\t\tif leaderstats then
+\t\t\tlocal coins = leaderstats:FindFirstChild("Coins")
+\t\t\tif coins then
+\t\t\t\tcoins.Value += totalReward
+\t\t\tend
+\t\tend
+
+\t\t-- Save claim
+\t\tlocal saveSuccess, saveErr = pcall(function()
+\t\t\tdailyStore:SetAsync(key, {
+\t\t\t\tLastClaim = now,
+\t\t\t\tStreak = streak,
+\t\t\t})
+\t\tend)
+
+\t\tif saveSuccess then
+\t\t\tprint(string.format(
+\t\t\t\t"%s claimed daily reward: %d coins (streak: %d)",
+\t\t\t\tplayer.Name, totalReward, streak
+\t\t\t))
+\t\telse
+\t\t\twarn("Failed to save daily data: " .. tostring(saveErr))
+\t\tend
+\telse
+\t\tlocal remaining = COOLDOWN_SECONDS - elapsed
+\t\tlocal hours = math.floor(remaining / 3600)
+\t\tlocal minutes = math.floor((remaining % 3600) / 60)
+\t\tprint(string.format(
+\t\t\t"%s daily reward available in %dh %dm",
+\t\t\tplayer.Name, hours, minutes
+\t\t))
+\tend
+end)`
+        },
+        {
+            id: 37,
+            title: "Donation Board",
+            category: "economy",
+            description: "Display top donators on a SurfaceGui",
+            location: "ServerScriptService (Script)",
+            usage: "Create a Part with a SurfaceGui containing a Frame named 'DonorList'. This script maintains a sorted list of top donators and updates the display.",
+            code: `local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+
+local donationStore = DataStoreService:GetOrderedDataStore("Donations_v1")
+local board = workspace:WaitForChild("DonationBoard")
+local surfaceGui = board:WaitForChild("SurfaceGui")
+local donorList = surfaceGui:WaitForChild("DonorList")
+
+local UPDATE_INTERVAL = 120
+local MAX_DISPLAY = 10
+
+local function clearBoard()
+\tfor _, child in donorList:GetChildren() do
+\t\tif child:IsA("TextLabel") then
+\t\t\tchild:Destroy()
+\t\tend
+\tend
+end
+
+local function updateBoard()
+\tlocal success, pages = pcall(function()
+\t\treturn donationStore:GetSortedAsync(false, MAX_DISPLAY)
+\tend)
+
+\tif not success then
+\t\twarn("Failed to fetch donation leaderboard")
+\t\treturn
+\tend
+
+\tlocal entries = pages:GetCurrentPage()
+\tclearBoard()
+
+\tfor rank, entry in ipairs(entries) do
+\t\tlocal userId = tonumber(string.match(entry.key, "%d+"))
+\t\tlocal name = "Player"
+
+\t\tif userId then
+\t\t\tlocal nameSuccess, fetched = pcall(function()
+\t\t\t\treturn Players:GetNameFromUserIdAsync(userId)
+\t\t\tend)
+\t\t\tif nameSuccess then name = fetched end
+\t\tend
+
+\t\tlocal label = Instance.new("TextLabel")
+\t\tlabel.Size = UDim2.new(1, 0, 0, 30)
+\t\tlabel.Position = UDim2.new(0, 0, 0, (rank - 1) * 32)
+\t\tlabel.BackgroundTransparency = 1
+\t\tlabel.Text = string.format("#%d  %s - %d R$", rank, name, entry.value)
+\t\tlabel.TextColor3 = if rank == 1
+\t\t\tthen Color3.fromRGB(255, 215, 0)
+\t\t\telseif rank == 2 then Color3.fromRGB(192, 192, 192)
+\t\t\telseif rank == 3 then Color3.fromRGB(205, 127, 50)
+\t\t\telse Color3.fromRGB(255, 255, 255)
+\t\tlabel.Font = Enum.Font.GothamBold
+\t\tlabel.TextSize = 18
+\t\tlabel.TextXAlignment = Enum.TextXAlignment.Left
+\t\tlabel.Parent = donorList
+\tend
+end
+
+-- Record a donation
+local function recordDonation(player, amount)
+\tlocal key = "Donor_" .. player.UserId
+\tpcall(function()
+\t\tdonationStore:UpdateAsync(key, function(oldValue)
+\t\t\treturn (oldValue or 0) + amount
+\t\tend)
+\tend)
+\tupdateBoard()
+end
+
+-- Periodic refresh
+task.spawn(function()
+\twhile true do
+\t\tupdateBoard()
+\t\ttask.wait(UPDATE_INTERVAL)
+\tend
+end)`
+        },
+        {
+            id: 38,
+            title: "Multiplier System",
+            category: "economy",
+            description: "Temporary earn multiplier with duration tracking",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Call activateMultiplier() to give a player a temporary coin multiplier. Use getMultiplier() when awarding coins to apply the bonus.",
+            code: `local Players = game:GetService("Players")
+
+local activeMultipliers = {}
+
+local function activateMultiplier(player, multiplier, duration)
+\tlocal userId = player.UserId
+\tactiveMultipliers[userId] = {
+\t\tMultiplier = multiplier,
+\t\tExpires = os.time() + duration,
+\t}
+
+\tprint(string.format(
+\t\t"%s activated %dx multiplier for %d seconds",
+\t\tplayer.Name, multiplier, duration
+\t))
+
+\t-- Auto-expire
+\ttask.delay(duration, function()
+\t\tif activeMultipliers[userId]
+\t\t\tand activeMultipliers[userId].Expires <= os.time() then
+\t\t\tactiveMultipliers[userId] = nil
+\t\t\tprint(player.Name .. " multiplier expired")
+\t\tend
+\tend)
+end
+
+local function getMultiplier(player)
+\tlocal data = activeMultipliers[player.UserId]
+\tif not data then return 1 end
+\tif os.time() >= data.Expires then
+\t\tactiveMultipliers[player.UserId] = nil
+\t\treturn 1
+\tend
+\treturn data.Multiplier
+end
+
+local function awardCoins(player, baseAmount)
+\tlocal leaderstats = player:FindFirstChild("leaderstats")
+\tif not leaderstats then return end
+
+\tlocal coins = leaderstats:FindFirstChild("Coins")
+\tif not coins then return end
+
+\tlocal multiplier = getMultiplier(player)
+\tlocal total = math.floor(baseAmount * multiplier)
+\tcoins.Value += total
+
+\tif multiplier > 1 then
+\t\tprint(string.format(
+\t\t\t"%s earned %d coins (%dx multiplier)",
+\t\t\tplayer.Name, total, multiplier
+\t\t))
+\tend
+end
+
+Players.PlayerRemoving:Connect(function(player)
+\tactiveMultipliers[player.UserId] = nil
+end)
+
+-- Usage: activateMultiplier(player, 2, 300) -- 2x for 5 minutes
+-- Usage: awardCoins(player, 10) -- Awards 10 * multiplier`
+        },
+        // ==================== UTILITY ====================
+        {
+            id: 39,
+            title: "Admin Commands",
+            category: "utility",
+            description: "Simple chat-based admin commands",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Add admin UserIds to the ADMINS table. Admins can type commands like /kick, /speed, /tp in chat.",
+            code: `local Players = game:GetService("Players")
+
+-- Add your UserId here
+local ADMINS = {
+\t[123456789] = true,
+}
+
+local function isAdmin(player)
+\treturn ADMINS[player.UserId] == true
+end
+
+local function findPlayer(name)
+\tname = string.lower(name)
+\tfor _, player in Players:GetPlayers() do
+\t\tif string.lower(player.Name):sub(1, #name) == name then
+\t\t\treturn player
+\t\tend
+\tend
+\treturn nil
+end
+
+local commands = {}
+
+commands["kick"] = function(admin, args)
+\tlocal target = findPlayer(args[1] or "")
+\tif not target then return end
+\tlocal reason = table.concat(args, " ", 2) or "Kicked by admin"
+\ttarget:Kick(reason)
+\tprint(admin.Name .. " kicked " .. target.Name)
+end
+
+commands["speed"] = function(admin, args)
+\tlocal target = findPlayer(args[1] or "")
+\tlocal speed = tonumber(args[2])
+\tif not target or not speed then return end
+\tlocal character = target.Character
+\tif character then
+\t\tlocal humanoid = character:FindFirstChildOfClass("Humanoid")
+\t\tif humanoid then
+\t\t\thumanoid.WalkSpeed = math.clamp(speed, 0, 200)
+\t\tend
+\tend
+end
+
+commands["tp"] = function(admin, args)
+\tlocal target = findPlayer(args[1] or "")
+\tif not target then return end
+\tlocal adminChar = admin.Character
+\tlocal targetChar = target.Character
+\tif adminChar and targetChar then
+\t\tlocal rootPart = adminChar:FindFirstChild("HumanoidRootPart")
+\t\tlocal targetRoot = targetChar:FindFirstChild("HumanoidRootPart")
+\t\tif rootPart and targetRoot then
+\t\t\trootPart.CFrame = targetRoot.CFrame * CFrame.new(0, 0, -5)
+\t\tend
+\tend
+end
+
+commands["heal"] = function(admin, args)
+\tlocal target = findPlayer(args[1] or "")
+\tif not target then return end
+\tlocal character = target.Character
+\tif character then
+\t\tlocal humanoid = character:FindFirstChildOfClass("Humanoid")
+\t\tif humanoid then
+\t\t\thumanoid.Health = humanoid.MaxHealth
+\t\tend
+\tend
+end
+
+Players.PlayerAdded:Connect(function(player)
+\tplayer.Chatted:Connect(function(message)
+\t\tif not isAdmin(player) then return end
+\t\tif string.sub(message, 1, 1) ~= "/" then return end
+
+\t\tlocal parts = string.split(message, " ")
+\t\tlocal cmd = string.lower(string.sub(parts[1], 2))
+\t\tlocal args = { table.unpack(parts, 2) }
+
+\t\tlocal handler = commands[cmd]
+\t\tif handler then
+\t\t\thandler(player, args)
+\t\tend
+\tend)
+end)`
+        },
+        {
+            id: 40,
+            title: "Anti-Cheat Speed Check",
+            category: "utility",
+            description: "Detect players moving faster than allowed speed",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Monitors player movement speed server-side. Flags or kicks players who exceed the allowed max speed accounting for a tolerance margin.",
+            code: `local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local MAX_SPEED_TOLERANCE = 1.5 -- 50% tolerance over WalkSpeed
+local CHECK_INTERVAL = 0.5
+local VIOLATION_THRESHOLD = 5
+local BAN_ON_EXCEED = false
+
+local playerData = {}
+
+Players.PlayerAdded:Connect(function(player)
+\tplayerData[player.UserId] = {
+\t\tLastPosition = nil,
+\t\tViolations = 0,
+\t}
+
+\tplayer.CharacterAdded:Connect(function(character)
+\t\tlocal rootPart = character:WaitForChild("HumanoidRootPart")
+\t\tlocal humanoid = character:WaitForChild("Humanoid")
+\t\tlocal data = playerData[player.UserId]
+
+\t\tdata.LastPosition = rootPart.Position
+\t\tdata.Violations = 0
+
+\t\ttask.spawn(function()
+\t\t\twhile humanoid and humanoid.Health > 0 do
+\t\t\t\ttask.wait(CHECK_INTERVAL)
+
+\t\t\t\tif not rootPart or not rootPart.Parent then break end
+
+\t\t\t\tlocal currentPos = rootPart.Position
+\t\t\t\tlocal distance = (currentPos - data.LastPosition).Magnitude
+\t\t\t\tlocal speed = distance / CHECK_INTERVAL
+
+\t\t\t\tlocal maxAllowed = humanoid.WalkSpeed * MAX_SPEED_TOLERANCE
+
+\t\t\t\tif speed > maxAllowed and humanoid:GetState() ~= Enum.HumanoidStateType.Freefall then
+\t\t\t\t\tdata.Violations += 1
+\t\t\t\t\twarn(string.format(
+\t\t\t\t\t\t"[AntiCheat] %s speed: %.1f (max: %.1f) - violation %d/%d",
+\t\t\t\t\t\tplayer.Name, speed, maxAllowed,
+\t\t\t\t\t\tdata.Violations, VIOLATION_THRESHOLD
+\t\t\t\t\t))
+
+\t\t\t\t\tif data.Violations >= VIOLATION_THRESHOLD then
+\t\t\t\t\t\tplayer:Kick("Unusual movement detected.")
+\t\t\t\t\t\tbreak
+\t\t\t\t\tend
+\t\t\t\telse
+\t\t\t\t\t-- Slowly reduce violations for legitimate play
+\t\t\t\t\tdata.Violations = math.max(0, data.Violations - 0.2)
+\t\t\t\tend
+
+\t\t\t\tdata.LastPosition = currentPos
+\t\t\tend
+\t\tend)
+\tend)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+\tplayerData[player.UserId] = nil
+end)`
+        },
+        {
+            id: 41,
+            title: "Server-Client Validation",
+            category: "utility",
+            description: "Validate RemoteEvent data to prevent exploits",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Wraps RemoteEvent handlers with type checking and rate limiting. Prevents common exploit vectors like type spoofing and request flooding.",
+            code: `local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Validator = {}
+
+-- Rate limiting per player per event
+local rateLimits = {}
+local RATE_LIMIT = 10 -- Max requests per second
+local RATE_WINDOW = 1 -- Window in seconds
+
+local function checkRateLimit(player, eventName)
+\tlocal key = player.UserId .. "_" .. eventName
+\tlocal now = tick()
+
+\tif not rateLimits[key] then
+\t\trateLimits[key] = { Count = 0, WindowStart = now }
+\tend
+
+\tlocal data = rateLimits[key]
+
+\tif now - data.WindowStart > RATE_WINDOW then
+\t\tdata.Count = 0
+\t\tdata.WindowStart = now
+\tend
+
+\tdata.Count += 1
+\treturn data.Count <= RATE_LIMIT
+end
+
+-- Type validation helpers
+local function validateType(value, expectedType)
+\treturn typeof(value) == expectedType
+end
+
+local function validateNumber(value, min, max)
+\tif typeof(value) ~= "number" then return false end
+\tif value ~= value then return false end -- NaN check
+\tif min and value < min then return false end
+\tif max and value > max then return false end
+\treturn true
+end
+
+local function validateString(value, maxLength)
+\tif typeof(value) ~= "string" then return false end
+\tif maxLength and #value > maxLength then return false end
+\treturn true
+end
+
+-- Safe remote handler wrapper
+function Validator.wrapRemote(remoteEvent, schema, handler)
+\tremoteEvent.OnServerEvent:Connect(function(player, ...)
+\t\t-- Rate limit check
+\t\tif not checkRateLimit(player, remoteEvent.Name) then
+\t\t\twarn("[Validation] Rate limited: " .. player.Name
+\t\t\t\t.. " on " .. remoteEvent.Name)
+\t\t\treturn
+\t\tend
+
+\t\t-- Validate arguments against schema
+\t\tlocal args = { ... }
+\t\tif schema then
+\t\t\tfor i, rule in ipairs(schema) do
+\t\t\t\tlocal value = args[i]
+\t\t\t\tif rule.Type and typeof(value) ~= rule.Type then
+\t\t\t\t\twarn(string.format(
+\t\t\t\t\t\t"[Validation] %s sent bad type for arg %d: expected %s, got %s",
+\t\t\t\t\t\tplayer.Name, i, rule.Type, typeof(value)
+\t\t\t\t\t))
+\t\t\t\t\treturn
+\t\t\t\tend
+\t\t\tend
+\t\tend
+
+\t\thandler(player, ...)
+\tend)
+end
+
+-- Usage:
+-- local remote = ReplicatedStorage:WaitForChild("MyEvent")
+-- Validator.wrapRemote(remote, {
+--     { Type = "string" },  -- arg 1: item name
+--     { Type = "number" },  -- arg 2: quantity
+-- }, function(player, itemName, quantity)
+--     print(player.Name, itemName, quantity)
+-- end)
+
+return Validator`
+        },
+        {
+            id: 42,
+            title: "Module Script Pattern",
+            category: "utility",
+            description: "Clean reusable ModuleScript template",
+            location: "ReplicatedStorage or ServerScriptService (ModuleScript)",
+            usage: "Place as a ModuleScript in ReplicatedStorage (shared) or ServerStorage (server-only). Other scripts require() this module to use its functions.",
+            code: `-- ModuleScript: Place in ReplicatedStorage or ServerStorage
+
+local MyModule = {}
+
+-- Private variables (not accessible outside)
+local cache = {}
+local initialized = false
+
+-- Private function
+local function validate(input)
+\tif typeof(input) ~= "string" then
+\t\twarn("Expected string, got " .. typeof(input))
+\t\treturn false
+\tend
+\treturn true
+end
+
+-- Public initialization
+function MyModule.init(config)
+\tif initialized then
+\t\twarn("Module already initialized")
+\t\treturn
+\tend
+
+\t-- Setup with provided config
+\tprint("Module initialized with config:", config)
+\tinitialized = true
+end
+
+-- Public method
+function MyModule.getData(key)
+\tif not validate(key) then return nil end
+
+\tif cache[key] then
+\t\treturn cache[key]
+\tend
+
+\t-- Fetch or compute data
+\tlocal data = { Key = key, Timestamp = os.time() }
+\tcache[key] = data
+\treturn data
+end
+
+-- Public method
+function MyModule.clearCache()
+\tcache = {}
+end
+
+-- Public method with return
+function MyModule.process(input)
+\tif not validate(input) then return nil end
+\treturn string.upper(input) .. "_PROCESSED"
+end
+
+return MyModule
+
+-- Usage from another Script:
+-- local MyModule = require(path.to.MyModule)
+-- MyModule.init({ Debug = true })
+-- local result = MyModule.process("hello")
+-- print(result) --> "HELLO_PROCESSED"`
+        },
+        {
+            id: 43,
+            title: "Object Pooling",
+            category: "utility",
+            description: "Recycle parts instead of creating and destroying",
+            location: "ServerScriptService or ReplicatedStorage (ModuleScript)",
+            usage: "Require this module and use pool:get() and pool:release() instead of Instance.new() and :Destroy(). Dramatically reduces garbage collection overhead in games with many short-lived parts.",
+            code: `local ObjectPool = {}
+ObjectPool.__index = ObjectPool
+
+function ObjectPool.new(template, initialSize, parent)
+\tlocal self = setmetatable({}, ObjectPool)
+\tself._template = template
+\tself._parent = parent or workspace
+\tself._available = {}
+\tself._active = {}
+
+\t-- Pre-populate pool
+\tfor i = 1, (initialSize or 10) do
+\t\tlocal obj = template:Clone()
+\t\tobj.Parent = nil
+\t\ttable.insert(self._available, obj)
+\tend
+
+\treturn self
+end
+
+function ObjectPool:get()
+\tlocal obj
+
+\tif #self._available > 0 then
+\t\tobj = table.remove(self._available)
+\telse
+\t\t-- Pool exhausted, create new instance
+\t\tobj = self._template:Clone()
+\tend
+
+\tobj.Parent = self._parent
+\tself._active[obj] = true
+\treturn obj
+end
+
+function ObjectPool:release(obj)
+\tif not self._active[obj] then
+\t\twarn("Tried to release an object not from this pool")
+\t\treturn
+\tend
+
+\tself._active[obj] = nil
+\tobj.Parent = nil
+
+\t-- Reset common properties
+\tif obj:IsA("BasePart") then
+\t\tobj.CFrame = CFrame.new(0, -1000, 0)
+\t\tobj.AssemblyLinearVelocity = Vector3.zero
+\t\tobj.AssemblyAngularVelocity = Vector3.zero
+\t\tobj.Transparency = 0
+\t\tobj.CanCollide = true
+\tend
+
+\ttable.insert(self._available, obj)
+end
+
+function ObjectPool:releaseAll()
+\tfor obj in self._active do
+\t\tself:release(obj)
+\tend
+end
+
+function ObjectPool:getActiveCount()
+\tlocal count = 0
+\tfor _ in self._active do count += 1 end
+\treturn count
+end
+
+function ObjectPool:getAvailableCount()
+\treturn #self._available
+end
+
+function ObjectPool:destroy()
+\tfor obj in self._active do
+\t\tobj:Destroy()
+\tend
+\tfor _, obj in self._available do
+\t\tobj:Destroy()
+\tend
+\tself._active = {}
+\tself._available = {}
+end
+
+return ObjectPool
+
+-- Usage:
+-- local ObjectPool = require(path.to.ObjectPool)
+-- local bulletTemplate = Instance.new("Part")
+-- bulletTemplate.Size = Vector3.new(0.5, 0.5, 2)
+-- local pool = ObjectPool.new(bulletTemplate, 20, workspace)
+-- local bullet = pool:get()
+-- pool:release(bullet)`
+        },
+        {
+            id: 44,
+            title: "Cooldown Manager",
+            category: "utility",
+            description: "Shared cooldown utility for abilities and actions",
+            location: "ReplicatedStorage (ModuleScript)",
+            usage: "Require this module to manage cooldowns for any action. Supports per-player and global cooldowns. Call isReady() to check and start() to begin a cooldown.",
+            code: `local CooldownManager = {}
+CooldownManager.__index = CooldownManager
+
+local activeCooldowns = {}
+
+function CooldownManager.new()
+\tlocal self = setmetatable({}, CooldownManager)
+\tself._cooldowns = {}
+\treturn self
+end
+
+function CooldownManager:start(key, duration)
+\tself._cooldowns[key] = {
+\t\tExpires = tick() + duration,
+\t\tDuration = duration,
+\t}
+end
+
+function CooldownManager:isReady(key)
+\tlocal cd = self._cooldowns[key]
+\tif not cd then return true end
+\tif tick() >= cd.Expires then
+\t\tself._cooldowns[key] = nil
+\t\treturn true
+\tend
+\treturn false
+end
+
+function CooldownManager:getRemaining(key)
+\tlocal cd = self._cooldowns[key]
+\tif not cd then return 0 end
+\tlocal remaining = cd.Expires - tick()
+\tif remaining <= 0 then
+\t\tself._cooldowns[key] = nil
+\t\treturn 0
+\tend
+\treturn remaining
+end
+
+function CooldownManager:getProgress(key)
+\tlocal cd = self._cooldowns[key]
+\tif not cd then return 1 end
+\tlocal remaining = cd.Expires - tick()
+\tif remaining <= 0 then
+\t\tself._cooldowns[key] = nil
+\t\treturn 1
+\tend
+\treturn 1 - (remaining / cd.Duration)
+end
+
+function CooldownManager:reset(key)
+\tself._cooldowns[key] = nil
+end
+
+function CooldownManager:resetAll()
+\tself._cooldowns = {}
+end
+
+-- Convenience: per-player manager
+local playerManagers = {}
+
+function CooldownManager.forPlayer(player)
+\tlocal userId = player.UserId
+\tif not playerManagers[userId] then
+\t\tplayerManagers[userId] = CooldownManager.new()
+\tend
+\treturn playerManagers[userId]
+end
+
+function CooldownManager.removePlayer(player)
+\tplayerManagers[player.UserId] = nil
+end
+
+game:GetService("Players").PlayerRemoving:Connect(function(player)
+\tCooldownManager.removePlayer(player)
+end)
+
+return CooldownManager
+
+-- Usage:
+-- local CooldownManager = require(path.to.CooldownManager)
+-- local cd = CooldownManager.forPlayer(player)
+-- if cd:isReady("Fireball") then
+--     cd:start("Fireball", 5) -- 5 second cooldown
+--     castFireball(player)
+-- else
+--     local remaining = cd:getRemaining("Fireball")
+--     print("Cooldown: " .. string.format("%.1f", remaining) .. "s")
+-- end`
+        },
+        {
+            id: 45,
+            title: "Safe Teleport",
+            category: "utility",
+            description: "Teleport between places with retry and error handling",
+            location: "ServerScriptService (Script)",
+            usage: "Place in ServerScriptService. Call safeTeleport() to send players to another place. Handles TeleportService failures with retry logic and proper error messages.",
+            code: `local TeleportService = game:GetService("TeleportService")
+local Players = game:GetService("Players")
+
+local MAX_RETRIES = 5
+local RETRY_DELAY = 2
+
+local function safeTeleport(placeId, players, teleportData)
+\tif typeof(players) ~= "table" then
+\t\tplayers = { players }
+\tend
+
+\t-- Validate inputs
+\tif typeof(placeId) ~= "number" or placeId <= 0 then
+\t\twarn("Invalid placeId: " .. tostring(placeId))
+\t\treturn false
+\tend
+
+\tfor attempt = 1, MAX_RETRIES do
+\t\tlocal success, result = pcall(function()
+\t\t\tlocal options = Instance.new("TeleportOptions")
+
+\t\t\tif teleportData then
+\t\t\t\toptions:SetTeleportData(teleportData)
+\t\t\tend
+
+\t\t\treturn TeleportService:TeleportAsync(placeId, players, options)
+\t\tend)
+
+\t\tif success then
+\t\t\tprint(string.format(
+\t\t\t\t"Teleported %d player(s) to place %d",
+\t\t\t\t#players, placeId
+\t\t\t))
+\t\t\treturn true
+\t\tend
+
+\t\twarn(string.format(
+\t\t\t"Teleport attempt %d/%d failed: %s",
+\t\t\tattempt, MAX_RETRIES, tostring(result)
+\t\t))
+
+\t\tif attempt < MAX_RETRIES then
+\t\t\t-- Check if players are still in the game
+\t\t\tlocal validPlayers = {}
+\t\t\tfor _, p in players do
+\t\t\t\tif p and p.Parent == Players then
+\t\t\t\t\ttable.insert(validPlayers, p)
+\t\t\t\tend
+\t\t\tend
+
+\t\t\tif #validPlayers == 0 then
+\t\t\t\twarn("No valid players left to teleport")
+\t\t\t\treturn false
+\t\t\tend
+
+\t\t\tplayers = validPlayers
+\t\t\ttask.wait(RETRY_DELAY)
+\t\tend
+\tend
+
+\t-- All retries failed, notify players
+\tfor _, p in players do
+\t\tif p and p.Parent == Players then
+\t\t\twarn("Teleport failed for " .. p.Name .. " after " .. MAX_RETRIES .. " attempts")
+\t\tend
+\tend
+
+\treturn false
+end
+
+-- Handle teleport failures that happen mid-flight
+TeleportService.TeleportInitFailed:Connect(function(player, result, errorMessage)
+\twarn(string.format(
+\t\t"Teleport init failed for %s: %s - %s",
+\t\tplayer.Name, tostring(result), errorMessage
+\t))
+
+\t-- Retry automatically
+\ttask.wait(RETRY_DELAY)
+\t-- Player would need to trigger teleport again
+end)
+
+-- Usage:
+-- safeTeleport(1234567890, { player1, player2 }, { FromServer = true })
+-- safeTeleport(1234567890, player)
+
+return safeTeleport`
+        },
+    ];
+
+    // =============================================
+    // RENDERING & INTERACTION
+    // =============================================
+
+    const grid = document.getElementById('snippetsGrid');
+    const searchInput = document.getElementById('snippetSearch');
+    const countEl = document.getElementById('snippetCount');
+    const noResults = document.getElementById('noResults');
+    const filterTabs = document.querySelectorAll('.filter-tab');
+
+    let activeCategory = 'all';
+
+    const categoryBadgeClass = {
+        basics: 'badge-basics',
+        ui: 'badge-ui',
+        combat: 'badge-combat',
+        data: 'badge-data',
+        movement: 'badge-movement',
+        effects: 'badge-effects',
+        economy: 'badge-economy',
+        utility: 'badge-utility',
+    };
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function highlightLuau(code) {
+        let html = escapeHtml(code);
+
+        // Comments (single line)
+        html = html.replace(/(--\[\[[\s\S]*?\]\])/g, '<span class="cm">$1</span>');
+        html = html.replace(/(--[^\n]*)/g, '<span class="cm">$1</span>');
+
+        // Strings
+        html = html.replace(/(&quot;[^&]*?&quot;|"[^"]*?")/g, '<span class="str">$1</span>');
+
+        // Keywords
+        const keywords = ['local', 'function', 'end', 'if', 'then', 'else', 'elseif', 'for', 'while', 'do', 'repeat', 'until', 'return', 'in', 'not', 'and', 'or', 'true', 'false', 'nil', 'break', 'continue'];
+        keywords.forEach(kw => {
+            const re = new RegExp('\\b(' + kw + ')\\b', 'g');
+            html = html.replace(re, (match, p1, offset, string) => {
+                // Skip if inside a span already
+                const before = string.substring(Math.max(0, offset - 30), offset);
+                if (before.includes('<span') && !before.includes('</span>')) return match;
+                return '<span class="kw">' + p1 + '</span>';
+            });
+        });
+
+        // Numbers
+        html = html.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+
+        // Built-ins
+        const builtins = ['game', 'workspace', 'script', 'print', 'warn', 'error', 'require', 'typeof', 'tostring', 'tonumber', 'math', 'string', 'table', 'task', 'tick', 'os', 'pcall', 'ipairs', 'pairs', 'setmetatable', 'Instance', 'Vector3', 'CFrame', 'Color3', 'UDim2', 'UDim', 'Enum', 'NumberRange', 'NumberSequence', 'NumberSequenceKeypoint', 'ColorSequence', 'ColorSequenceKeypoint', 'BrickColor', 'TweenInfo', 'Ray'];
+        builtins.forEach(bi => {
+            const re = new RegExp('\\b(' + bi + ')\\b', 'g');
+            html = html.replace(re, (match, p1, offset, string) => {
+                const before = string.substring(Math.max(0, offset - 30), offset);
+                if (before.includes('<span') && !before.includes('</span>')) return match;
+                return '<span class="bi">' + p1 + '</span>';
+            });
+        });
+
+        return html;
+    }
+
+    function createSnippetCard(snippet) {
+        const card = document.createElement('div');
+        card.className = 'snippet-card';
+        card.dataset.id = snippet.id;
+
+        const badgeClass = categoryBadgeClass[snippet.category] || 'badge-basics';
+
+        card.innerHTML = `
+            <div class="snippet-header">
+                <div class="snippet-info">
+                    <div class="snippet-title">${escapeHtml(snippet.title)}</div>
+                    <div class="snippet-desc">${escapeHtml(snippet.description)}</div>
+                </div>
+                <div class="snippet-actions">
+                    <span class="category-badge ${badgeClass}">${escapeHtml(snippet.category)}</span>
+                    <button class="copy-btn-small" onclick="event.stopPropagation(); copySnippet(${snippet.id}, this)">Copy</button>
+                </div>
+            </div>
+            <div class="snippet-details">
+                <div class="code-container">
+                    <div class="code-block">${highlightLuau(snippet.code)}</div>
+                    <button class="code-copy-btn" onclick="event.stopPropagation(); copySnippet(${snippet.id}, this)">Copy Code</button>
+                </div>
+                <div class="snippet-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Location:</span>
+                        <span class="meta-value">${escapeHtml(snippet.location)}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Usage:</span>
+                        <span class="meta-value">${escapeHtml(snippet.usage)}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        card.addEventListener('click', function(e) {
+            if (e.target.closest('.copy-btn-small') || e.target.closest('.code-copy-btn')) return;
+            this.classList.toggle('expanded');
+        });
+
+        return card;
+    }
+
+    window.copySnippet = function(id, btn) {
+        const snippet = SNIPPETS.find(s => s.id === id);
+        if (!snippet) return;
+
+        copyText(snippet.code).then(() => {
+            const originalText = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('copied');
+            }, 2000);
+        }).catch(() => {
+            // Fallback
+            const textarea = document.createElement('textarea');
+            textarea.value = snippet.code;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            const originalText = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('copied');
+            }, 2000);
+        });
+    };
+
+    function filterSnippets() {
+        const query = searchInput.value.toLowerCase().trim();
+        grid.innerHTML = '';
+
+        const filtered = SNIPPETS.filter(s => {
+            const catMatch = activeCategory === 'all' || s.category === activeCategory;
+            if (!catMatch) return false;
+            if (!query) return true;
+
+            return s.title.toLowerCase().includes(query)
+                || s.description.toLowerCase().includes(query)
+                || s.category.toLowerCase().includes(query)
+                || s.code.toLowerCase().includes(query);
+        });
+
+        if (filtered.length === 0) {
+            noResults.style.display = 'block';
+        } else {
+            noResults.style.display = 'none';
+            filtered.forEach(s => {
+                grid.appendChild(createSnippetCard(s));
+            });
+        }
+
+        countEl.textContent = `Showing ${filtered.length} of ${SNIPPETS.length} snippets`;
+    }
+
+    // Event listeners
+    searchInput.addEventListener('input', filterSnippets);
+
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            filterTabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            activeCategory = this.dataset.cat;
+            filterSnippets();
+        });
+    });
+
+    // Initial render
+    filterSnippets();
+    </script>
+</body>
+</html>

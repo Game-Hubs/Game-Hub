@@ -1,0 +1,5 @@
+voice-app/
+unity-mcp-server/
+.vercel/output/
+_*.py
+_*.txt

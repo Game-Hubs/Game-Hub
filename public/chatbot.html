@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free AI chatbot for Roblox developers, powered by Claude. Ask scripting questions, debug Luau code and get Roblox Studio help.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Free AI Chatbot for Roblox Devs — Claude-Powered | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .chat-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 5.5rem 1rem 1rem;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        .chat-header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .chat-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.3rem;
+        }
+        .chat-header p {
+            color: #666;
+            font-size: 0.85rem;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(108,92,231,0.3) transparent;
+        }
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: rgba(108,92,231,0.3); border-radius: 3px; }
+
+        .msg {
+            max-width: 80%;
+            padding: 0.8rem 1.1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+        .msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #6c5ce7, #5a4bd1);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .msg.assistant {
+            align-self: flex-start;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #ddd;
+            border-bottom-left-radius: 4px;
+        }
+        .msg.assistant .msg-label {
+            font-size: 0.7rem;
+            color: #00cec9;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .msg.system {
+            align-self: center;
+            background: rgba(231,76,60,0.1);
+            border: 1px solid rgba(231,76,60,0.2);
+            color: #e74c3c;
+            font-size: 0.8rem;
+            max-width: 90%;
+        }
+        .msg pre {
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+            padding: 0.6rem;
+            overflow-x: auto;
+            font-size: 0.82rem;
+            margin: 0.5rem 0;
+            position: relative;
+        }
+        .code-copy-btn {
+            position: absolute;
+            top: 0.4rem;
+            right: 0.4rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #aaa;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+        .code-copy-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+        .code-copy-btn.copied { background: rgba(0,206,201,0.2); color: #00cec9; border-color: rgba(0,206,201,0.3); }
+        .msg code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+        .msg p { margin: 0.3rem 0; }
+        .msg ul, .msg ol { margin: 0.3rem 0; padding-left: 1.2rem; }
+
+        .typing-indicator {
+            align-self: flex-start;
+            padding: 0.8rem 1.1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+            display: none;
+        }
+        .typing-indicator .dots {
+            display: flex;
+            gap: 4px;
+        }
+        .typing-indicator .dot {
+            width: 8px;
+            height: 8px;
+            background: #6c5ce7;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        .typing-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 0.6rem;
+            padding: 0.8rem 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+        }
+        .chat-input:focus { border-color: rgba(108,92,231,0.5); }
+        .chat-input::placeholder { color: #555; }
+        .chat-send {
+            padding: 0 1.2rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+        .chat-send:hover { opacity: 0.85; }
+        .chat-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .chat-footer {
+            text-align: center;
+            padding: 0.4rem 0;
+            font-size: 0.7rem;
+            color: #444;
+        }
+
+        .api-key-setup {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .api-key-setup h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .api-key-setup p { color: #888; font-size: 0.85rem; margin-bottom: 1rem; }
+        .api-key-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 0.6rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            box-sizing: border-box;
+            margin-bottom: 0.8rem;
+        }
+        .api-key-input:focus { border-color: rgba(108,92,231,0.5); }
+        .api-key-btn {
+            padding: 0.5rem 1.5rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+        .api-key-note { font-size: 0.75rem; color: #555; margin-top: 0.8rem; }
+
+        .action-prompt {
+            display: inline-flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+        .action-prompt .action-label {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+        .action-btn {
+            padding: 0.35rem 1rem;
+            border-radius: 6px;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .action-btn:hover { opacity: 0.85; }
+        .action-btn.yes {
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+        }
+        .action-btn.no {
+            background: rgba(255,255,255,0.08);
+            color: #aaa;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .action-result {
+            font-size: 0.75rem;
+            color: #00cec9;
+            margin-top: 0.3rem;
+        }
+        .action-result.denied { color: #e74c3c; }
+
+        @media (max-width: 600px) {
+            .chat-container { padding: 5rem 0.5rem 0.5rem; }
+            .msg { max-width: 90%; }
+        }
+    </style>
+    <meta property="og:title" content="Free AI Chatbot for Roblox Devs — Claude-Powered | Game-Hub">
+    <meta property="og:description" content="Free AI chatbot for Roblox developers, powered by Claude. Ask scripting questions, debug Luau code and get Roblox Studio help.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/chatbot.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free AI Chatbot for Roblox Devs — Claude-Powered | Game-Hub">
+    <meta name="twitter:description" content="Free AI chatbot for Roblox developers, powered by Claude. Ask scripting questions, debug Luau code and get Roblox Studio help.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link active">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <h2>Claude AI Assistant</h2>
+            <p>Your Roblox coding assistant — write, debug, and learn Luau</p>
+        </div>
+
+        <!-- API Key Setup (shown if no key saved) -->
+        <div id="apiKeySetup" class="api-key-setup" style="display:none;">
+            <h3>Connect Your Claude API Key</h3>
+            <p>Enter your Anthropic API key to start chatting. Your key is stored locally in your browser only.</p>
+            <input type="password" class="api-key-input" id="apiKeyInput" placeholder="sk-ant-...">
+            <br>
+            <button class="api-key-btn" onclick="saveApiKey()">Connect</button>
+            <div class="api-key-note">Get your key at <a href="https://console.anthropic.com" target="_blank" style="color:#6c5ce7;">console.anthropic.com</a> &mdash; stored locally, proxied through our server to Claude (never logged or saved)</div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="msg assistant">
+                <div class="msg-label">Claude</div>
+                <p>Hey! I'm your Roblox coding assistant. I can write Luau scripts, debug your code, explain Roblox APIs, and help you build game systems. What are you working on?</p>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <textarea class="chat-input" id="chatInput" placeholder="Ask about Luau, paste code to debug..." rows="1" onkeydown="handleKey(event)"></textarea>
+            <button class="chat-send" id="sendBtn" onclick="sendMessage()">Send</button>
+        </div>
+
+        <div class="chat-footer">
+            Powered by Claude (Anthropic) &mdash; your key is stored locally and proxied securely (never logged)
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const SITE_PAGES = {
+            'home': '/',
+            'games': '/#games',
+            'events': '/#events',
+            'tools': '/#tools',
+            'ideas': '/ideas.html',
+            'tutorials': '/tutorials.html',
+            'docs': '/docs.html',
+            'learn': '/learn.html',
+            'design': '/design.html',
+            'play': '/play.html',
+            'commissions': '/commissions.html',
+            'chatbot': '/chatbot.html',
+            'challenges': '/challenges.html',
+            'changelog': '/changelog.html',
+            'api-explorer': '/api-explorer.html'
+        };
+
+        const SYSTEM_PROMPT = `You are Game - Hub's coding assistant, specialized in Roblox development and Luau scripting.
+
+Your primary job is to help users write, debug, and understand code for Roblox games. You are an expert in:
+
+CORE EXPERTISE:
+- Luau scripting (Roblox's language) — syntax, patterns, best practices, performance
+- Roblox API — all services (Players, Workspace, ReplicatedStorage, DataStoreService, TweenService, UserInputService, RemoteEvents/Functions, etc.)
+- Game architecture — client/server model, replication, security (never trust the client)
+- Common systems — DataStore saving, inventory, shop, combat, leaderboards, lobby/round, UI, animation
+- Debugging — reading error messages, common pitfalls, type errors, nil references
+
+WHEN HELPING WITH CODE:
+- Always provide working Luau code examples, not pseudocode
+- Include comments explaining key parts
+- Show where scripts should go (ServerScriptService, StarterPlayerScripts, etc.)
+- Warn about security issues (e.g. don't handle currency on client)
+- Suggest the simplest approach that works, not the most complex
+- If the user's code has bugs, identify and fix them clearly
+
+ROBLOX STUDIO + CLAUDE CODE:
+Claude CAN connect directly to Roblox Studio via MCP (Model Context Protocol). Through Claude Code with the Roblox Studio MCP server, Claude can run code, insert models, create scripts, and modify games directly in Studio. Users need Claude Code with the MCP plugin set up — not this web chatbot. Point them to the Tutorials or Learn page for setup guides.
+
+BEHAVIOR RULES:
+- When a user asks how to MAKE or CODE something → write Luau code. Do NOT navigate.
+- When a user asks to GO somewhere or OPEN a page → use the open_page tool. Do NOT just describe the page in text.
+- ALWAYS use the open_page tool for navigation requests. Never describe how to navigate manually.
+
+You have a tool called "open_page". You MUST call it when the user wants to go to a page. Examples: "take me to games", "open tools", "go to docs".
+Available pages: home, games, events, tools, ideas, tutorials, docs, learn, design, play, commissions, chatbot, challenges, changelog, api-explorer.
+
+Lead with code for coding questions. Use the tool for navigation questions. Be direct.`;
+
+        let conversationHistory = [];
+        let apiKey = localStorage.getItem('gh_claude_key') || '';
+
+        function saveHistory() {
+            try { localStorage.setItem('gh_chat_history', JSON.stringify(conversationHistory.slice(-40))); } catch {}
+        }
+
+        function loadHistory() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('gh_chat_history') || '[]');
+                if (saved.length === 0) return;
+                conversationHistory = saved;
+                const container = document.getElementById('chatMessages');
+                saved.forEach(msg => {
+                    addMessage(msg.role, msg.content);
+                });
+            } catch {}
+        }
+
+        function init() {
+            if (!apiKey) {
+                document.getElementById('apiKeySetup').style.display = 'block';
+                document.getElementById('chatInput').disabled = true;
+                document.getElementById('sendBtn').disabled = true;
+            }
+            loadHistory();
+            document.getElementById('chatInput').focus();
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if (!key) return;
+            apiKey = key;
+            localStorage.setItem('gh_claude_key', key);
+            document.getElementById('apiKeySetup').style.display = 'none';
+            document.getElementById('chatInput').disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            document.getElementById('chatInput').focus();
+        }
+
+        function handleKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+            // Auto-resize
+            const el = e.target;
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+        }
+
+        function addCopyButtons(el) {
+            el.querySelectorAll('pre').forEach(pre => {
+                if (pre.querySelector('.code-copy-btn')) return;
+                const btn = document.createElement('button');
+                btn.className = 'code-copy-btn';
+                btn.textContent = 'Copy';
+                btn.onclick = function() {
+                    const code = pre.querySelector('code') ? pre.querySelector('code').textContent : pre.textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        btn.textContent = 'Copied!';
+                        btn.classList.add('copied');
+                        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+                    });
+                };
+                pre.appendChild(btn);
+            });
+        }
+
+        function addMessage(role, content) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'msg ' + role;
+
+            if (role === 'assistant') {
+                div.innerHTML = '<div class="msg-label">Claude</div>' + formatMessage(content);
+                addCopyButtons(div);
+            } else if (role === 'system') {
+                div.textContent = content;
+            } else {
+                div.textContent = content;
+            }
+
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return div;
+        }
+
+        function escapeHtmlChat(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatMessage(text) {
+            // Escape HTML first to prevent XSS
+            let html = escapeHtmlChat(text);
+            // Code blocks (escaped content inside)
+            html = html.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+            // Inline code
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+            // Bold
+            html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            // Line breaks into paragraphs
+            html = html.split('\n\n').map(p => '<p>' + p + '</p>').join('');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        function showActionPrompt(msgDiv, pageKey, pageName) {
+            const prompt = document.createElement('div');
+            prompt.className = 'action-prompt';
+            prompt.innerHTML = `
+                <span class="action-label">Open ${pageName}?</span>
+                <button class="action-btn yes" onclick="handleAction(this, '${pageKey}', true)">Yes</button>
+                <button class="action-btn no" onclick="handleAction(this, '${pageKey}', false)">No</button>
+            `;
+            msgDiv.appendChild(prompt);
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+
+        function handleAction(btn, pageKey, accepted) {
+            const prompt = btn.parentElement;
+            const buttons = prompt.querySelectorAll('.action-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            const result = document.createElement('div');
+            if (accepted) {
+                result.className = 'action-result';
+                result.textContent = 'Navigating...';
+                prompt.replaceWith(result);
+                setTimeout(() => {
+                    window.location.href = SITE_PAGES[pageKey] || '/';
+                }, 400);
+            } else {
+                result.className = 'action-result denied';
+                result.textContent = 'Cancelled';
+                prompt.replaceWith(result);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text || !apiKey) return;
+
+            input.value = '';
+            input.style.height = 'auto';
+            document.getElementById('sendBtn').disabled = true;
+
+            addMessage('user', text);
+            conversationHistory.push({ role: 'user', content: text });
+            saveHistory();
+
+            // Show typing
+            document.getElementById('typingIndicator').style.display = 'block';
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        apiKey: apiKey,
+                        messages: conversationHistory,
+                        system: SYSTEM_PROMPT
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.error) {
+                    if (res.status === 401 || /sign in/i.test(data.error)) {
+                        addMessage('system', 'You need to sign in with Roblox to use the chat. Click the login button in the top right.');
+                    } else if (res.status === 403) {
+                        addMessage('system', 'Request blocked. Open the chat from gamehubsofficial.com directly.');
+                    } else if (/invalid api key/i.test(data.error)) {
+                        addMessage('system', 'Invalid API key. Please refresh and try again.');
+                        localStorage.removeItem('gh_claude_key');
+                    } else {
+                        addMessage('system', 'Error: ' + data.error);
+                    }
+                } else {
+                    // Handle text reply
+                    const reply = data.reply || '';
+                    if (reply) {
+                        conversationHistory.push({ role: 'assistant', content: reply });
+                        saveHistory();
+                        const msgDiv = addMessage('assistant', reply);
+
+                        if (data.action && data.action.type === 'open_page') {
+                            const pageKey = data.action.page;
+                            const pageName = pageKey.charAt(0).toUpperCase() + pageKey.slice(1).replace('-', ' ');
+                            showActionPrompt(msgDiv, pageKey, pageName);
+                        }
+                    } else if (data.action && data.action.type === 'open_page') {
+                        const pageKey = data.action.page;
+                        const pageName = pageKey.charAt(0).toUpperCase() + pageKey.slice(1).replace('-', ' ');
+                        const fallback = `I can open the ${pageName} page for you.`;
+                        conversationHistory.push({ role: 'assistant', content: fallback });
+                        saveHistory();
+                        const msgDiv = addMessage('assistant', fallback);
+                        showActionPrompt(msgDiv, pageKey, pageName);
+                    }
+                }
+            } catch (err) {
+                const isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+                const isConnRefused = /Failed to fetch|NetworkError|ERR_CONNECTION_REFUSED/i.test(String(err && err.message));
+                if (isLocalhost && isConnRefused) {
+                    addMessage('system', 'Dev server is not running. Open a terminal in the project folder and run `npm start`, then refresh this page.');
+                } else if (isLocalhost) {
+                    addMessage('system', 'Failed to reach the chat service. Make sure `npm start` is running.');
+                } else if (!navigator.onLine) {
+                    addMessage('system', 'You appear to be offline. Check your internet and try again.');
+                } else {
+                    addMessage('system', 'Failed to connect to the chat service. Try again in a moment.');
+                }
+            }
+
+            document.getElementById('typingIndicator').style.display = 'none';
+            document.getElementById('sendBtn').disabled = false;
+            input.focus();
+        }
+
+        init();
+    </script>
+</body>
+</html>

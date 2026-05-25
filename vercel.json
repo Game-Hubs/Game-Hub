@@ -1,0 +1,57 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://apis.roblox.com https://thumbnails.roblox.com; frame-src https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(.*\\.(?:css|js|webp|png|woff2?))",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/auth/:path*", "destination": "/api/auth" },
+    { "source": "/api/group-info", "destination": "/api/group" },
+    { "source": "/api/group-rank/:userId", "destination": "/api/group" },
+    { "source": "/api/game-data/:universeId", "destination": "/api/game-data" },
+    { "source": "/api/events", "destination": "/api/events" },
+    { "source": "/api/ideas", "destination": "/api/ideas" },
+    { "source": "/api/docs", "destination": "/api/docs" },
+    { "source": "/api/voice-access", "destination": "/api/voice-access" },
+    { "source": "/api/profile/:userId", "destination": "/api/community?route=profiles&userId=:userId" },
+    { "source": "/api/profile", "destination": "/api/community?route=profiles" },
+    { "source": "/api/profiles", "destination": "/api/community?route=profiles" },
+    { "source": "/api/leaderboards/:gameId", "destination": "/api/community?route=leaderboards&gameId=:gameId" },
+    { "source": "/api/leaderboards", "destination": "/api/community?route=leaderboards" },
+    { "source": "/api/comments", "destination": "/api/community?route=comments" },
+    { "source": "/api/achievements", "destination": "/api/community?route=achievements" },
+    { "source": "/api/notifications", "destination": "/api/system?route=notifications" },
+    { "source": "/api/analytics", "destination": "/api/system?route=analytics" },
+    { "source": "/api/gotw", "destination": "/api/system?route=gotw" },
+    { "source": "/api/youtube", "destination": "/api/system?route=youtube" },
+    { "source": "/api/shared-scripts", "destination": "/api/community?route=shared-scripts" },
+    { "source": "/api/qa", "destination": "/api/community?route=qa" },
+    { "source": "/api/portfolios", "destination": "/api/community?route=portfolios" },
+    { "source": "/api/mentors", "destination": "/api/community?route=mentors" },
+    { "source": "/api/showcase", "destination": "/api/community?route=showcase" },
+    { "source": "/api/game-jams", "destination": "/api/system?route=gamejams" },
+    { "source": "/api/commissions", "destination": "/api/commissions" },
+    { "source": "/api/chat", "destination": "/api/chat" }
+  ]
+}

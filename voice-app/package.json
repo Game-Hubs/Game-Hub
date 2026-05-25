@@ -1,0 +1,54 @@
+{
+  "name": "gamehub-voice-app",
+  "version": "0.1.0-beta",
+  "description": "Game - Hub Voice Changer — desktop edition. Routes mic + effects to a virtual audio cable so Discord/Roblox/Zoom hear your processed voice.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "author": "Game - Hub (MonoMagic1)",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.gamehub.voicechanger",
+    "productName": "Game - Hub Voice Changer",
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.html",
+      "pitch-shift-processor.js",
+      "lamejs.min.js",
+      "logo.webp",
+      "logo.png",
+      "logo.ico"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "logo.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "logo.png",
+      "category": "public.app-category.utilities"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "logo.png",
+      "category": "AudioVideo"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Voice Changer"
+    }
+  }
+}

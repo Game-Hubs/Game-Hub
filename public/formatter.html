@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free online Luau script formatter for Roblox. Paste messy Lua code and get properly indented, readable Roblox scripts in one click.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Luau Script Formatter — Free Online Code Beautifier | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .formatter-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 2rem 3rem;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            color: #888;
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .formatter-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .formatter-panel {
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #6c5ce7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.6rem;
+        }
+        .code-input {
+            width: 100%;
+            min-height: 400px;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s;
+            tab-size: 4;
+        }
+        .code-input:focus {
+            border-color: rgba(108,92,231,0.5);
+        }
+        .code-input::placeholder { color: #555; }
+        .code-output {
+            width: 100%;
+            min-height: 400px;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            color: #00cec9;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            overflow: auto;
+            white-space: pre;
+            flex: 1;
+        }
+        .formatter-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .btn-format {
+            padding: 0.7rem 2rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-format:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108,92,231,0.4);
+        }
+        .btn-secondary {
+            padding: 0.7rem 2rem;
+            background: rgba(255,255,255,0.05);
+            color: #888;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            color: #e0e0e0;
+        }
+        .format-stats {
+            display: flex;
+            gap: 2rem;
+            padding: 1rem 1.5rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .stat-val {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #fff;
+        }
+        .stat-lbl {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.2rem;
+        }
+        .format-tips {
+            background: rgba(108,92,231,0.06);
+            border: 1px solid rgba(108,92,231,0.15);
+            border-radius: 10px;
+            padding: 1.2rem 1.5rem;
+        }
+        .format-tips h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: #6c5ce7;
+            margin-bottom: 0.6rem;
+        }
+        .format-tips ul {
+            list-style: none;
+            padding: 0;
+        }
+        .format-tips li {
+            color: #888;
+            font-size: 0.85rem;
+            padding: 0.3rem 0;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+        .format-tips li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: #00cec9;
+            font-weight: 700;
+        }
+        .copy-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .copy-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .formatter-layout {
+                grid-template-columns: 1fr;
+            }
+            .format-stats {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            .formatter-actions {
+                flex-direction: column;
+            }
+            .btn-format, .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* Light theme overrides */
+        [data-theme="light"] .code-input {
+            background: #f8f8fa;
+            border-color: rgba(0,0,0,0.12);
+            color: #1a1a2e;
+        }
+        [data-theme="light"] .code-input:focus {
+            background: #fff;
+            border-color: rgba(108,92,231,0.5);
+        }
+        [data-theme="light"] .code-input::placeholder { color: #999; }
+        [data-theme="light"] .code-output {
+            background: #f8f8fa;
+            border-color: rgba(0,0,0,0.12);
+            color: #1a6b68;
+        }
+        [data-theme="light"] .format-stats {
+            background: #fff;
+            border-color: rgba(0,0,0,0.08);
+        }
+        [data-theme="light"] .stat-val { color: #1a1a2e; }
+        [data-theme="light"] .stat-lbl { color: #777; }
+        [data-theme="light"] .format-tips {
+            background: rgba(108,92,231,0.04);
+            border-color: rgba(108,92,231,0.12);
+        }
+        [data-theme="light"] .btn-secondary {
+            background: rgba(0,0,0,0.04);
+            border-color: rgba(0,0,0,0.1);
+            color: #555;
+        }
+        [data-theme="light"] .btn-secondary:hover {
+            background: rgba(0,0,0,0.08);
+            color: #1a1a2e;
+        }
+        [data-theme="light"] .panel-label { color: #6c5ce7; }
+        [data-theme="light"] .section-subtitle { color: #777; }
+    </style>
+    <meta property="og:title" content="Roblox Luau Script Formatter — Free Online Code Beautifier | Game-Hub">
+    <meta property="og:description" content="Free online Luau script formatter for Roblox. Paste messy Lua code and get properly indented, readable Roblox scripts in one click.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/formatter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Luau Script Formatter — Free Online Code Beautifier | Game-Hub">
+    <meta name="twitter:description" content="Free online Luau script formatter for Roblox. Paste messy Lua code and get properly indented, readable Roblox scripts in one click.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="formatter-container">
+        <h1 class="section-title">Script Formatter</h1>
+        <p class="section-subtitle">Paste messy Luau code and get it auto-formatted with proper indentation and spacing.</p>
+
+        <div class="formatter-actions">
+            <button class="btn-format" onclick="formatCode()">Format Code</button>
+            <button class="btn-secondary" onclick="copyFormatted()">Copy Formatted</button>
+            <button class="btn-secondary" onclick="clearAll()">Clear</button>
+            <button class="btn-secondary" onclick="loadExample()">Load Example</button>
+        </div>
+
+        <div class="formatter-layout">
+            <div class="formatter-panel">
+                <div class="panel-label">Input (Messy Code)</div>
+                <textarea class="code-input" id="codeInput" placeholder="Paste your Luau code here..." spellcheck="false"></textarea>
+            </div>
+            <div class="formatter-panel">
+                <div class="panel-label">Output (Formatted)</div>
+                <div class="code-output" id="codeOutput">Formatted code will appear here...</div>
+            </div>
+        </div>
+
+        <div class="format-stats" id="formatStats" style="display:none;">
+            <div class="stat-item">
+                <span class="stat-val" id="statLines">0</span>
+                <span class="stat-lbl">Lines</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-val" id="statIndentFixes">0</span>
+                <span class="stat-lbl">Indent Fixes</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-val" id="statSpacingFixes">0</span>
+                <span class="stat-lbl">Spacing Fixes</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-val" id="statBlankFixes">0</span>
+                <span class="stat-lbl">Blank Lines Cleaned</span>
+            </div>
+        </div>
+
+        <div class="format-tips">
+            <h3>What the formatter does</h3>
+            <ul>
+                <li>Fixes indentation using 4 spaces per nesting level</li>
+                <li>Adds indentation after function, if, for, while, repeat, and do blocks</li>
+                <li>Removes indentation on end, else, elseif, and until keywords</li>
+                <li>Adds spacing around operators (=, ==, ~=, +, -, *, /, .., etc.)</li>
+                <li>Normalizes line endings and removes excessive blank lines</li>
+                <li>Preserves string contents and comments</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="copy-toast" id="copyToast">Copied to clipboard</div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/learn.html">Learn</a>
+                <a href="/cheatsheet.html">Cheat Sheet</a>
+                <a href="/snippets.html">Snippets</a>
+                <a href="/playground.html">Playground</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    // Luau formatter logic
+    function formatCode() {
+        var raw = document.getElementById('codeInput').value;
+        if (!raw.trim()) return;
+
+        var lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+        var formatted = [];
+        var indentLevel = 0;
+        var indentFixes = 0;
+        var spacingFixes = 0;
+        var blankFixes = 0;
+        var prevBlank = false;
+        var INDENT = '    ';
+
+        // Keywords that increase indent
+        var indentPatterns = [
+            /^function\b/, /^local\s+function\b/, /\bfunction\s*\(/, /\bfunction\s*\w+\s*\(/,
+            /^if\b.*\bthen\b/, /^for\b.*\bdo\b/, /^while\b.*\bdo\b/, /^repeat\b/, /\bdo\s*$/
+        ];
+
+        // Keywords that decrease indent before the line
+        var dedentPatterns = [
+            /^end\b/, /^else\b/, /^elseif\b/, /^until\b/
+        ];
+
+        // Keywords that decrease then increase (else, elseif)
+        var dedentThenIndentPatterns = [
+            /^else\b/, /^elseif\b/
+        ];
+
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+
+            // Trim whitespace
+            var trimmed = line.trim();
+
+            // Handle multiple consecutive blank lines
+            if (trimmed === '') {
+                if (prevBlank) {
+                    blankFixes++;
+                    continue;
+                }
+                prevBlank = true;
+                formatted.push('');
+                continue;
+            }
+            prevBlank = false;
+
+            // Fix spacing around operators (skip strings and comments)
+            var fixedLine = fixSpacing(trimmed);
+            if (fixedLine !== trimmed) {
+                spacingFixes++;
+                trimmed = fixedLine;
+            }
+
+            // Check for dedent before applying indent
+            var shouldDedent = false;
+            for (var d = 0; d < dedentPatterns.length; d++) {
+                if (dedentPatterns[d].test(trimmed)) {
+                    shouldDedent = true;
+                    break;
+                }
+            }
+
+            if (shouldDedent && indentLevel > 0) {
+                indentLevel--;
+            }
+
+            // Build indented line
+            var expectedIndent = '';
+            for (var s = 0; s < indentLevel; s++) {
+                expectedIndent += INDENT;
+            }
+            var indentedLine = expectedIndent + trimmed;
+
+            // Track indent fixes
+            if (line !== indentedLine && line.trim() === trimmed) {
+                indentFixes++;
+            }
+
+            formatted.push(indentedLine);
+
+            // Check for indent increase after this line
+            var shouldIndent = false;
+
+            // Skip single-line constructs like: if x then y end
+            var isSingleLine = /^if\b.*\bthen\b.*\bend\b/.test(trimmed);
+            var isSingleLineFunc = /^.*\bfunction\s*\(.*\).*\bend\b/.test(trimmed);
+
+            if (!isSingleLine && !isSingleLineFunc) {
+                for (var p = 0; p < indentPatterns.length; p++) {
+                    if (indentPatterns[p].test(trimmed)) {
+                        shouldIndent = true;
+                        break;
+                    }
+                }
+            }
+
+            // else and elseif: already dedented, now re-indent
+            var shouldReindent = false;
+            for (var r = 0; r < dedentThenIndentPatterns.length; r++) {
+                if (dedentThenIndentPatterns[r].test(trimmed)) {
+                    shouldReindent = true;
+                    break;
+                }
+            }
+
+            if (shouldIndent || shouldReindent) {
+                indentLevel++;
+            }
+        }
+
+        // Remove trailing blank lines
+        while (formatted.length > 0 && formatted[formatted.length - 1].trim() === '') {
+            formatted.pop();
+        }
+
+        var result = formatted.join('\n');
+        document.getElementById('codeOutput').textContent = result;
+
+        // Show stats
+        document.getElementById('formatStats').style.display = 'flex';
+        document.getElementById('statLines').textContent = formatted.length;
+        document.getElementById('statIndentFixes').textContent = indentFixes;
+        document.getElementById('statSpacingFixes').textContent = spacingFixes;
+        document.getElementById('statBlankFixes').textContent = blankFixes;
+    }
+
+    function fixSpacing(line) {
+        // Do not modify comments
+        if (line.match(/^\s*--/)) return line;
+
+        var result = '';
+        var inString = false;
+        var stringChar = '';
+        var i = 0;
+
+        while (i < line.length) {
+            var ch = line[i];
+
+            // Handle string boundaries
+            if (!inString && (ch === '"' || ch === "'")) {
+                inString = true;
+                stringChar = ch;
+                result += ch;
+                i++;
+                continue;
+            }
+            if (inString && ch === stringChar && line[i - 1] !== '\\') {
+                inString = false;
+                result += ch;
+                i++;
+                continue;
+            }
+            if (inString) {
+                result += ch;
+                i++;
+                continue;
+            }
+
+            // Handle -- comments: stop processing
+            if (ch === '-' && i + 1 < line.length && line[i + 1] === '-') {
+                result += line.substring(i);
+                break;
+            }
+
+            // Operators that need spacing
+            // == ~= >= <= += -= *= /= ..
+            if (i + 1 < line.length) {
+                var two = ch + line[i + 1];
+                if (two === '==' || two === '~=' || two === '>=' || two === '<=' || two === '..') {
+                    // Ensure space before
+                    if (result.length > 0 && result[result.length - 1] !== ' ') {
+                        result += ' ';
+                    }
+                    result += two;
+                    i += 2;
+                    // Ensure space after
+                    if (i < line.length && line[i] !== ' ') {
+                        result += ' ';
+                    }
+                    continue;
+                }
+            }
+
+            // Single = (assignment, not ==)
+            if (ch === '=' && (i + 1 >= line.length || line[i + 1] !== '=') && (i === 0 || (line[i - 1] !== '~' && line[i - 1] !== '>' && line[i - 1] !== '<' && line[i - 1] !== '!'))) {
+                if (result.length > 0 && result[result.length - 1] !== ' ') {
+                    result += ' ';
+                }
+                result += '=';
+                i++;
+                if (i < line.length && line[i] !== ' ') {
+                    result += ' ';
+                }
+                continue;
+            }
+
+            // + - * / with spacing (but not negative numbers or comments)
+            if ((ch === '+' || ch === '*' || ch === '/') && i > 0) {
+                var prevChar = result.length > 0 ? result[result.length - 1] : '';
+                if (prevChar !== ' ' && prevChar !== '(' && prevChar !== ',') {
+                    result += ' ';
+                }
+                result += ch;
+                i++;
+                if (i < line.length && line[i] !== ' ' && line[i] !== ')') {
+                    result += ' ';
+                }
+                continue;
+            }
+
+            result += ch;
+            i++;
+        }
+
+        return result;
+    }
+
+    function copyFormatted() {
+        var output = document.getElementById('codeOutput').textContent;
+        if (!output || output === 'Formatted code will appear here...') return;
+        copyText(output);
+        showToast('Copied to clipboard');
+    }
+
+    function clearAll() {
+        document.getElementById('codeInput').value = '';
+        document.getElementById('codeOutput').textContent = 'Formatted code will appear here...';
+        document.getElementById('formatStats').style.display = 'none';
+    }
+
+    function loadExample() {
+        var example = 'local Players=game:GetService("Players")\n' +
+            'local RS=game:GetService("ReplicatedStorage")\n\n' +
+            'local function onPlayerAdded(player)\n' +
+            'local leaderstats=Instance.new("Folder")\n' +
+            'leaderstats.Name="leaderstats"\n' +
+            'leaderstats.Parent=player\n' +
+            'local coins=Instance.new("IntValue")\n' +
+            'coins.Name="Coins"\n' +
+            'coins.Value=0\n' +
+            'coins.Parent=leaderstats\n' +
+            'if player:IsInGroup(123456) then\n' +
+            'coins.Value=100\n' +
+            'print("Group member bonus!")\n' +
+            'else\n' +
+            'print("Welcome!")\n' +
+            'end\n' +
+            'for i=1,10 do\n' +
+            'print("Count: "..i)\n' +
+            'end\n' +
+            'end\n\n' +
+            'Players.PlayerAdded:Connect(onPlayerAdded)\n';
+        document.getElementById('codeInput').value = example;
+        formatCode();
+    }
+
+    function showToast(msg) {
+        var toast = document.getElementById('copyToast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function() {
+            toast.classList.remove('show');
+        }, 2000);
+    }
+
+    // Allow Tab key in textarea
+    document.getElementById('codeInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            var start = this.selectionStart;
+            var end = this.selectionEnd;
+            this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+            this.selectionStart = this.selectionEnd = start + 4;
+        }
+    });
+    </script>
+</body>
+</html>

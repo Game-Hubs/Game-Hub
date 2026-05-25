@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Build a free Roblox developer portfolio. Showcase your games, scripts and assets to potential clients with the Game-Hub portfolio builder.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Developer Portfolio Builder — Free Online Tool | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .portfolio-container { max-width: 1000px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .section-title {
+            font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle { color: #888; font-size: 1.05rem; margin-bottom: 2rem; }
+
+        /* Tabs for switching browse / edit / view */
+        .port-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .port-tab {
+            padding: 0.6rem 1.2rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); color: #888; cursor: pointer; font-size: 0.9rem;
+            font-family: 'Inter', sans-serif; transition: all 0.3s;
+        }
+        .port-tab.active { background: rgba(108,92,231,0.2); border-color: rgba(108,92,231,0.4); color: #fff; }
+        .port-tab:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+
+        /* Status message */
+        .status-msg { padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; text-align: center; font-size: 0.85rem; display: none; }
+        .status-msg.success { display: block; background: rgba(0,184,148,0.1); color: #00b894; }
+        .status-msg.error { display: block; background: rgba(231,76,60,0.1); color: #e74c3c; }
+
+        /* Edit form */
+        .edit-form {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;
+        }
+        .edit-form h3 { font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1rem; margin-bottom: 1rem; }
+        .form-group { margin-bottom: 0.8rem; }
+        .form-group label { display: block; color: #888; font-size: 0.8rem; margin-bottom: 0.3rem; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 0.6rem 1rem; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff;
+            font-size: 0.9rem; font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box;
+        }
+        .form-group textarea { resize: vertical; }
+        .form-group input:focus, .form-group textarea:focus { border-color: rgba(108,92,231,0.5); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+        .login-prompt { text-align: center; padding: 1.5rem; color: #666; }
+        .login-prompt a { color: #6c5ce7; text-decoration: none; }
+
+        /* Skills tag input */
+        .tag-input-wrap { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
+            padding: 0.4rem 0.6rem; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; min-height: 38px; cursor: text; }
+        .tag-input-wrap:focus-within { border-color: rgba(108,92,231,0.5); }
+        .tag-input-wrap input {
+            flex: 1; min-width: 80px; border: none; background: transparent; color: #fff;
+            font-size: 0.85rem; font-family: 'Inter', sans-serif; outline: none; padding: 0.2rem;
+        }
+        .skill-tag {
+            display: flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.5rem;
+            background: rgba(108,92,231,0.15); color: #a29bfe; border-radius: 4px;
+            font-size: 0.75rem; font-weight: 600;
+        }
+        .skill-tag-remove { cursor: pointer; color: #a29bfe; font-size: 0.9rem; line-height: 1; opacity: 0.7; background: none; border: none; padding: 0; }
+        .skill-tag-remove:hover { opacity: 1; }
+
+        /* Games list builder */
+        .games-list { margin-bottom: 0.8rem; }
+        .game-entry {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px; padding: 0.8rem; margin-bottom: 0.6rem; position: relative;
+        }
+        .game-entry .form-row { margin-bottom: 0.5rem; }
+        .game-entry-remove {
+            position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none;
+            color: #555; cursor: pointer; font-size: 1rem; padding: 0.2rem 0.4rem;
+        }
+        .game-entry-remove:hover { color: #e74c3c; }
+        .btn-add-game {
+            padding: 0.45rem 0.9rem; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.15);
+            background: transparent; color: #888; cursor: pointer; font-size: 0.82rem;
+            font-family: 'Inter', sans-serif; transition: all 0.3s; width: 100%;
+        }
+        .btn-add-game:hover { border-color: rgba(108,92,231,0.4); color: #ccc; }
+
+        .btn-tool {
+            padding: 0.6rem 1.5rem; border-radius: 8px; border: none; cursor: pointer;
+            font-size: 0.9rem; font-family: 'Inter', sans-serif; font-weight: 600;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9); color: #fff; transition: opacity 0.3s;
+        }
+        .btn-tool:hover { opacity: 0.85; }
+        .btn-tool:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .btn-secondary {
+            padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); color: #888; cursor: pointer;
+            font-size: 0.82rem; font-family: 'Inter', sans-serif; transition: all 0.3s;
+        }
+        .btn-secondary:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+
+        .form-actions { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.5rem; }
+
+        /* Portfolio preview / view */
+        .portfolio-view {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px; padding: 2rem; margin-bottom: 2rem;
+        }
+        .pv-header { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.5rem; }
+        .pv-avatar {
+            width: 80px; height: 80px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+            border: 3px solid transparent;
+            background-image: linear-gradient(rgba(255,255,255,0.03), rgba(255,255,255,0.03)), linear-gradient(135deg, #6c5ce7, #00cec9);
+            background-origin: border-box; background-clip: padding-box, border-box;
+        }
+        .pv-name { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 0.2rem; }
+        .pv-bio { color: #888; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.2rem; }
+        .pv-section-label { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #a29bfe; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.6rem; }
+        .pv-skills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.2rem; }
+        .pv-skill {
+            font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 4px; font-weight: 600;
+            background: rgba(108,92,231,0.12); color: #a29bfe;
+        }
+        .pv-games { margin-bottom: 1.2rem; }
+        .pv-game {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px; padding: 0.8rem; margin-bottom: 0.5rem;
+        }
+        .pv-game-title { color: #fff; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.2rem; }
+        .pv-game-title a { color: #6c5ce7; text-decoration: none; }
+        .pv-game-title a:hover { text-decoration: underline; }
+        .pv-game-desc { color: #888; font-size: 0.82rem; line-height: 1.5; }
+        .pv-socials { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .pv-social { color: #888; font-size: 0.82rem; }
+        .pv-social span { color: #a29bfe; font-weight: 600; }
+
+        .pv-share-link {
+            display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;
+            padding: 0.5rem 0.8rem; background: rgba(255,255,255,0.03); border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .pv-share-link input {
+            flex: 1; background: transparent; border: none; color: #aaa; font-size: 0.82rem;
+            font-family: 'Inter', sans-serif; outline: none;
+        }
+        .pv-share-link button {
+            padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid rgba(108,92,231,0.3);
+            background: rgba(108,92,231,0.1); color: #a29bfe; cursor: pointer;
+            font-size: 0.78rem; font-family: 'Inter', sans-serif;
+        }
+        .pv-share-link button:hover { background: rgba(108,92,231,0.2); }
+
+        /* Browse grid */
+        .browse-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+        .browse-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px; padding: 1.3rem; transition: all 0.3s; cursor: pointer;
+            text-decoration: none; display: block;
+        }
+        .browse-card:hover { border-color: rgba(108,92,231,0.4); transform: translateY(-3px); box-shadow: 0 10px 35px rgba(108,92,231,0.1); }
+        .browse-card-header { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.6rem; }
+        .browse-card-avatar {
+            width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+            border: 2px solid transparent;
+            background-image: linear-gradient(rgba(255,255,255,0.03), rgba(255,255,255,0.03)), linear-gradient(135deg, #6c5ce7, #00cec9);
+            background-origin: border-box; background-clip: padding-box, border-box;
+        }
+        .browse-card-name { font-family: 'Orbitron', sans-serif; font-size: 0.95rem; font-weight: 700; color: #fff; }
+        .browse-card-bio { color: #888; font-size: 0.82rem; line-height: 1.5; margin-bottom: 0.6rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .browse-card-skills { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+        .browse-card-skill {
+            font-size: 0.68rem; padding: 0.12rem 0.45rem; border-radius: 4px; font-weight: 600;
+            background: rgba(108,92,231,0.12); color: #a29bfe;
+        }
+
+        .empty-state { text-align: center; padding: 3rem; color: #555; }
+
+        /* Light theme overrides */
+        [data-theme="light"] .section-subtitle { color: #666 !important; }
+        [data-theme="light"] .port-tab { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; color: #666 !important; }
+        [data-theme="light"] .port-tab.active { background: rgba(108,92,231,0.1) !important; color: #6c5ce7 !important; }
+        [data-theme="light"] .edit-form { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; }
+        [data-theme="light"] .edit-form h3 { color: #1a1a2e !important; }
+        [data-theme="light"] .form-group label { color: #666 !important; }
+        [data-theme="light"] .form-group input,
+        [data-theme="light"] .form-group textarea { background: #f8f8fa !important; border-color: rgba(0,0,0,0.12) !important; color: #1a1a2e !important; }
+        [data-theme="light"] .tag-input-wrap { background: #f8f8fa !important; border-color: rgba(0,0,0,0.12) !important; }
+        [data-theme="light"] .tag-input-wrap input { color: #1a1a2e !important; }
+        [data-theme="light"] .game-entry { background: #f8f8fa !important; border-color: rgba(0,0,0,0.08) !important; }
+        [data-theme="light"] .btn-add-game { border-color: rgba(0,0,0,0.15) !important; color: #888 !important; }
+        [data-theme="light"] .portfolio-view { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; }
+        [data-theme="light"] .pv-name { color: #1a1a2e !important; }
+        [data-theme="light"] .pv-bio { color: #666 !important; }
+        [data-theme="light"] .pv-game { background: #f8f8fa !important; border-color: rgba(0,0,0,0.08) !important; }
+        [data-theme="light"] .pv-game-title { color: #1a1a2e !important; }
+        [data-theme="light"] .pv-game-desc { color: #666 !important; }
+        [data-theme="light"] .pv-social { color: #666 !important; }
+        [data-theme="light"] .pv-share-link { background: #f8f8fa !important; border-color: rgba(0,0,0,0.08) !important; }
+        [data-theme="light"] .pv-share-link input { color: #555 !important; }
+        [data-theme="light"] .browse-card { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .browse-card:hover { box-shadow: 0 8px 30px rgba(108,92,231,0.1) !important; }
+        [data-theme="light"] .browse-card-name { color: #1a1a2e !important; }
+        [data-theme="light"] .browse-card-bio { color: #666 !important; }
+        [data-theme="light"] .login-prompt { color: #888 !important; }
+        [data-theme="light"] .btn-secondary { background: #f8f8fa !important; border-color: rgba(0,0,0,0.12) !important; color: #666 !important; }
+        [data-theme="light"] .empty-state { color: #999 !important; }
+        [data-theme="light"] .pv-section-label { color: #6c5ce7 !important; }
+
+        @media (max-width: 768px) {
+            .portfolio-container { padding: 5rem 1rem 2rem; }
+            .browse-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .pv-header { flex-direction: column; text-align: center; }
+        }
+    </style>
+    <meta property="og:title" content="Roblox Developer Portfolio Builder — Free Online Tool | Game-Hub">
+    <meta property="og:description" content="Build a free Roblox developer portfolio. Showcase your games, scripts and assets to potential clients with the Game-Hub portfolio builder.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/portfolio.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Developer Portfolio Builder — Free Online Tool | Game-Hub">
+    <meta name="twitter:description" content="Build a free Roblox developer portfolio. Showcase your games, scripts and assets to potential clients with the Game-Hub portfolio builder.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="portfolio-container">
+        <h1 class="section-title">Portfolio Builder</h1>
+        <p class="section-subtitle">Showcase your Roblox development work and discover other creators.</p>
+
+        <div id="statusMsg" class="status-msg"></div>
+
+        <!-- Tabs: Browse / My Portfolio -->
+        <div class="port-tabs" id="portTabs">
+            <button class="port-tab active" onclick="switchTab('browse')">Browse Portfolios</button>
+            <button class="port-tab" onclick="switchTab('edit')" id="tabEdit" style="display:none;">My Portfolio</button>
+        </div>
+
+        <!-- Browse section -->
+        <div id="browseSection">
+            <div class="browse-grid" id="browseGrid">
+                <div class="empty-state">Loading portfolios...</div>
+            </div>
+        </div>
+
+        <!-- View single portfolio -->
+        <div id="viewSection" style="display:none;"></div>
+
+        <!-- Edit section (logged in only) -->
+        <div id="editSection" style="display:none;">
+            <div id="loginPrompt" class="login-prompt">
+                <a href="/auth/login">Log in</a> to create your portfolio.
+            </div>
+            <div id="editForm" style="display:none;" class="edit-form">
+                <h3>Edit Your Portfolio</h3>
+
+                <div class="form-group">
+                    <label for="portBio">Bio</label>
+                    <textarea id="portBio" rows="3" maxlength="1000" placeholder="Tell others about yourself as a developer..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Skills</label>
+                    <div class="tag-input-wrap" id="skillsWrap" onclick="document.getElementById('skillInput').focus()">
+                        <input type="text" id="skillInput" placeholder="Type a skill and press Enter" maxlength="30">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Games</label>
+                    <div class="games-list" id="gamesList"></div>
+                    <button class="btn-add-game" onclick="addGameEntry()">+ Add Game</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Social Links</label>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="portDiscord">Discord Username</label>
+                            <input type="text" id="portDiscord" placeholder="username" maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="portDevforum">DevForum Profile URL</label>
+                            <input type="text" id="portDevforum" placeholder="https://devforum.roblox.com/u/..." maxlength="200">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn-tool" onclick="savePortfolio()">Save Portfolio</button>
+                    <button class="btn-secondary" onclick="previewPortfolio()">Preview</button>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div id="previewSection" style="display:none;">
+                <h3 style="font-family:'Orbitron',sans-serif; font-size:0.9rem; color:#a29bfe; margin-bottom:1rem; text-transform:uppercase; letter-spacing:0.5px;">Preview</h3>
+                <div id="previewContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let currentUser = null;
+        let currentTab = 'browse';
+        let skills = [];
+        let gameEntryCount = 0;
+        let myPortfolio = null;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            setupSkillInput();
+            await checkAuth();
+
+            // Check if viewing a specific portfolio via URL param
+            const params = new URLSearchParams(window.location.search);
+            const viewUserId = params.get('userId');
+            if (viewUserId) {
+                await loadSinglePortfolio(viewUserId);
+            } else {
+                await loadBrowse();
+            }
+        }
+
+        async function checkAuth() {
+            try {
+                const res = await fetch('/auth/me');
+                if (res.ok) {
+                    currentUser = await res.json();
+                    document.getElementById('tabEdit').style.display = 'inline-block';
+                    document.getElementById('editForm').style.display = 'block';
+                    document.getElementById('loginPrompt').style.display = 'none';
+                    await loadMyPortfolio();
+                }
+            } catch {}
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById('statusMsg');
+            el.textContent = msg;
+            el.className = 'status-msg ' + type;
+            setTimeout(() => { el.className = 'status-msg'; }, 4000);
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.port-tab').forEach(t => t.classList.remove('active'));
+            if (tab === 'browse') {
+                document.querySelectorAll('.port-tab')[0].classList.add('active');
+                document.getElementById('browseSection').style.display = 'block';
+                document.getElementById('editSection').style.display = 'none';
+                document.getElementById('viewSection').style.display = 'none';
+            } else if (tab === 'edit') {
+                document.getElementById('tabEdit').classList.add('active');
+                document.getElementById('browseSection').style.display = 'none';
+                document.getElementById('editSection').style.display = 'block';
+                document.getElementById('viewSection').style.display = 'none';
+            }
+        }
+
+        // Skill tag input
+        function setupSkillInput() {
+            const input = document.getElementById('skillInput');
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ',') {
+                    e.preventDefault();
+                    const val = input.value.trim().replace(/,/g, '');
+                    if (val && !skills.includes(val) && skills.length < 20) {
+                        skills.push(val);
+                        renderSkills();
+                    }
+                    input.value = '';
+                }
+                if (e.key === 'Backspace' && input.value === '' && skills.length > 0) {
+                    skills.pop();
+                    renderSkills();
+                }
+            });
+        }
+
+        function renderSkills() {
+            const wrap = document.getElementById('skillsWrap');
+            const input = document.getElementById('skillInput');
+            // Remove existing tags
+            wrap.querySelectorAll('.skill-tag').forEach(t => t.remove());
+            // Add tags before the input
+            skills.forEach((skill, i) => {
+                const tag = document.createElement('span');
+                tag.className = 'skill-tag';
+                tag.innerHTML = skill + ' <button class="skill-tag-remove" onclick="removeSkill(' + i + ')">&times;</button>';
+                wrap.insertBefore(tag, input);
+            });
+        }
+
+        function removeSkill(index) {
+            skills.splice(index, 1);
+            renderSkills();
+        }
+
+        // Game entries
+        function addGameEntry(title, link, desc) {
+            gameEntryCount++;
+            const id = gameEntryCount;
+            const list = document.getElementById('gamesList');
+            const div = document.createElement('div');
+            div.className = 'game-entry';
+            div.id = 'gameEntry' + id;
+            div.innerHTML = `
+                <button class="game-entry-remove" onclick="removeGameEntry(${id})">&times;</button>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Game Title</label>
+                        <input type="text" class="game-title" maxlength="100" placeholder="My Awesome Game" value="${escapeHtml(title || '')}">
+                    </div>
+                    <div class="form-group">
+                        <label>Roblox Link</label>
+                        <input type="text" class="game-link" maxlength="200" placeholder="https://www.roblox.com/games/..." value="${escapeHtml(link || '')}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="game-desc" rows="2" maxlength="500" placeholder="Brief description of the game...">${escapeHtml(desc || '')}</textarea>
+                </div>
+            `;
+            list.appendChild(div);
+        }
+
+        function removeGameEntry(id) {
+            const el = document.getElementById('gameEntry' + id);
+            if (el) el.remove();
+        }
+
+        function getGamesFromForm() {
+            const entries = document.querySelectorAll('.game-entry');
+            const games = [];
+            entries.forEach(entry => {
+                const title = entry.querySelector('.game-title').value.trim();
+                const link = entry.querySelector('.game-link').value.trim();
+                const desc = entry.querySelector('.game-desc').value.trim();
+                if (title) {
+                    games.push({ title, link, description: desc });
+                }
+            });
+            return games;
+        }
+
+        // Load existing portfolio data into form
+        async function loadMyPortfolio() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch('/api/portfolios?userId=' + currentUser.id);
+                if (res.ok) {
+                    myPortfolio = await res.json();
+                    if (myPortfolio && myPortfolio.bio !== undefined) {
+                        populateForm(myPortfolio);
+                    }
+                }
+            } catch {}
+        }
+
+        function populateForm(data) {
+            document.getElementById('portBio').value = data.bio || '';
+            skills = data.skills || [];
+            renderSkills();
+            document.getElementById('portDiscord').value = (data.socials && data.socials.discord) || '';
+            document.getElementById('portDevforum').value = (data.socials && data.socials.devforum) || '';
+            // Clear and re-add game entries
+            document.getElementById('gamesList').innerHTML = '';
+            gameEntryCount = 0;
+            if (data.games && data.games.length > 0) {
+                data.games.forEach(g => addGameEntry(g.title, g.link, g.description));
+            }
+        }
+
+        // Save portfolio
+        async function savePortfolio() {
+            if (!currentUser) { showStatus('Please log in first', 'error'); return; }
+
+            const bio = document.getElementById('portBio').value.trim();
+            const games = getGamesFromForm();
+            const discord = document.getElementById('portDiscord').value.trim();
+            const devforum = document.getElementById('portDevforum').value.trim();
+
+            const payload = {
+                bio,
+                skills,
+                games,
+                socials: { discord, devforum }
+            };
+
+            try {
+                const res = await fetch('/api/portfolios', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showStatus('Portfolio saved!', 'success');
+                    myPortfolio = payload;
+                } else {
+                    showStatus(data.error || 'Failed to save', 'error');
+                }
+            } catch {
+                showStatus('Network error', 'error');
+            }
+        }
+
+        // Preview portfolio
+        function previewPortfolio() {
+            const bio = document.getElementById('portBio').value.trim();
+            const games = getGamesFromForm();
+            const discord = document.getElementById('portDiscord').value.trim();
+            const devforum = document.getElementById('portDevforum').value.trim();
+
+            const data = {
+                displayName: currentUser ? (currentUser.displayName || currentUser.name) : 'Your Name',
+                avatar: currentUser ? currentUser.avatar : '/logo.webp',
+                bio,
+                skills,
+                games,
+                socials: { discord, devforum }
+            };
+
+            const preview = document.getElementById('previewSection');
+            preview.style.display = 'block';
+            document.getElementById('previewContent').innerHTML = renderPortfolioView(data, true);
+            preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Render a portfolio view (used for preview, view mode, and single view)
+        function renderPortfolioView(data, isPreview) {
+            const name = escapeHtml(data.displayName || data.name || 'Unknown');
+            const avatar = safeUrl(data.avatar) || '/logo.webp';
+            const bio = escapeHtml(data.bio || 'No bio provided.');
+            const skillsHtml = (data.skills || []).map(s => `<span class="pv-skill">${escapeHtml(s)}</span>`).join('');
+            const gamesHtml = (data.games || []).map(g => {
+                const safeTitle = escapeHtml(g.title);
+                const safeLink = safeUrl(g.link);
+                const linkHtml = safeLink ? `<a href="${safeLink}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>` : safeTitle;
+                const descHtml = g.description ? `<div class="pv-game-desc">${escapeHtml(g.description)}</div>` : '';
+                return `<div class="pv-game"><div class="pv-game-title">${linkHtml}</div>${descHtml}</div>`;
+            }).join('');
+
+            let socialsHtml = '';
+            if (data.socials) {
+                if (data.socials.discord) socialsHtml += `<div class="pv-social"><span>Discord:</span> ${escapeHtml(data.socials.discord)}</div>`;
+                if (data.socials.devforum) {
+                    const dfUrl = safeUrl(data.socials.devforum);
+                    if (dfUrl) socialsHtml += `<div class="pv-social"><span>DevForum:</span> <a href="${dfUrl}" target="_blank" rel="noopener noreferrer" style="color:#6c5ce7;text-decoration:none;">${escapeHtml(data.socials.devforum)}</a></div>`;
+                }
+            }
+
+            let shareHtml = '';
+            if (!isPreview && data.userId) {
+                const safeUid = encodeURIComponent(data.userId);
+                const shareUrl = window.location.origin + '/portfolio.html?userId=' + safeUid;
+                shareHtml = `
+                    <div class="pv-share-link">
+                        <input type="text" value="${escapeHtml(shareUrl)}" readonly id="shareUrl-${escapeHtml(safeUid)}">
+                        <button onclick="copyText(document.getElementById('shareUrl-${escapeHtml(safeUid)}').value).then(()=>{this.textContent='Copied!'});setTimeout(()=>{this.textContent='Copy'},1500)">Copy</button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="portfolio-view">
+                    <div class="pv-header">
+                        <img src="${avatar}" alt="${name}" class="pv-avatar" onerror="this.src='/logo.webp'">
+                        <div>
+                            <div class="pv-name">${name}</div>
+                        </div>
+                    </div>
+                    <div class="pv-bio">${bio}</div>
+                    ${skillsHtml ? `<div class="pv-section-label">Skills</div><div class="pv-skills">${skillsHtml}</div>` : ''}
+                    ${gamesHtml ? `<div class="pv-section-label">Games</div><div class="pv-games">${gamesHtml}</div>` : ''}
+                    ${socialsHtml ? `<div class="pv-section-label">Social Links</div><div class="pv-socials">${socialsHtml}</div>` : ''}
+                    ${shareHtml}
+                </div>
+            `;
+        }
+
+        // Load single portfolio (view mode)
+        async function loadSinglePortfolio(userId) {
+            document.getElementById('browseSection').style.display = 'none';
+            document.getElementById('editSection').style.display = 'none';
+            const viewSection = document.getElementById('viewSection');
+            viewSection.style.display = 'block';
+            viewSection.innerHTML = '<div class="empty-state">Loading portfolio...</div>';
+
+            try {
+                const res = await fetch('/api/portfolios?userId=' + userId);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.bio !== undefined) {
+                        data.userId = userId;
+                        viewSection.innerHTML = `
+                            <button class="btn-secondary" onclick="backToBrowse()" style="margin-bottom:1rem;">&larr; Back to Browse</button>
+                            ${renderPortfolioView(data, false)}
+                        `;
+                    } else {
+                        viewSection.innerHTML = '<div class="empty-state">Portfolio not found.</div>';
+                    }
+                } else {
+                    viewSection.innerHTML = '<div class="empty-state">Portfolio not found.</div>';
+                }
+            } catch {
+                viewSection.innerHTML = '<div class="empty-state">Failed to load portfolio.</div>';
+            }
+        }
+
+        function backToBrowse() {
+            // Clear the URL param
+            window.history.pushState({}, '', '/portfolio.html');
+            document.getElementById('viewSection').style.display = 'none';
+            document.getElementById('browseSection').style.display = 'block';
+            switchTab('browse');
+            loadBrowse();
+        }
+
+        // Browse all portfolios
+        async function loadBrowse() {
+            const grid = document.getElementById('browseGrid');
+            grid.innerHTML = '<div class="empty-state">Loading portfolios...</div>';
+            try {
+                const res = await fetch('/api/portfolios');
+                if (res.ok) {
+                    const portfolios = await res.json();
+                    if (Array.isArray(portfolios) && portfolios.length > 0) {
+                        grid.innerHTML = portfolios.map(p => {
+                            const name = escapeHtml(p.displayName || p.name || 'Unknown');
+                            const avatar = safeUrl(p.avatar) || '/logo.webp';
+                            const bio = escapeHtml(p.bio || '');
+                            const topSkills = (p.skills || []).slice(0, 5);
+                            const skillsHtml = topSkills.map(s => `<span class="browse-card-skill">${escapeHtml(s)}</span>`).join('');
+                            const safeUid = encodeURIComponent(p.userId || '');
+                            return `
+                                <a href="/portfolio.html?userId=${safeUid}" class="browse-card">
+                                    <div class="browse-card-header">
+                                        <img src="${avatar}" alt="${name}" class="browse-card-avatar" onerror="this.src='/logo.webp'">
+                                        <div class="browse-card-name">${name}</div>
+                                    </div>
+                                    <div class="browse-card-bio">${bio}</div>
+                                    <div class="browse-card-skills">${skillsHtml}</div>
+                                </a>
+                            `;
+                        }).join('');
+                    } else {
+                        grid.innerHTML = '<div class="empty-state">No portfolios yet. Be the first to create one!</div>';
+                    }
+                } else {
+                    grid.innerHTML = '<div class="empty-state">Failed to load portfolios.</div>';
+                }
+            } catch {
+                grid.innerHTML = '<div class="empty-state">Failed to load portfolios.</div>';
+            }
+        }
+    </script>
+</body>
+</html>

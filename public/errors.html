@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Look up common Roblox Studio and Luau script errors with plain-English explanations and fixes. Free Roblox error decoder for developers.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Error Decoder — Common Luau & Studio Error Fixes | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .errors-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 6rem 2rem 3rem;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.3rem;
+        }
+        .section-subtitle {
+            color: #888;
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Decoder input area */
+        .decoder-box {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .decoder-textarea {
+            width: 100%;
+            min-height: 120px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-family: 'Inter', monospace;
+            font-size: 0.95rem;
+            padding: 1rem;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        .decoder-textarea:focus {
+            border-color: rgba(108,92,231,0.5);
+        }
+        .decoder-textarea::placeholder {
+            color: #555;
+        }
+        .btn-decode {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.75rem 2.5rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.3s, transform 0.2s;
+        }
+        .btn-decode:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .btn-decode:active {
+            transform: translateY(0);
+        }
+
+        /* Result area */
+        .result-area {
+            display: none;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid #27ae60;
+            animation: fadeSlide 0.35s ease;
+        }
+        .result-area.partial {
+            border-left-color: #f39c12;
+        }
+        .result-area.no-match {
+            border-left-color: #e74c3c;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-error-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+        .result-category-badge {
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+            background: rgba(108,92,231,0.2);
+            color: #a29bfe;
+            border: 1px solid rgba(108,92,231,0.3);
+        }
+        .result-explanation {
+            color: #ccc;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+        .result-fix-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: #00cec9;
+            margin-bottom: 0.5rem;
+        }
+        .result-fix-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 1rem;
+        }
+        .result-fix-list li {
+            color: #bbb;
+            padding: 0.3rem 0 0.3rem 1.2rem;
+            position: relative;
+            line-height: 1.6;
+        }
+        .result-fix-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.65rem;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+        }
+        .result-code-block {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+        .result-code-block code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            color: #a29bfe;
+            white-space: pre;
+        }
+        .result-devforum {
+            color: #888;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+        .result-devforum a {
+            color: #6c5ce7;
+            text-decoration: none;
+        }
+        .result-devforum a:hover {
+            color: #a29bfe;
+            text-decoration: underline;
+        }
+        .partial-heading {
+            color: #f39c12;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+        }
+        .partial-match-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.6rem;
+            cursor: pointer;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .partial-match-card:hover {
+            border-color: rgba(108,92,231,0.3);
+            background: rgba(108,92,231,0.04);
+        }
+        .partial-match-card h4 {
+            color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+        .partial-match-card p {
+            color: #888;
+            font-size: 0.82rem;
+            margin: 0;
+        }
+
+        /* Separator */
+        .browse-separator {
+            text-align: center;
+            margin: 2.5rem 0 1.5rem;
+            position: relative;
+        }
+        .browse-separator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255,255,255,0.06);
+        }
+        .browse-separator span {
+            position: relative;
+            background: #0a0a0f;
+            padding: 0 1.2rem;
+            color: #888;
+            font-size: 0.85rem;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Category tabs */
+        .cat-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .cat-tab {
+            padding: 0.45rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            color: #888;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+        .cat-tab:hover {
+            border-color: rgba(108,92,231,0.3);
+            color: #ccc;
+        }
+        .cat-tab.active {
+            background: linear-gradient(135deg, rgba(108,92,231,0.2), rgba(0,206,201,0.2));
+            border-color: rgba(108,92,231,0.4);
+            color: #fff;
+        }
+
+        /* Error cards in browse list */
+        .error-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            margin-bottom: 0.6rem;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        .error-card:hover {
+            border-color: rgba(108,92,231,0.25);
+        }
+        .error-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.2rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .error-card-header h4 {
+            color: #e0e0e0;
+            font-size: 0.92rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            margin: 0;
+        }
+        .error-card-chevron {
+            color: #555;
+            font-size: 0.8rem;
+            transition: transform 0.3s;
+        }
+        .error-card.open .error-card-chevron {
+            transform: rotate(180deg);
+        }
+        .error-card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        .error-card.open .error-card-body {
+            max-height: 600px;
+        }
+        .error-card-inner {
+            padding: 0 1.2rem 1.2rem;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .error-card-inner .ecb-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: #00cec9;
+            margin: 0.8rem 0 0.3rem;
+        }
+        .error-card-inner p {
+            color: #bbb;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            margin: 0;
+        }
+        .error-card-inner ul {
+            list-style: none;
+            padding: 0;
+            margin: 0.2rem 0 0;
+        }
+        .error-card-inner ul li {
+            color: #bbb;
+            font-size: 0.88rem;
+            padding: 0.2rem 0 0.2rem 1rem;
+            position: relative;
+            line-height: 1.55;
+        }
+        .error-card-inner ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.55rem;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #6c5ce7;
+        }
+        .error-card-inner .ecb-code {
+            background: rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 6px;
+            padding: 0.8rem;
+            margin-top: 0.4rem;
+            overflow-x: auto;
+        }
+        .error-card-inner .ecb-code code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.82rem;
+            color: #a29bfe;
+            white-space: pre;
+        }
+        .error-count-badge {
+            font-size: 0.7rem;
+            color: #555;
+            margin-left: 0.5rem;
+        }
+        .no-results-msg {
+            text-align: center;
+            color: #555;
+            padding: 2rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .errors-container { padding: 5rem 1rem 2rem; }
+            .section-title { font-size: 1.6rem; }
+            .cat-tabs { gap: 0.35rem; }
+            .cat-tab { font-size: 0.72rem; padding: 0.35rem 0.7rem; }
+        }
+        /* Light theme overrides */
+        [data-theme="light"] .section-subtitle { color: #666; }
+        [data-theme="light"] .decoder-box { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .decoder-textarea { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+        [data-theme="light"] .decoder-textarea::placeholder { color: #999; }
+        [data-theme="light"] .result-area { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .result-error-name { color: #1a1a2e; }
+        [data-theme="light"] .result-explanation { color: #444; }
+        [data-theme="light"] .result-fix-list li { color: #555; }
+        [data-theme="light"] .result-devforum { color: #777; }
+        [data-theme="light"] .partial-heading { color: #e67e22; }
+        [data-theme="light"] .partial-match-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .partial-match-card:hover { border-color: rgba(108,92,231,0.3); background: rgba(108,92,231,0.04); }
+        [data-theme="light"] .partial-match-card h4 { color: #1a1a2e; }
+        [data-theme="light"] .partial-match-card p { color: #777; }
+        [data-theme="light"] .browse-separator::before { background: rgba(0,0,0,0.08); }
+        [data-theme="light"] .browse-separator span { background: #f5f5f8; color: #666; }
+        [data-theme="light"] .cat-tab { background: #fff; border-color: rgba(0,0,0,0.1); color: #666; }
+        [data-theme="light"] .cat-tab:hover { color: #444; }
+        [data-theme="light"] .cat-tab.active { color: #1a1a2e; }
+        [data-theme="light"] .error-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .error-card-header h4 { color: #1a1a2e; }
+        [data-theme="light"] .error-card-chevron { color: #999; }
+        [data-theme="light"] .error-card-inner { border-top-color: rgba(0,0,0,0.06); }
+        [data-theme="light"] .error-card-inner p { color: #555; }
+        [data-theme="light"] .error-card-inner ul li { color: #555; }
+        [data-theme="light"] .error-count-badge { color: #999; }
+        [data-theme="light"] .no-results-msg { color: #999; }
+    </style>
+    <meta property="og:title" content="Roblox Error Decoder — Common Luau & Studio Error Fixes | Game-Hub">
+    <meta property="og:description" content="Look up common Roblox Studio and Luau script errors with plain-English explanations and fixes. Free Roblox error decoder for developers.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/errors.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Error Decoder — Common Luau & Studio Error Fixes | Game-Hub">
+    <meta name="twitter:description" content="Look up common Roblox Studio and Luau script errors with plain-English explanations and fixes. Free Roblox error decoder for developers.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="errors-container">
+        <h1 class="section-title">Error Decoder</h1>
+        <p class="section-subtitle">Paste any Roblox error message and get a plain-English explanation</p>
+
+        <div class="decoder-box">
+            <textarea class="decoder-textarea" id="errorInput" placeholder="Paste your Roblox error message here, e.g.&#10;ServerScriptService.Script:12: attempt to index nil with 'Position'"></textarea>
+            <button class="btn-decode" onclick="decodeError()">Decode</button>
+        </div>
+
+        <div class="result-area" id="resultArea"></div>
+
+        <div class="browse-separator"><span>Browse All Errors</span></div>
+
+        <div class="cat-tabs" id="catTabs"></div>
+        <div id="errorList"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/playground.html">Playground</a>
+                <a href="/snippets.html">Snippets</a>
+                <a href="/learn.html">Learn</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    var ERROR_DB = [
+        {
+            id: 1,
+            category: "Syntax Errors",
+            name: "Unexpected symbol near ')'",
+            keywords: ["unexpected symbol", "unexpected", "near ')'", "syntax"],
+            explanation: "Lua found a symbol it did not expect. This usually means you have an extra parenthesis, bracket, or comma, or you left out an argument between two operators.",
+            fixes: [
+                "Check the line number shown in the error for extra or missing parentheses",
+                "Make sure every opening '(' has a matching closing ')'",
+                "Look for accidental double commas or trailing commas in function calls"
+            ],
+            code: "-- Bad\nprint(\"hello\",,)\n\n-- Good\nprint(\"hello\")"
+        },
+        {
+            id: 2,
+            category: "Syntax Errors",
+            name: "Unfinished string",
+            keywords: ["unfinished string", "unterminated string", "string near"],
+            explanation: "You started a string with a quote but never closed it. Lua reached the end of the line (or file) while still inside the string literal.",
+            fixes: [
+                "Make sure every opening quote has a matching closing quote of the same type",
+                "For multi-line strings use double brackets: [[ ... ]]",
+                "Check for accidental line breaks inside a single-line string"
+            ],
+            code: "-- Bad\nlocal msg = \"hello world\n\n-- Good\nlocal msg = \"hello world\"\n\n-- Multi-line\nlocal msg = [[hello\nworld]]"
+        },
+        {
+            id: 3,
+            category: "Syntax Errors",
+            name: "Expected 'end' (to close ...)",
+            keywords: ["expected 'end'", "expected end", "'end' expected", "to close"],
+            explanation: "Every 'if', 'for', 'while', 'function', and 'do' block must be closed with 'end'. Lua reached the end of the file and found that one of your blocks is still open.",
+            fixes: [
+                "Count your opening keywords (if, for, while, function, do) and make sure each has a matching 'end'",
+                "Use your editor's indentation to visually match blocks",
+                "Check for nested if-statements that each need their own 'end'"
+            ],
+            code: "-- Bad\nif condition then\n    print(\"yes\")\n-- missing 'end'\n\n-- Good\nif condition then\n    print(\"yes\")\nend"
+        },
+        {
+            id: 4,
+            category: "Syntax Errors",
+            name: "Malformed number near '...'",
+            keywords: ["malformed number", "malformed", "number near"],
+            explanation: "Lua tried to read a number but found invalid characters. This often happens when a decimal point is placed incorrectly or a hex literal is malformed.",
+            fixes: [
+                "Make sure decimal numbers have digits on both sides of the dot (0.5, not .5 in some contexts)",
+                "Hex numbers must look like 0xFF, not 0xGG",
+                "Check that you have not accidentally appended letters to a number"
+            ],
+            code: "-- Bad\nlocal val = 10abc\n\n-- Good\nlocal val = 10\nlocal hex = 0xFF"
+        },
+        {
+            id: 5,
+            category: "Syntax Errors",
+            name: "Expected ')' to close '('",
+            keywords: ["expected ')'", "expected )", "to close '('"],
+            explanation: "A function call or grouped expression has an opening parenthesis that was never closed. Lua expected ')' but found something else.",
+            fixes: [
+                "Find the opening '(' shown in the error and make sure it has a matching ')'",
+                "Check for nested function calls where an inner call stole the closing paren",
+                "Count parentheses on the offending line"
+            ],
+            code: "-- Bad\nprint(math.max(1, 2)\n\n-- Good\nprint(math.max(1, 2))"
+        },
+        {
+            id: 6,
+            category: "Syntax Errors",
+            name: "Unexpected 'end'",
+            keywords: ["unexpected 'end'", "unexpected end"],
+            explanation: "Lua found an 'end' keyword that does not match any open block. You have more 'end' statements than opening blocks.",
+            fixes: [
+                "Remove the extra 'end' or find the block it was meant to close",
+                "Make sure you have not accidentally closed a block twice",
+                "Re-indent your code to spot the mismatch"
+            ],
+            code: "-- Bad\nif true then\n    print(\"yes\")\nend\nend  -- extra!\n\n-- Good\nif true then\n    print(\"yes\")\nend"
+        },
+        {
+            id: 7,
+            category: "Runtime Errors",
+            name: "Attempt to index nil with '...'",
+            keywords: ["attempt to index nil", "index nil", "indexing nil"],
+            explanation: "You tried to access a property or child of a variable that is nil. For example, writing player.Character when player is nil. The variable has no value assigned or the object does not exist yet.",
+            fixes: [
+                "Add a nil check before indexing: if obj then obj.Property end",
+                "Make sure the variable is assigned before you use it",
+                "For characters, use Player.CharacterAdded:Wait() to ensure it exists"
+            ],
+            code: "-- Bad\nlocal char = player.Character\nlocal pos = char.HumanoidRootPart.Position  -- char might be nil\n\n-- Good\nlocal char = player.Character or player.CharacterAdded:Wait()\nlocal pos = char.HumanoidRootPart.Position"
+        },
+        {
+            id: 8,
+            category: "Runtime Errors",
+            name: "Attempt to call a nil value",
+            keywords: ["attempt to call a nil", "call a nil", "call nil"],
+            explanation: "You tried to call something as a function, but the variable is nil. This usually means a function name is misspelled or the module did not return what you expected.",
+            fixes: [
+                "Double-check the function name for typos",
+                "Make sure the module you required actually returns the function",
+                "Verify that the API you are calling exists on the object (check Roblox API docs)"
+            ],
+            code: "-- Bad\nlocal module = require(script.MyModule)\nmodule.DoStuf()  -- typo: should be DoStuff\n\n-- Good\nlocal module = require(script.MyModule)\nmodule.DoStuff()"
+        },
+        {
+            id: 9,
+            category: "Runtime Errors",
+            name: "Attempt to perform arithmetic on a nil value",
+            keywords: ["perform arithmetic", "arithmetic on nil", "arithmetic on a nil"],
+            explanation: "You tried to use a math operator (+, -, *, /) on a variable that is nil instead of a number.",
+            fixes: [
+                "Make sure the variable holds a number before doing math",
+                "Provide a default: (value or 0) + 5",
+                "Check that functions you rely on actually return a number"
+            ],
+            code: "-- Bad\nlocal speed = nil\nlocal result = speed * 2  -- error!\n\n-- Good\nlocal speed = humanoid.WalkSpeed\nlocal result = (speed or 16) * 2"
+        },
+        {
+            id: 10,
+            category: "Runtime Errors",
+            name: "Stack overflow",
+            keywords: ["stack overflow", "C stack overflow", "stack"],
+            explanation: "A function called itself (or a chain of functions called each other) so many times that the call stack ran out of space. This is usually caused by infinite recursion.",
+            fixes: [
+                "Add a base case to your recursive function so it stops calling itself",
+                "Check for accidental infinite loops where function A calls B and B calls A",
+                "Use iteration (a loop) instead of recursion when possible"
+            ],
+            code: "-- Bad (infinite recursion)\nlocal function count(n)\n    return count(n + 1)\nend\n\n-- Good\nlocal function count(n)\n    if n >= 10 then return n end\n    return count(n + 1)\nend"
+        },
+        {
+            id: 11,
+            category: "Runtime Errors",
+            name: "Attempt to compare nil",
+            keywords: ["attempt to compare", "compare nil", "compare two nil"],
+            explanation: "A comparison operator (<, >, <=, >=) was used on a nil value. Lua cannot compare nil with numbers or strings.",
+            fixes: [
+                "Ensure both sides of the comparison have a value before comparing",
+                "Add a nil guard: if val ~= nil and val > 0 then ...",
+                "Check that the value source (e.g., a :FindFirstChild call) actually found something"
+            ],
+            code: "-- Bad\nif player:FindFirstChild(\"leaderstats\").Points.Value > 10 then\n\n-- Good\nlocal ls = player:FindFirstChild(\"leaderstats\")\nif ls and ls:FindFirstChild(\"Points\") and ls.Points.Value > 10 then"
+        },
+        {
+            id: 12,
+            category: "Runtime Errors",
+            name: "Invalid argument #N (type expected, got type)",
+            keywords: ["invalid argument", "expected, got", "bad argument"],
+            explanation: "A built-in or Roblox function received an argument of the wrong type. For example, passing a string where a number was expected.",
+            fixes: [
+                "Read the error carefully -- it tells you which argument number and what type it expected",
+                "Cast or convert the value: use tonumber() or tostring() if appropriate",
+                "Check the Roblox API docs for the correct argument types"
+            ],
+            code: "-- Bad\npart.Position = \"10, 5, 3\"  -- expects Vector3\n\n-- Good\npart.Position = Vector3.new(10, 5, 3)"
+        },
+        {
+            id: 13,
+            category: "Runtime Errors",
+            name: "String expected, got number",
+            keywords: ["string expected", "got number", "expected string"],
+            explanation: "A function that requires a string argument received a number instead. Common with string manipulation functions.",
+            fixes: [
+                "Wrap the value in tostring() before passing it",
+                "Use string concatenation with .. which auto-converts numbers",
+                "Double-check which argument the function expects"
+            ],
+            code: "-- Bad\nstring.len(42)\n\n-- Good\nstring.len(tostring(42))\n-- or simply\nprint(\"Score: \" .. 42)"
+        },
+        {
+            id: 14,
+            category: "Instance Errors",
+            name: "X is not a valid member of Y",
+            keywords: ["is not a valid member", "not a valid member", "valid member of"],
+            explanation: "You tried to access a property, method, or child that does not exist on the given instance. The name might be misspelled, or the child has not been created yet.",
+            fixes: [
+                "Double-check the spelling and capitalization of the member name",
+                "Use :FindFirstChild() instead of dot notation if the child might not exist",
+                "Check the Roblox API reference for the correct property or method name"
+            ],
+            code: "-- Bad\nlocal hp = humanoid.Healt  -- typo\n\n-- Good\nlocal hp = humanoid.Health\n\n-- Safe child access\nlocal tool = player.Backpack:FindFirstChild(\"Sword\")\nif tool then tool:Destroy() end"
+        },
+        {
+            id: 15,
+            category: "Instance Errors",
+            name: "Unable to cast value to Object",
+            keywords: ["unable to cast", "cast value", "unable to cast value"],
+            explanation: "Roblox could not convert the value you provided into the expected type. This often happens when setting properties to the wrong data type.",
+            fixes: [
+                "Make sure you are passing the correct Roblox data type (Vector3, CFrame, Color3, etc.)",
+                "Use the proper constructor: Vector3.new(), CFrame.new(), Color3.fromRGB()",
+                "Do not pass strings or tables where Roblox expects a specific userdata type"
+            ],
+            code: "-- Bad\npart.CFrame = Vector3.new(0, 5, 0)\n\n-- Good\npart.CFrame = CFrame.new(0, 5, 0)"
+        },
+        {
+            id: 16,
+            category: "Instance Errors",
+            name: "Cannot store Array in DataStore",
+            keywords: ["cannot store array", "store array", "datastore array", "mixed table"],
+            explanation: "DataStores can only store JSON-compatible data. Lua tables that mix array indices with string keys, or contain unsupported types (functions, userdata), cannot be serialized.",
+            fixes: [
+                "Use either a pure array {1,2,3} or a pure dictionary {a=1,b=2}, not both",
+                "Remove any functions, instances, or userdata from the table before saving",
+                "Use HttpService:JSONEncode() to test if your data is serializable"
+            ],
+            code: "-- Bad (mixed table)\nlocal data = {1, 2, name = \"Test\"}\n\n-- Good (pure dictionary)\nlocal data = {score = 100, name = \"Test\"}\nDataStore:SetAsync(key, data)"
+        },
+        {
+            id: 17,
+            category: "Instance Errors",
+            name: "SetAsync failed: ...",
+            keywords: ["setasync failed", "setasync", "updateasync failed"],
+            explanation: "A DataStore write operation failed. This can happen due to throttling, data too large, or the key being invalid.",
+            fixes: [
+                "Wrap DataStore calls in pcall() to handle failures gracefully",
+                "Check that your data is under the 4MB limit per key",
+                "Ensure you are not exceeding the request rate (60 + numPlayers * 10 per minute)"
+            ],
+            code: "local success, err = pcall(function()\n    DataStore:SetAsync(key, data)\nend)\nif not success then\n    warn(\"Save failed: \" .. err)\n    -- retry logic here\nend"
+        },
+        {
+            id: 18,
+            category: "Instance Errors",
+            name: "Infinite yield possible on WaitForChild",
+            keywords: ["infinite yield", "waitforchild", "infinite yield possible"],
+            explanation: "WaitForChild has been waiting for a child that may never appear. This is a warning, not an error, but it usually means the child name is misspelled or the object is created by a different script that has not run yet.",
+            fixes: [
+                "Check the child name spelling and capitalization",
+                "Use WaitForChild with a timeout: WaitForChild(\"Name\", 5)",
+                "Verify that the object is actually created somewhere in your game"
+            ],
+            code: "-- Risky (waits forever)\nlocal gui = player.PlayerGui:WaitForChild(\"MyGui\")\n\n-- Better (5 second timeout)\nlocal gui = player.PlayerGui:WaitForChild(\"MyGui\", 5)\nif not gui then\n    warn(\"MyGui not found after 5 seconds\")\nend"
+        },
+        {
+            id: 19,
+            category: "Network Errors",
+            name: "HTTP 403 (Forbidden)",
+            keywords: ["http 403", "403 forbidden", "forbidden", "http error 403"],
+            explanation: "The HTTP request was rejected by the server. In Roblox this often means the target URL blocks requests from Roblox servers, or your game does not have HTTP requests enabled.",
+            fixes: [
+                "Enable HttpService in Game Settings > Security > Allow HTTP Requests",
+                "Verify the API URL is correct and allows requests from Roblox IPs",
+                "Check if the API requires an authorization header or API key"
+            ],
+            code: "-- Enable HTTP in your game settings, then:\nlocal HttpService = game:GetService(\"HttpService\")\nlocal success, result = pcall(function()\n    return HttpService:GetAsync(\"https://api.example.com/data\")\nend)\nif success then\n    print(result)\nend"
+        },
+        {
+            id: 20,
+            category: "Network Errors",
+            name: "HTTP requests are not enabled",
+            keywords: ["http requests are not enabled", "not enabled", "http not enabled"],
+            explanation: "Your game has not enabled the HTTP Requests setting. By default, Roblox games cannot make outgoing web requests.",
+            fixes: [
+                "In Roblox Studio, go to Game Settings > Security",
+                "Enable 'Allow HTTP Requests'",
+                "Publish the game for the setting to take effect in live servers"
+            ],
+            code: "-- After enabling in Game Settings:\nlocal HttpService = game:GetService(\"HttpService\")\nlocal data = HttpService:GetAsync(\"https://api.example.com\")"
+        },
+        {
+            id: 21,
+            category: "Network Errors",
+            name: "Request was throttled",
+            keywords: ["request was throttled", "throttled", "too many requests", "rate limit"],
+            explanation: "You are sending HTTP or DataStore requests too quickly. Roblox enforces rate limits to prevent abuse.",
+            fixes: [
+                "Add delays between requests using task.wait()",
+                "Cache results and reuse them instead of making repeated calls",
+                "Batch multiple operations into a single request where possible"
+            ],
+            code: "-- Throttle-safe request loop\nfor i, url in ipairs(urls) do\n    local success, result = pcall(function()\n        return HttpService:GetAsync(url)\n    end)\n    if not success then\n        warn(\"Throttled, waiting...\")\n        task.wait(5)\n    end\n    task.wait(1)  -- small delay between requests\nend"
+        },
+        {
+            id: 22,
+            category: "Network Errors",
+            name: "RemoteEvent fired from wrong context",
+            keywords: ["remoteevent", "wrong context", "server to server", "client to client", "fired from"],
+            explanation: "A RemoteEvent or RemoteFunction was used from the wrong side. FireServer can only be called from the client. FireClient/FireAllClients can only be called from the server.",
+            fixes: [
+                "Use :FireServer() only in LocalScripts (client)",
+                "Use :FireClient() or :FireAllClients() only in Scripts (server)",
+                "Double-check which script type you are writing in"
+            ],
+            code: "-- Client (LocalScript)\nremoteEvent:FireServer(data)\n\n-- Server (Script)\nremoteEvent:FireClient(player, data)\nremoteEvent:FireAllClients(data)"
+        },
+        {
+            id: 23,
+            category: "Permission Errors",
+            name: "Script disabled",
+            keywords: ["script disabled", "disabled script", "script is disabled"],
+            explanation: "The script's Disabled property is set to true, so it will not run. This can happen if another script disabled it or if it was set in the properties panel.",
+            fixes: [
+                "Select the script in Explorer and uncheck the Disabled property",
+                "Search your codebase for code that sets script.Disabled = true",
+                "If intentionally disabled, enable it from another script when ready"
+            ],
+            code: "-- Re-enable a script from another script\nlocal targetScript = game.ServerScriptService:FindFirstChild(\"MyScript\")\nif targetScript then\n    targetScript.Disabled = false\nend"
+        },
+        {
+            id: 24,
+            category: "Permission Errors",
+            name: "Not authorized to call '...'",
+            keywords: ["not authorized", "not authorized to call", "authorization"],
+            explanation: "Your script tried to call an API that requires higher permission or is restricted. Some APIs are only available on the server, or only available to plugins.",
+            fixes: [
+                "Move the code to a server Script if it requires server-level access",
+                "Check the Roblox API docs for the security context required",
+                "Make sure you are not calling plugin-only APIs from a game script"
+            ],
+            code: "-- Some APIs are server-only\n-- Move this to a Script in ServerScriptService:\nlocal TeleportService = game:GetService(\"TeleportService\")\nTeleportService:TeleportAsync(placeId, {player})"
+        },
+        {
+            id: 25,
+            category: "Permission Errors",
+            name: "ServerScriptService is not accessible from client",
+            keywords: ["serverscriptservice", "not accessible", "from client", "accessible from client"],
+            explanation: "LocalScripts cannot access ServerScriptService or ServerStorage. These containers are invisible to the client for security reasons.",
+            fixes: [
+                "Use ReplicatedStorage for modules and assets that both client and server need",
+                "Use RemoteEvents/RemoteFunctions to request data from the server",
+                "Never try to require a server module from a client script"
+            ],
+            code: "-- Bad (from LocalScript)\nlocal module = require(game.ServerScriptService.MyModule)\n\n-- Good: put shared modules in ReplicatedStorage\nlocal module = require(game.ReplicatedStorage.MyModule)"
+        },
+        {
+            id: 26,
+            category: "DataStore Errors",
+            name: "DataStore request was added to queue",
+            keywords: ["added to queue", "request was added", "datastore queue"],
+            explanation: "Your DataStore request could not be processed immediately and was added to a queue. This happens when you exceed the rate limit. Queued requests may still succeed but with a delay.",
+            fixes: [
+                "Reduce the frequency of DataStore calls",
+                "Use UpdateAsync instead of GetAsync + SetAsync to combine reads and writes",
+                "Implement a data caching layer so you only save periodically"
+            ],
+            code: "-- Cache data and save periodically\nlocal cache = {}\n\nPlayers.PlayerAdded:Connect(function(player)\n    local success, data = pcall(function()\n        return DataStore:GetAsync(player.UserId)\n    end)\n    if success then cache[player.UserId] = data or {} end\nend)\n\n-- Save every 60 seconds instead of every change\nwhile true do\n    task.wait(60)\n    for userId, data in pairs(cache) do\n        pcall(function() DataStore:SetAsync(userId, data) end)\n    end\nend"
+        },
+        {
+            id: 27,
+            category: "DataStore Errors",
+            name: "Key not found",
+            keywords: ["key not found", "datastore key not found", "no data"],
+            explanation: "The DataStore key you requested does not have any data stored yet. This is normal for new players or freshly created keys. GetAsync returns nil.",
+            fixes: [
+                "Always handle the nil case by providing default data",
+                "Do not treat nil as an error; it simply means no data has been saved yet",
+                "Initialize defaults when loading player data"
+            ],
+            code: "local data = DataStore:GetAsync(player.UserId)\nif data == nil then\n    -- First time player, use defaults\n    data = {\n        coins = 0,\n        level = 1,\n        inventory = {}\n    }\nend"
+        },
+        {
+            id: 28,
+            category: "DataStore Errors",
+            name: "Data too large for DataStore",
+            keywords: ["data too large", "too large", "4mb", "size limit", "datastore limit"],
+            explanation: "The data you are trying to save exceeds the 4MB per-key limit for DataStores. Your serialized data is too big.",
+            fixes: [
+                "Audit your data table and remove unnecessary entries",
+                "Compress data by using shorter key names",
+                "Split large data across multiple DataStore keys",
+                "Remove old or historical data that is no longer needed"
+            ],
+            code: "local HttpService = game:GetService(\"HttpService\")\nlocal json = HttpService:JSONEncode(data)\nprint(\"Data size:\", #json, \"bytes\")\n\n-- Max is ~4,194,304 bytes\nif #json > 4000000 then\n    warn(\"Data approaching limit! Trim it down.\")\nend"
+        },
+        {
+            id: 29,
+            category: "DataStore Errors",
+            name: "DataStore budget exhausted",
+            keywords: ["budget exhausted", "budget", "exhausted", "no budget"],
+            explanation: "You have used all available DataStore request budget. Each server gets a limited number of requests per minute based on player count. When the budget is zero, requests fail until it regenerates.",
+            fixes: [
+                "Use DataStoreService:GetRequestBudgetForRequestType() to check remaining budget",
+                "Spread requests over time instead of bursting them all at once",
+                "Reduce the total number of DataStore operations per player"
+            ],
+            code: "local DSS = game:GetService(\"DataStoreService\")\nlocal budget = DSS:GetRequestBudgetForRequestType(\n    Enum.DataStoreRequestType.SetIncrementAsync\n)\nif budget > 0 then\n    DataStore:SetAsync(key, data)\nelse\n    warn(\"No budget left, retrying later\")\n    task.wait(6)\nend"
+        },
+        {
+            id: 30,
+            category: "Common Warnings",
+            name: "Performance issue: frame time too high",
+            keywords: ["performance", "frame time", "lag", "fps drop", "slow"],
+            explanation: "The server or client is taking too long to process each frame, causing lag. This is usually due to expensive operations running every frame or too many parts/instances.",
+            fixes: [
+                "Move expensive calculations out of RenderStepped/Heartbeat when possible",
+                "Use task.wait() based loops instead of RunService for non-visual logic",
+                "Reduce part count by using MeshParts or merging static geometry",
+                "Profile with the F9 MicroProfiler to find the bottleneck"
+            ],
+            code: "-- Bad: heavy loop every frame\nRunService.Heartbeat:Connect(function()\n    for _, part in pairs(workspace:GetDescendants()) do\n        -- expensive check\n    end\nend)\n\n-- Better: run less often\nwhile true do\n    task.wait(0.5)  -- check twice per second\n    -- do work here\nend"
+        },
+        {
+            id: 31,
+            category: "Common Warnings",
+            name: "Memory usage is high",
+            keywords: ["memory usage", "memory high", "memory warning", "memory leak"],
+            explanation: "The game is using a large amount of memory. This can cause crashes on lower-end devices. Common causes include creating many instances without destroying them, or holding large tables in memory.",
+            fixes: [
+                "Destroy instances when they are no longer needed (use :Destroy())",
+                "Disconnect event connections when done: connection:Disconnect()",
+                "Set table references to nil to allow garbage collection",
+                "Use Debris service for temporary objects: Debris:AddItem(obj, lifetime)"
+            ],
+            code: "local Debris = game:GetService(\"Debris\")\n\n-- Auto-cleanup after 5 seconds\nlocal explosion = Instance.new(\"Explosion\")\nexplosion.Position = Vector3.new(0, 5, 0)\nexplosion.Parent = workspace\nDebris:AddItem(explosion, 5)\n\n-- Disconnect events\nlocal conn\nconn = part.Touched:Connect(function(hit)\n    print(\"Touched!\")\n    conn:Disconnect()  -- one-time event\nend)"
+        },
+        {
+            id: 32,
+            category: "Common Warnings",
+            name: "Part fell out of world",
+            keywords: ["fell out of world", "fell out", "falling parts", "y position"],
+            explanation: "A part's Y position went below the FallenPartsDestroyHeight threshold (default -500). Roblox automatically destroys it. If this happens to a character, the player dies.",
+            fixes: [
+                "Add invisible kill-bricks or barriers at the world boundary",
+                "Set Workspace.FallenPartsDestroyHeight to a lower value if your map goes deep",
+                "Use Anchored parts for static geometry so they do not fall",
+                "For characters, listen for Humanoid.Died to respawn them"
+            ],
+            code: "-- Adjust the destroy height\nworkspace.FallenPartsDestroyHeight = -1000\n\n-- Detect when a player falls\nhumanoid.Died:Connect(function()\n    print(player.Name .. \" fell out of the world\")\nend)"
+        },
+        {
+            id: 33,
+            category: "Syntax Errors",
+            name: "Expected 'then' when parsing if statement",
+            keywords: ["expected 'then'", "expected then", "parsing if"],
+            explanation: "An 'if' statement is missing its 'then' keyword. Every 'if condition' must be followed by 'then'.",
+            fixes: [
+                "Add 'then' after the condition: if x > 0 then",
+                "Check for misplaced parentheses that may confuse the parser",
+                "Ensure you are not mixing Python/JS syntax (no colons or braces)"
+            ],
+            code: "-- Bad\nif x > 0\n    print(x)\nend\n\n-- Good\nif x > 0 then\n    print(x)\nend"
+        },
+        {
+            id: 34,
+            category: "Instance Errors",
+            name: "Unable to assign property '...'",
+            keywords: ["unable to assign", "assign property", "readonly", "read-only"],
+            explanation: "You tried to set a property that is read-only or does not accept the value type you provided. Some properties can only be read, not written to.",
+            fixes: [
+                "Check the Roblox API docs to see if the property is read-only",
+                "For read-only properties, find an alternative method (e.g., use CFrame instead of Position for welded parts)",
+                "Make sure the value type matches what the property expects"
+            ],
+            code: "-- Bad (AbsoluteSize is read-only)\nframe.AbsoluteSize = UDim2.new(0, 100, 0, 100)\n\n-- Good (set Size instead)\nframe.Size = UDim2.new(0, 100, 0, 100)"
+        },
+        {
+            id: 35,
+            category: "Network Errors",
+            name: "RemoteFunction invocation timed out",
+            keywords: ["remotefunction", "invocation", "timed out", "timeout"],
+            explanation: "A RemoteFunction call did not receive a response within the timeout period. This usually means the callback on the other side never returned or took too long.",
+            fixes: [
+                "Make sure the OnServerInvoke / OnClientInvoke callback is assigned",
+                "Ensure the callback returns a value and does not hang",
+                "Add a timeout pattern using task.delay as a fallback"
+            ],
+            code: "-- Server: make sure callback returns a value\nremoteFunction.OnServerInvoke = function(player, data)\n    -- Always return something\n    return {success = true, result = processData(data)}\nend\n\n-- Client: handle timeout gracefully\nlocal result\nlocal success = pcall(function()\n    result = remoteFunction:InvokeServer(data)\nend)\nif not success then\n    warn(\"Request timed out\")\nend"
+        },
+        {
+            id: 36,
+            category: "DataStore Errors",
+            name: "DataStore key must be a string",
+            keywords: ["key must be", "key must be a string", "datastore key string"],
+            explanation: "DataStore keys must be strings. You passed a number or other type as the key. Player UserIds are numbers, so they need to be converted.",
+            fixes: [
+                "Convert numeric keys to strings using tostring()",
+                "Use a prefix for clarity: \"player_\" .. tostring(userId)",
+                "Always validate key types before DataStore calls"
+            ],
+            code: "-- Bad\nDataStore:GetAsync(player.UserId)  -- number!\n\n-- Good\nDataStore:GetAsync(tostring(player.UserId))\n\n-- Even better: use a prefix\nlocal key = \"player_\" .. tostring(player.UserId)\nDataStore:GetAsync(key)"
+        },
+        {
+            id: 37,
+            category: "Common Warnings",
+            name: "Animation is not loaded yet",
+            keywords: ["animation", "not loaded", "animation not loaded", "load animation"],
+            explanation: "You tried to play an animation before it finished loading. Animations must be loaded onto an Animator before they can be played.",
+            fixes: [
+                "Use Animator:LoadAnimation() and store the returned AnimationTrack",
+                "Wait for the track to be ready before playing",
+                "Reuse loaded animation tracks instead of loading every time"
+            ],
+            code: "local animator = humanoid:FindFirstChildOfClass(\"Animator\")\nif not animator then\n    animator = Instance.new(\"Animator\")\n    animator.Parent = humanoid\nend\n\nlocal anim = Instance.new(\"Animation\")\nanim.AnimationId = \"rbxassetid://123456789\"\n\nlocal track = animator:LoadAnimation(anim)\ntask.wait()  -- brief yield to let it load\ntrack:Play()"
+        }
+    ];
+
+    var CATEGORIES = [];
+    (function() {
+        var seen = {};
+        for (var i = 0; i < ERROR_DB.length; i++) {
+            if (!seen[ERROR_DB[i].category]) {
+                seen[ERROR_DB[i].category] = true;
+                CATEGORIES.push(ERROR_DB[i].category);
+            }
+        }
+    })();
+
+    var activeCategory = "All";
+
+    function init() {
+        renderTabs();
+        renderErrorList();
+    }
+
+    function renderTabs() {
+        var container = document.getElementById("catTabs");
+        var html = '<div class="cat-tab active" onclick="filterCategory(\'All\', this)">All</div>';
+        for (var i = 0; i < CATEGORIES.length; i++) {
+            var count = ERROR_DB.filter(function(e) { return e.category === CATEGORIES[i]; }).length;
+            html += '<div class="cat-tab" onclick="filterCategory(\'' + CATEGORIES[i].replace(/'/g, "\\'") + '\', this)">' + CATEGORIES[i] + '<span class="error-count-badge">(' + count + ')</span></div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function filterCategory(cat, el) {
+        activeCategory = cat;
+        var tabs = document.querySelectorAll(".cat-tab");
+        for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+        if (el) el.classList.add("active");
+        renderErrorList();
+    }
+
+    function renderErrorList() {
+        var container = document.getElementById("errorList");
+        var filtered = activeCategory === "All" ? ERROR_DB : ERROR_DB.filter(function(e) { return e.category === activeCategory; });
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="no-results-msg">No errors in this category.</div>';
+            return;
+        }
+
+        var html = "";
+        for (var i = 0; i < filtered.length; i++) {
+            var e = filtered[i];
+            html += '<div class="error-card" id="ecard-' + e.id + '">';
+            html += '<div class="error-card-header" onclick="toggleCard(' + e.id + ')">';
+            html += '<h4>' + escapeHTML(e.name) + '</h4>';
+            html += '<span class="error-card-chevron">&#9660;</span>';
+            html += '</div>';
+            html += '<div class="error-card-body"><div class="error-card-inner">';
+            html += '<div class="ecb-label">Explanation</div>';
+            html += '<p>' + escapeHTML(e.explanation) + '</p>';
+            html += '<div class="ecb-label">How to Fix</div>';
+            html += '<ul>';
+            for (var j = 0; j < e.fixes.length; j++) {
+                html += '<li>' + escapeHTML(e.fixes[j]) + '</li>';
+            }
+            html += '</ul>';
+            if (e.code) {
+                html += '<div class="ecb-label">Code Example</div>';
+                html += '<div class="ecb-code"><code>' + escapeHTML(e.code) + '</code></div>';
+            }
+            html += '</div></div></div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function toggleCard(id) {
+        var card = document.getElementById("ecard-" + id);
+        if (card) card.classList.toggle("open");
+    }
+
+    function escapeHTML(str) {
+        var div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // Decoder logic
+    function decodeError() {
+        var input = document.getElementById("errorInput").value.trim();
+        var resultArea = document.getElementById("resultArea");
+
+        if (!input) {
+            resultArea.style.display = "none";
+            return;
+        }
+
+        var inputLower = input.toLowerCase();
+        var scored = [];
+
+        for (var i = 0; i < ERROR_DB.length; i++) {
+            var e = ERROR_DB[i];
+            var score = 0;
+
+            // Check exact name match
+            if (inputLower.indexOf(e.name.toLowerCase()) !== -1) {
+                score += 100;
+            }
+
+            // Check keyword matches
+            for (var k = 0; k < e.keywords.length; k++) {
+                var kw = e.keywords[k].toLowerCase();
+                if (inputLower.indexOf(kw) !== -1) {
+                    score += 20 + kw.length;
+                }
+            }
+
+            // Word overlap scoring
+            var words = inputLower.replace(/[^a-z0-9 ]/g, " ").split(/\s+/);
+            var nameWords = e.name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/);
+            for (var w = 0; w < words.length; w++) {
+                if (words[w].length < 3) continue;
+                for (var n = 0; n < nameWords.length; n++) {
+                    if (nameWords[n] === words[w]) score += 5;
+                }
+                for (var k2 = 0; k2 < e.keywords.length; k2++) {
+                    if (e.keywords[k2].toLowerCase().indexOf(words[w]) !== -1) score += 3;
+                }
+            }
+
+            if (score > 0) {
+                scored.push({ error: e, score: score });
+            }
+        }
+
+        scored.sort(function(a, b) { return b.score - a.score; });
+
+        var html = "";
+
+        if (scored.length > 0 && scored[0].score >= 30) {
+            // Strong match
+            var best = scored[0].error;
+            resultArea.className = "result-area";
+            html += '<div class="result-error-name">' + escapeHTML(best.name) + '</div>';
+            html += '<div class="result-category-badge">' + escapeHTML(best.category) + '</div>';
+            html += '<div class="result-explanation">' + escapeHTML(best.explanation) + '</div>';
+            html += '<div class="result-fix-title">How to Fix</div>';
+            html += '<ul class="result-fix-list">';
+            for (var f = 0; f < best.fixes.length; f++) {
+                html += '<li>' + escapeHTML(best.fixes[f]) + '</li>';
+            }
+            html += '</ul>';
+            if (best.code) {
+                html += '<div class="result-code-block"><code>' + escapeHTML(best.code) + '</code></div>';
+            }
+
+            // Show other possible matches if available
+            if (scored.length > 1 && scored[1].score >= 15) {
+                html += '<div style="margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.06);">';
+                html += '<div class="partial-heading">Other possible matches</div>';
+                var limit = Math.min(scored.length, 4);
+                for (var m = 1; m < limit; m++) {
+                    if (scored[m].score < 10) break;
+                    html += '<div class="partial-match-card" onclick="showErrorById(' + scored[m].error.id + ')">';
+                    html += '<h4>' + escapeHTML(scored[m].error.name) + '</h4>';
+                    html += '<p>' + escapeHTML(scored[m].error.category) + '</p>';
+                    html += '</div>';
+                }
+                html += '</div>';
+            }
+        } else if (scored.length > 0) {
+            // Partial match
+            resultArea.className = "result-area partial";
+            html += '<div class="partial-heading">No exact match found. Did you mean one of these?</div>';
+            var limit2 = Math.min(scored.length, 3);
+            for (var p = 0; p < limit2; p++) {
+                html += '<div class="partial-match-card" onclick="showErrorById(' + scored[p].error.id + ')">';
+                html += '<h4>' + escapeHTML(scored[p].error.name) + '</h4>';
+                html += '<p>' + escapeHTML(scored[p].error.category) + ' -- ' + escapeHTML(scored[p].error.explanation.substring(0, 80)) + '...</p>';
+                html += '</div>';
+            }
+        } else {
+            // No match
+            resultArea.className = "result-area no-match";
+            html += '<div class="partial-heading">No matching error found</div>';
+            html += '<p style="color:#888;">We could not identify this error in our database. Try pasting just the error message without file paths or line numbers.</p>';
+        }
+
+        html += '<div class="result-devforum">Still stuck? Try searching the <a href="https://devforum.roblox.com/search" target="_blank">Roblox DevForum</a></div>';
+
+        resultArea.innerHTML = html;
+        resultArea.style.display = "block";
+        resultArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function showErrorById(id) {
+        for (var i = 0; i < ERROR_DB.length; i++) {
+            if (ERROR_DB[i].id === id) {
+                var e = ERROR_DB[i];
+                var resultArea = document.getElementById("resultArea");
+                resultArea.className = "result-area";
+                var html = '';
+                html += '<div class="result-error-name">' + escapeHTML(e.name) + '</div>';
+                html += '<div class="result-category-badge">' + escapeHTML(e.category) + '</div>';
+                html += '<div class="result-explanation">' + escapeHTML(e.explanation) + '</div>';
+                html += '<div class="result-fix-title">How to Fix</div>';
+                html += '<ul class="result-fix-list">';
+                for (var f = 0; f < e.fixes.length; f++) {
+                    html += '<li>' + escapeHTML(e.fixes[f]) + '</li>';
+                }
+                html += '</ul>';
+                if (e.code) {
+                    html += '<div class="result-code-block"><code>' + escapeHTML(e.code) + '</code></div>';
+                }
+                html += '<div class="result-devforum">Still stuck? Try searching the <a href="https://devforum.roblox.com/search" target="_blank">Roblox DevForum</a></div>';
+                resultArea.innerHTML = html;
+                resultArea.style.display = "block";
+                resultArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                break;
+            }
+        }
+    }
+
+    // Allow Enter key (Ctrl+Enter) to decode
+    document.getElementById("errorInput").addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && ev.ctrlKey) {
+            decodeError();
+        }
+    });
+
+    init();
+    </script>
+</body>
+</html>

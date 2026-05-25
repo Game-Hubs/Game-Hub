@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Generate Roblox color palettes and copy Color3.fromRGB Luau code instantly. Free palette tool built for Roblox UI and game designers.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Color Palette Generator — Hex to Color3.fromRGB | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .palette-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 2rem 3rem;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            color: #888;
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .palette-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 0.6rem 1rem;
+        }
+        .color-picker-label {
+            font-size: 0.85rem;
+            color: #888;
+            font-weight: 600;
+        }
+        .color-picker {
+            width: 50px;
+            height: 36px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+        .color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+        .color-picker::-webkit-color-swatch { border: 2px solid rgba(255,255,255,0.2); border-radius: 6px; }
+        .color-hex-input {
+            width: 90px;
+            padding: 0.4rem 0.6rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .color-hex-input:focus { border-color: rgba(108,92,231,0.5); }
+        .btn-generate {
+            padding: 0.7rem 1.8rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108,92,231,0.4);
+        }
+        .btn-secondary {
+            padding: 0.7rem 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #888;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            color: #e0e0e0;
+        }
+        .palette-group {
+            margin-bottom: 2rem;
+        }
+        .palette-group-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #6c5ce7;
+            margin-bottom: 0.8rem;
+        }
+        .palette-swatches {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .swatch {
+            flex: 1;
+            min-width: 140px;
+            max-width: 220px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: transform 0.2s;
+        }
+        .swatch:hover { transform: translateY(-3px); }
+        .swatch-color {
+            height: 80px;
+            position: relative;
+        }
+        .swatch-info {
+            padding: 0.7rem 0.8rem;
+        }
+        .swatch-val {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: #aaa;
+            padding: 0.2rem 0;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        .swatch-val:hover {
+            background: rgba(108,92,231,0.1);
+        }
+        .swatch-val code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.78rem;
+            color: #e0e0e0;
+        }
+        .swatch-copy {
+            font-size: 0.65rem;
+            color: #6c5ce7;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .swatch-val:hover .swatch-copy { opacity: 1; }
+
+        .export-section {
+            margin-top: 2rem;
+        }
+        .export-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #00cec9;
+            margin-bottom: 0.6rem;
+        }
+        .export-code {
+            background: rgba(0,0,0,0.4);
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82rem;
+            color: #ccc;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre;
+            position: relative;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .btn-copy-export {
+            position: absolute;
+            top: 0.6rem;
+            right: 0.6rem;
+            padding: 0.35rem 0.8rem;
+            background: rgba(108,92,231,0.2);
+            border: 1px solid rgba(108,92,231,0.3);
+            border-radius: 6px;
+            color: #6c5ce7;
+            font-size: 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-copy-export:hover {
+            background: rgba(108,92,231,0.4);
+            color: #fff;
+        }
+        .export-wrapper { position: relative; }
+        .copy-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .copy-toast.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .palette-swatches { flex-direction: column; }
+            .swatch { max-width: 100%; }
+            .palette-controls { flex-direction: column; align-items: stretch; }
+        }
+
+        /* Light theme overrides */
+        [data-theme="light"] .color-picker-wrapper {
+            background: #f8f8fa;
+            border-color: rgba(0,0,0,0.1);
+        }
+        [data-theme="light"] .color-hex-input {
+            background: #fff;
+            border-color: rgba(0,0,0,0.12);
+            color: #1a1a2e;
+        }
+        [data-theme="light"] .swatch {
+            background: #fff;
+            border-color: rgba(0,0,0,0.08);
+            box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+        }
+        [data-theme="light"] .swatch-val { color: #666; }
+        [data-theme="light"] .swatch-val code { color: #1a1a2e; }
+        [data-theme="light"] .export-code { background: #f0f0f4; color: #333; }
+        [data-theme="light"] .btn-secondary {
+            background: rgba(0,0,0,0.04);
+            border-color: rgba(0,0,0,0.1);
+            color: #555;
+        }
+        [data-theme="light"] .section-subtitle { color: #777; }
+        [data-theme="light"] .color-picker-label { color: #666; }
+    </style>
+    <meta property="og:title" content="Roblox Color Palette Generator — Hex to Color3.fromRGB | Game-Hub">
+    <meta property="og:description" content="Generate Roblox color palettes and copy Color3.fromRGB Luau code instantly. Free palette tool built for Roblox UI and game designers.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/palette.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Color Palette Generator — Hex to Color3.fromRGB | Game-Hub">
+    <meta name="twitter:description" content="Generate Roblox color palettes and copy Color3.fromRGB Luau code instantly. Free palette tool built for Roblox UI and game designers.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="palette-container">
+        <h1 class="section-title">Color Palette Generator</h1>
+        <p class="section-subtitle">Generate matching color schemes for your Roblox game UIs. Copy as hex, RGB, or Luau code.</p>
+
+        <div class="palette-controls">
+            <div class="color-picker-wrapper">
+                <span class="color-picker-label">Base Color</span>
+                <input type="color" class="color-picker" id="baseColor" value="#6c5ce7" onchange="onColorChange()">
+                <input type="text" class="color-hex-input" id="hexInput" value="#6c5ce7" oninput="onHexInput()">
+            </div>
+            <button class="btn-generate" onclick="generatePalettes()">Generate Palettes</button>
+            <button class="btn-secondary" onclick="randomize()">Randomize</button>
+            <button class="btn-secondary" onclick="exportAll()">Export Luau Code</button>
+        </div>
+
+        <div id="palettesOutput"></div>
+
+        <div class="export-section" id="exportSection" style="display:none;">
+            <div class="export-title">Luau Export</div>
+            <div class="export-wrapper">
+                <button class="btn-copy-export" onclick="copyExport()">Copy</button>
+                <div class="export-code" id="exportCode"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="copy-toast" id="copyToast">Copied to clipboard</div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/design.html">Design Studio</a>
+                <a href="/cheatsheet.html">Cheat Sheet</a>
+                <a href="/asset-calc.html">Asset Calculator</a>
+                <a href="/learn.html">Learn</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    var allPalettes = {};
+
+    function hexToHSL(hex) {
+        var r = parseInt(hex.substring(1, 3), 16) / 255;
+        var g = parseInt(hex.substring(3, 5), 16) / 255;
+        var b = parseInt(hex.substring(5, 7), 16) / 255;
+
+        var max = Math.max(r, g, b);
+        var min = Math.min(r, g, b);
+        var h, s, l = (max + min) / 2;
+
+        if (max === min) {
+            h = s = 0;
+        } else {
+            var d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+            else if (max === g) h = ((b - r) / d + 2) / 6;
+            else h = ((r - g) / d + 4) / 6;
+        }
+        return { h: h * 360, s: s * 100, l: l * 100 };
+    }
+
+    function hslToHex(h, s, l) {
+        h = ((h % 360) + 360) % 360;
+        s = Math.max(0, Math.min(100, s));
+        l = Math.max(0, Math.min(100, l));
+        var sn = s / 100;
+        var ln = l / 100;
+
+        var c = (1 - Math.abs(2 * ln - 1)) * sn;
+        var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+        var m = ln - c / 2;
+        var r, g, b;
+
+        if (h < 60) { r = c; g = x; b = 0; }
+        else if (h < 120) { r = x; g = c; b = 0; }
+        else if (h < 180) { r = 0; g = c; b = x; }
+        else if (h < 240) { r = 0; g = x; b = c; }
+        else if (h < 300) { r = x; g = 0; b = c; }
+        else { r = c; g = 0; b = x; }
+
+        r = Math.round((r + m) * 255);
+        g = Math.round((g + m) * 255);
+        b = Math.round((b + m) * 255);
+
+        return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    function hexToRGB(hex) {
+        return {
+            r: parseInt(hex.substring(1, 3), 16),
+            g: parseInt(hex.substring(3, 5), 16),
+            b: parseInt(hex.substring(5, 7), 16)
+        };
+    }
+
+    function getTextColor(hex) {
+        var rgb = hexToRGB(hex);
+        var brightness = (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
+        return brightness > 128 ? '#1a1a2e' : '#ffffff';
+    }
+
+    function onColorChange() {
+        var color = document.getElementById('baseColor').value;
+        document.getElementById('hexInput').value = color;
+        generatePalettes();
+    }
+
+    function onHexInput() {
+        var val = document.getElementById('hexInput').value;
+        if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+            document.getElementById('baseColor').value = val;
+            generatePalettes();
+        }
+    }
+
+    function randomize() {
+        var h = Math.floor(Math.random() * 360);
+        var s = 50 + Math.floor(Math.random() * 40);
+        var l = 40 + Math.floor(Math.random() * 25);
+        var hex = hslToHex(h, s, l);
+        document.getElementById('baseColor').value = hex;
+        document.getElementById('hexInput').value = hex;
+        generatePalettes();
+    }
+
+    function generatePalettes() {
+        var hex = document.getElementById('baseColor').value;
+        var hsl = hexToHSL(hex);
+        var h = hsl.h, s = hsl.s, l = hsl.l;
+
+        allPalettes = {
+            'Complementary': [
+                hex,
+                hslToHex(h + 180, s, l),
+                hslToHex(h, s, Math.min(l + 15, 90)),
+                hslToHex(h + 180, s, Math.min(l + 15, 90)),
+                hslToHex(h, s * 0.5, Math.min(l + 30, 95))
+            ],
+            'Analogous': [
+                hslToHex(h - 30, s, l),
+                hslToHex(h - 15, s, l),
+                hex,
+                hslToHex(h + 15, s, l),
+                hslToHex(h + 30, s, l)
+            ],
+            'Triadic': [
+                hex,
+                hslToHex(h + 120, s, l),
+                hslToHex(h + 240, s, l),
+                hslToHex(h, s * 0.6, Math.min(l + 20, 90)),
+                hslToHex(h + 120, s * 0.6, Math.min(l + 20, 90))
+            ],
+            'Split-Complementary': [
+                hex,
+                hslToHex(h + 150, s, l),
+                hslToHex(h + 210, s, l),
+                hslToHex(h, s, Math.min(l + 20, 90)),
+                hslToHex(h + 180, s * 0.4, Math.min(l + 30, 95))
+            ],
+            'Monochromatic': [
+                hslToHex(h, s, Math.max(l - 20, 10)),
+                hslToHex(h, s, Math.max(l - 10, 15)),
+                hex,
+                hslToHex(h, s * 0.7, Math.min(l + 15, 85)),
+                hslToHex(h, s * 0.4, Math.min(l + 30, 95))
+            ]
+        };
+
+        renderPalettes();
+    }
+
+    function renderPalettes() {
+        var output = document.getElementById('palettesOutput');
+        output.innerHTML = '';
+
+        for (var name in allPalettes) {
+            var colors = allPalettes[name];
+            var group = document.createElement('div');
+            group.className = 'palette-group';
+
+            var title = document.createElement('div');
+            title.className = 'palette-group-title';
+            title.textContent = name;
+            group.appendChild(title);
+
+            var swatches = document.createElement('div');
+            swatches.className = 'palette-swatches';
+
+            for (var i = 0; i < colors.length; i++) {
+                var color = colors[i];
+                var rgb = hexToRGB(color);
+                var luau = 'Color3.fromRGB(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')';
+                var rgbStr = rgb.r + ', ' + rgb.g + ', ' + rgb.b;
+                var textColor = getTextColor(color);
+
+                var swatch = document.createElement('div');
+                swatch.className = 'swatch';
+                swatch.innerHTML =
+                    '<div class="swatch-color" style="background:' + color + ';"></div>' +
+                    '<div class="swatch-info">' +
+                        '<div class="swatch-val" onclick="copyVal(\'' + color + '\')">' +
+                            '<span>HEX</span><code>' + color.toUpperCase() + '</code>' +
+                            '<span class="swatch-copy">Copy</span>' +
+                        '</div>' +
+                        '<div class="swatch-val" onclick="copyVal(\'' + rgbStr + '\')">' +
+                            '<span>RGB</span><code>' + rgbStr + '</code>' +
+                            '<span class="swatch-copy">Copy</span>' +
+                        '</div>' +
+                        '<div class="swatch-val" onclick="copyVal(\'' + luau.replace(/'/g, "\\'") + '\')">' +
+                            '<span>Luau</span><code style="font-size:0.7rem;">' + luau + '</code>' +
+                            '<span class="swatch-copy">Copy</span>' +
+                        '</div>' +
+                    '</div>';
+                swatches.appendChild(swatch);
+            }
+
+            group.appendChild(swatches);
+            output.appendChild(group);
+        }
+    }
+
+    function copyVal(text) {
+        copyText(text);
+        showToast('Copied: ' + text);
+    }
+
+    function exportAll() {
+        if (Object.keys(allPalettes).length === 0) {
+            generatePalettes();
+        }
+
+        var code = '-- Color Palette generated by Game - Hub\n';
+        code += '-- Base color: ' + document.getElementById('baseColor').value.toUpperCase() + '\n\n';
+        code += 'local Palette = {\n';
+
+        for (var name in allPalettes) {
+            var safeName = name.replace(/-/g, '');
+            code += '    ' + safeName + ' = {\n';
+            var colors = allPalettes[name];
+            for (var i = 0; i < colors.length; i++) {
+                var rgb = hexToRGB(colors[i]);
+                code += '        Color3.fromRGB(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + '),';
+                code += ' -- ' + colors[i].toUpperCase() + '\n';
+            }
+            code += '    },\n';
+        }
+
+        code += '}\n\nreturn Palette';
+
+        document.getElementById('exportCode').textContent = code;
+        document.getElementById('exportSection').style.display = 'block';
+        document.getElementById('exportSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyExport() {
+        var code = document.getElementById('exportCode').textContent;
+        copyText(code);
+        showToast('Luau code copied');
+    }
+
+    function showToast(msg) {
+        var toast = document.getElementById('copyToast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 2000);
+    }
+
+    // Generate on load
+    generatePalettes();
+    </script>
+</body>
+</html>

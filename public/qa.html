@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ask and answer Roblox developer questions. Free help board for Luau scripting, Roblox Studio and Roblox game development problems.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Dev Q&A Help Board — Ask Lua & Studio Questions | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .qa-container { max-width: 900px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .qa-subtitle { color: #888; font-size: 0.95rem; margin-bottom: 2rem; font-family: 'Inter', sans-serif; }
+
+        .qa-controls { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; align-items: center; flex-wrap: wrap; }
+        .qa-tab { padding: 0.6rem 1.2rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #888; cursor: pointer; font-size: 0.9rem; font-family: 'Inter', sans-serif; transition: all 0.3s; }
+        .qa-tab.active { background: rgba(108,92,231,0.2); border-color: rgba(108,92,231,0.4); color: #fff; }
+        .qa-tab:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+        .qa-sort-sep { color: #333; margin: 0 0.3rem; }
+        .sort-btn { background: none; border: none; color: #888; cursor: pointer; font-size: 0.85rem; padding: 0.3rem 0.6rem; border-radius: 4px; font-family: 'Inter', sans-serif; }
+        .sort-btn.active { color: #fff; background: rgba(108,92,231,0.2); }
+
+        .qa-form { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+        .qa-form h3 { font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1rem; margin-bottom: 1rem; }
+        .form-group { margin-bottom: 0.8rem; }
+        .form-group label { display: block; color: #888; font-size: 0.8rem; margin-bottom: 0.3rem; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 0.6rem 1rem; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff;
+            font-size: 0.9rem; font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: rgba(108,92,231,0.5); }
+        .tag-suggestions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.3rem; }
+        .tag-sug { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(108,92,231,0.1); color: #a29bfe; cursor: pointer; border: 1px solid rgba(108,92,231,0.2); transition: all 0.2s; }
+        .tag-sug:hover { background: rgba(108,92,231,0.25); }
+        .login-prompt { text-align: center; padding: 1.5rem; color: #666; }
+        .login-prompt a { color: #6c5ce7; text-decoration: none; }
+
+        .q-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.2rem; margin-bottom: 0.8rem; cursor: pointer; transition: border-color 0.3s; }
+        .q-card:hover { border-color: rgba(108,92,231,0.2); }
+        .q-card.expanded { cursor: default; }
+        .q-header { display: flex; gap: 1rem; align-items: flex-start; }
+        .q-vote-box { display: flex; flex-direction: column; align-items: center; min-width: 50px; }
+        .vote-btn { background: none; border: none; cursor: pointer; font-size: 1.2rem; color: #555; transition: color 0.2s; padding: 0.2rem; }
+        .vote-btn:hover { color: #6c5ce7; }
+        .vote-btn.voted { color: #6c5ce7; }
+        .vote-count { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: #fff; font-weight: 700; }
+        .q-info { flex: 1; min-width: 0; }
+        .q-title { color: #fff; font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem; word-wrap: break-word; }
+        .q-stats { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .q-answer-count { color: #888; font-size: 0.8rem; }
+        .q-answer-count.has-answers { color: #00cec9; }
+        .q-solved-badge { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(0,184,148,0.15); color: #00b894; font-weight: 600; }
+        .q-tag { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 600; }
+        .q-tag-scripting { background: rgba(108,92,231,0.15); color: #a29bfe; }
+        .q-tag-ui { background: rgba(0,206,201,0.15); color: #00cec9; }
+        .q-tag-datastore { background: rgba(225,112,85,0.15); color: #e17055; }
+        .q-tag-remote-events { background: rgba(253,203,110,0.15); color: #fdcb6e; }
+        .q-tag-physics { background: rgba(129,236,236,0.15); color: #81ecec; }
+        .q-tag-animation { background: rgba(162,155,254,0.15); color: #a29bfe; }
+        .q-tag-optimization { background: rgba(0,184,148,0.15); color: #00b894; }
+        .q-tag-default { background: rgba(255,255,255,0.05); color: #888; }
+        .q-author { color: #555; font-size: 0.75rem; }
+        .q-delete { background: none; border: none; color: #555; cursor: pointer; font-size: 0.8rem; padding: 0.2rem 0.4rem; }
+        .q-delete:hover { color: #e74c3c; }
+
+        .q-body { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06); color: #ccc; font-size: 0.9rem; line-height: 1.7; word-wrap: break-word; }
+        .q-body pre { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem; overflow-x: auto; margin: 0.8rem 0; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #ddd; }
+
+        .answers-section { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06); }
+        .answers-title { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #888; margin-bottom: 0.8rem; }
+        .answer-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 1rem; margin-bottom: 0.6rem; display: flex; gap: 0.8rem; }
+        .answer-card.accepted { border-left: 3px solid #00b894; }
+        .a-vote-box { display: flex; flex-direction: column; align-items: center; min-width: 40px; }
+        .a-vote-box .vote-count { font-size: 0.9rem; }
+        .a-content { flex: 1; min-width: 0; }
+        .a-text { color: #ccc; font-size: 0.9rem; line-height: 1.6; word-wrap: break-word; }
+        .a-text pre { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem; overflow-x: auto; margin: 0.8rem 0; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #ddd; }
+        .a-meta { display: flex; gap: 0.8rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; }
+        .a-author { color: #555; font-size: 0.75rem; }
+        .a-accepted-badge { font-size: 0.7rem; color: #00b894; font-weight: 600; display: flex; align-items: center; gap: 0.2rem; }
+        .btn-solve { background: none; border: 1px solid rgba(0,184,148,0.3); color: #00b894; cursor: pointer; font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px; transition: all 0.2s; }
+        .btn-solve:hover { background: rgba(0,184,148,0.15); }
+
+        .answer-form { margin-top: 1rem; }
+        .answer-form textarea { width: 100%; padding: 0.6rem 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-size: 0.9rem; font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box; }
+        .answer-form textarea:focus { border-color: rgba(108,92,231,0.5); }
+
+        .status-msg { padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; text-align: center; font-size: 0.85rem; display: none; }
+        .status-msg.success { display: block; background: rgba(0,184,148,0.1); color: #00b894; }
+        .status-msg.error { display: block; background: rgba(231,76,60,0.1); color: #e74c3c; }
+        .empty-state { text-align: center; padding: 3rem; color: #555; }
+
+        @media (max-width: 600px) {
+            .qa-controls { flex-direction: column; align-items: flex-start; }
+            .q-header { flex-direction: column; }
+            .q-vote-box { flex-direction: row; gap: 0.5rem; }
+            .answer-card { flex-direction: column; }
+            .a-vote-box { flex-direction: row; gap: 0.5rem; }
+        }
+        /* Light theme overrides */
+        [data-theme="light"] .qa-subtitle { color: #666; }
+        [data-theme="light"] .qa-tab { background: #fff; border-color: rgba(0,0,0,0.1); color: #666; }
+        [data-theme="light"] .qa-tab:hover { color: #444; }
+        [data-theme="light"] .qa-tab.active { color: #1a1a2e; }
+        [data-theme="light"] .sort-btn { color: #666; }
+        [data-theme="light"] .sort-btn.active { color: #1a1a2e; }
+        [data-theme="light"] .qa-form { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .qa-form h3 { color: #1a1a2e; }
+        [data-theme="light"] .form-group label { color: #666; }
+        [data-theme="light"] .form-group input,
+        [data-theme="light"] .form-group textarea { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+        [data-theme="light"] .login-prompt { color: #777; }
+        [data-theme="light"] .q-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .vote-count { color: #1a1a2e; }
+        [data-theme="light"] .vote-btn { color: #999; }
+        [data-theme="light"] .q-title { color: #1a1a2e; }
+        [data-theme="light"] .q-answer-count { color: #666; }
+        [data-theme="light"] .q-author { color: #888; }
+        [data-theme="light"] .q-delete { color: #999; }
+        [data-theme="light"] .q-body { border-top-color: rgba(0,0,0,0.08); color: #444; }
+        [data-theme="light"] .q-body pre { background: #1e1e2e; color: #ddd; border-color: rgba(255,255,255,0.08); }
+        [data-theme="light"] .answers-section { border-top-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .answers-title { color: #666; }
+        [data-theme="light"] .answer-card { background: #fafafa; border: 1px solid rgba(0,0,0,0.08); }
+        [data-theme="light"] .a-text { color: #444; }
+        [data-theme="light"] .a-text pre { background: #1e1e2e; color: #ddd; border-color: rgba(255,255,255,0.08); }
+        [data-theme="light"] .a-author { color: #888; }
+        [data-theme="light"] .answer-form textarea { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+        [data-theme="light"] .empty-state { color: #999; }
+
+        /* Channel pills */
+        .channel-pill {
+            padding: 0.35rem 0.9rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03); color: #888; font-size: 0.8rem; font-family: 'Inter', sans-serif;
+            cursor: pointer; transition: all 0.25s; white-space: nowrap;
+        }
+        .channel-pill:hover { border-color: var(--ch-color, rgba(108,92,231,0.4)); color: var(--ch-color, #a29bfe); }
+        .channel-pill.active {
+            background: var(--ch-color, #6c5ce7); border-color: transparent; color: #fff; font-weight: 600;
+        }
+        .channel-badge {
+            display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem;
+            font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; margin-right: 0.3rem;
+        }
+        .ch-errors { background: rgba(231,76,60,0.15); color: #e74c3c; }
+        .ch-ideas { background: rgba(243,156,18,0.15); color: #f39c12; }
+        .ch-scripting { background: rgba(108,92,231,0.15); color: #a29bfe; }
+        .ch-ui { background: rgba(0,206,201,0.15); color: #00cec9; }
+        .ch-datastores { background: rgba(0,184,148,0.15); color: #00b894; }
+        .ch-building { background: rgba(116,185,255,0.15); color: #74b9ff; }
+        .ch-animation { background: rgba(162,155,254,0.15); color: #a29bfe; }
+        .ch-general { background: rgba(255,255,255,0.05); color: #888; }
+
+        [data-theme="light"] .channel-pill {
+            background: #fff; border-color: rgba(0,0,0,0.1); color: #666;
+        }
+        [data-theme="light"] .channel-pill.active { color: #fff; }
+    </style>
+    <meta property="og:title" content="Roblox Dev Q&A Help Board — Ask Lua & Studio Questions | Game-Hub">
+    <meta property="og:description" content="Ask and answer Roblox developer questions. Free help board for Luau scripting, Roblox Studio and Roblox game development problems.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/qa.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Dev Q&A Help Board — Ask Lua & Studio Questions | Game-Hub">
+    <meta name="twitter:description" content="Ask and answer Roblox developer questions. Free help board for Luau scripting, Roblox Studio and Roblox game development problems.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="qa-container">
+        <a href="/" style="display:inline-block; margin-bottom:1.5rem; color:#6c5ce7; text-decoration:none; font-size:0.9rem;">&larr; Back to Home</a>
+        <h2 class="section-title">Q&A Help Board</h2>
+        <p class="qa-subtitle">Ask coding questions, help others &mdash; learn together</p>
+
+        <div class="qa-controls">
+            <button class="qa-tab active" onclick="setFilter('all', this)">All</button>
+            <button class="qa-tab" onclick="setFilter('unsolved', this)">Unsolved</button>
+            <button class="qa-tab" onclick="setFilter('solved', this)">Solved</button>
+            <span class="qa-sort-sep">|</span>
+            <span style="color:#666; font-size:0.85rem;">Sort:</span>
+            <button class="sort-btn active" onclick="setSort('votes', this)">Most Votes</button>
+            <button class="sort-btn" onclick="setSort('newest', this)">Newest</button>
+        </div>
+
+        <div class="channel-filters" style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1.5rem;">
+            <button class="channel-pill active" onclick="setChannel('all', this)">All Channels</button>
+            <button class="channel-pill" onclick="setChannel('errors', this)" style="--ch-color:#e74c3c;">Errors</button>
+            <button class="channel-pill" onclick="setChannel('ideas', this)" style="--ch-color:#f39c12;">Ideas</button>
+            <button class="channel-pill" onclick="setChannel('scripting', this)" style="--ch-color:#6c5ce7;">Scripting</button>
+            <button class="channel-pill" onclick="setChannel('ui', this)" style="--ch-color:#00cec9;">UI</button>
+            <button class="channel-pill" onclick="setChannel('datastores', this)" style="--ch-color:#00b894;">DataStores</button>
+            <button class="channel-pill" onclick="setChannel('building', this)" style="--ch-color:#74b9ff;">Building</button>
+            <button class="channel-pill" onclick="setChannel('animation', this)" style="--ch-color:#a29bfe;">Animation</button>
+            <button class="channel-pill" onclick="setChannel('general', this)" style="--ch-color:#888;">General</button>
+        </div>
+
+        <div id="statusMsg" class="status-msg"></div>
+
+        <div id="askForm" style="display:none">
+            <div class="qa-form">
+                <h3>Ask a Question</h3>
+                <div class="form-group">
+                    <label>Channel</label>
+                    <select id="qChannel">
+                        <option value="general">General</option>
+                        <option value="errors">Errors</option>
+                        <option value="ideas">Ideas</option>
+                        <option value="scripting" selected>Scripting</option>
+                        <option value="ui">UI</option>
+                        <option value="datastores">DataStores</option>
+                        <option value="building">Building</option>
+                        <option value="animation">Animation</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Title (max 150 chars)</label>
+                    <input type="text" id="qTitle" placeholder="e.g. How do I save player data with DataStore?" maxlength="150">
+                </div>
+                <div class="form-group">
+                    <label>Body (supports code blocks with triple backslash \\\)</label>
+                    <textarea id="qBody" rows="6" placeholder="Describe your question in detail. Wrap code in triple backslash: &#10;\\\&#10;local x = 1&#10;\\\" maxlength="3000"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tags (comma separated, max 5)</label>
+                    <input type="text" id="qTags" placeholder="e.g. scripting, datastore">
+                    <div class="tag-suggestions">
+                        <span class="tag-sug" onclick="addTag('scripting')">scripting</span>
+                        <span class="tag-sug" onclick="addTag('ui')">ui</span>
+                        <span class="tag-sug" onclick="addTag('datastore')">datastore</span>
+                        <span class="tag-sug" onclick="addTag('remote-events')">remote-events</span>
+                        <span class="tag-sug" onclick="addTag('physics')">physics</span>
+                        <span class="tag-sug" onclick="addTag('animation')">animation</span>
+                        <span class="tag-sug" onclick="addTag('optimization')">optimization</span>
+                    </div>
+                </div>
+                <button class="btn btn-tool" onclick="submitQuestion()">Post Question</button>
+            </div>
+        </div>
+
+        <div id="loginPrompt" class="login-prompt">
+            <a href="/auth/login">Log in with Roblox</a> to ask and answer questions
+        </div>
+
+        <div id="qaList"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let allQuestions = [];
+        let currentUser = null;
+        let currentFilter = 'all';
+        let currentChannel = 'all';
+        let currentSort = 'votes';
+        let expandedId = null;
+        let isAdmin = false;
+
+        async function init() {
+            try {
+                const res = await fetch('/auth/me');
+                if (res.ok) {
+                    currentUser = await res.json();
+                    document.getElementById('askForm').style.display = 'block';
+                    document.getElementById('loginPrompt').style.display = 'none';
+                    const adminRes = await fetch('/api/admin-check');
+                    if (adminRes.ok) isAdmin = true;
+                }
+            } catch {}
+            await loadQuestions();
+        }
+
+        async function loadQuestions() {
+            try {
+                const res = await fetch('/api/qa');
+                if (res.ok) allQuestions = await res.json();
+            } catch {}
+            renderQuestions();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatBody(raw) {
+            var escaped = escapeHtml(raw);
+            // Replace triple-backslash code blocks with <pre> tags
+            escaped = escaped.replace(/\\\\\\([\s\S]*?)\\\\\\/g, function(match, code) {
+                return '<pre>' + code.trim() + '</pre>';
+            });
+            // Convert remaining newlines to <br>
+            escaped = escaped.replace(/\n/g, '<br>');
+            return escaped;
+        }
+
+        function getTagClass(tag) {
+            var known = ['scripting','ui','datastore','remote-events','physics','animation','optimization'];
+            var t = tag.toLowerCase().trim();
+            if (known.indexOf(t) !== -1) return 'q-tag-' + t;
+            return 'q-tag-default';
+        }
+
+        function getRelativeTime(ts) {
+            var diff = Date.now() - ts;
+            var mins = Math.floor(diff / 60000);
+            if (mins < 1) return 'Just now';
+            if (mins < 60) return mins + 'm ago';
+            var hrs = Math.floor(mins / 60);
+            if (hrs < 24) return hrs + 'h ago';
+            return Math.floor(hrs / 24) + 'd ago';
+        }
+
+        function setFilter(f, el) {
+            currentFilter = f;
+            document.querySelectorAll('.qa-tab').forEach(function(t) { t.classList.remove('active'); });
+            el.classList.add('active');
+            renderQuestions();
+        }
+
+        function setSort(s, el) {
+            currentSort = s;
+            document.querySelectorAll('.sort-btn').forEach(function(b) { b.classList.remove('active'); });
+            el.classList.add('active');
+            renderQuestions();
+        }
+
+        function setChannel(ch, el) {
+            currentChannel = ch;
+            document.querySelectorAll('.channel-pill').forEach(function(p) { p.classList.remove('active'); });
+            el.classList.add('active');
+            renderQuestions();
+        }
+
+        function showStatus(msg, type) {
+            var el = document.getElementById('statusMsg');
+            el.textContent = msg;
+            el.className = 'status-msg ' + type;
+            setTimeout(function() { el.className = 'status-msg'; }, 4000);
+        }
+
+        function addTag(tag) {
+            var input = document.getElementById('qTags');
+            var current = input.value.split(',').map(function(t) { return t.trim(); }).filter(Boolean);
+            if (current.indexOf(tag) === -1 && current.length < 5) {
+                current.push(tag);
+                input.value = current.join(', ');
+            }
+        }
+
+        function renderQuestions() {
+            var list = document.getElementById('qaList');
+            var questions = allQuestions.slice();
+
+            if (currentFilter === 'solved') {
+                questions = questions.filter(function(q) { return q.solved; });
+            } else if (currentFilter === 'unsolved') {
+                questions = questions.filter(function(q) { return !q.solved; });
+            }
+
+            if (currentChannel !== 'all') {
+                questions = questions.filter(function(q) { return (q.channel || 'general') === currentChannel; });
+            }
+
+            if (currentSort === 'votes') {
+                questions.sort(function(a, b) { return (b.votes || 0) - (a.votes || 0); });
+            } else {
+                questions.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+            }
+
+            if (questions.length === 0) {
+                list.innerHTML = '<div class="empty-state">No questions yet. Be the first to ask one!</div>';
+                return;
+            }
+
+            var userId = currentUser ? String(currentUser.id) : null;
+
+            list.innerHTML = questions.map(function(q) {
+                var hasVoted = userId && q.votedBy && q.votedBy.indexOf(userId) !== -1;
+                var isExpanded = expandedId === q.id;
+                var canDelete = isAdmin || (userId && q.authorId === userId);
+                var answerCount = q.answers ? q.answers.length : 0;
+
+                var tagsHtml = (q.tags || []).map(function(t) {
+                    return '<span class="q-tag ' + getTagClass(t) + '">' + escapeHtml(t) + '</span>';
+                }).join('');
+
+                var html = '<div class="q-card' + (isExpanded ? ' expanded' : '') + '" ' +
+                    (isExpanded ? '' : 'onclick="expandQuestion(\'' + q.id + '\')"') + '>';
+
+                html += '<div class="q-header">';
+                html += '<div class="q-vote-box">';
+                html += '<button class="vote-btn' + (hasVoted ? ' voted' : '') + '" onclick="event.stopPropagation(); voteQuestion(\'' + q.id + '\')">&#9650;</button>';
+                html += '<span class="vote-count">' + (q.votes || 0) + '</span>';
+                html += '</div>';
+                html += '<div class="q-info">';
+                var ch = q.channel || 'general';
+                html += '<div class="q-title"><span class="channel-badge ch-' + ch + '">#' + ch + '</span>' + escapeHtml(q.title) + '</div>';
+                html += '<div class="q-stats">';
+                html += '<span class="q-answer-count' + (answerCount > 0 ? ' has-answers' : '') + '">' + answerCount + ' answer' + (answerCount !== 1 ? 's' : '') + '</span>';
+                if (q.solved) html += '<span class="q-solved-badge">&#10003; Solved</span>';
+                html += tagsHtml;
+                html += '<span class="q-author">by ' + escapeHtml(q.authorName || 'Unknown') + ' &middot; ' + getRelativeTime(q.createdAt) + '</span>';
+                if (canDelete) html += '<button class="q-delete" onclick="event.stopPropagation(); deleteQuestion(\'' + q.id + '\')">Delete</button>';
+                html += '</div></div></div>';
+
+                if (isExpanded) {
+                    html += '<div class="q-body">' + formatBody(q.body || '') + '</div>';
+                    html += renderAnswers(q, userId);
+                }
+
+                html += '</div>';
+                return html;
+            }).join('');
+        }
+
+        function renderAnswers(q, userId) {
+            var html = '<div class="answers-section">';
+            var answerCount = q.answers ? q.answers.length : 0;
+            html += '<div class="answers-title">' + answerCount + ' Answer' + (answerCount !== 1 ? 's' : '') + '</div>';
+
+            if (q.answers && q.answers.length > 0) {
+                // Sort: accepted answer first, then by votes
+                var sorted = q.answers.slice().sort(function(a, b) {
+                    if (q.solvedAnswerId === a.id) return -1;
+                    if (q.solvedAnswerId === b.id) return 1;
+                    return (b.votes || 0) - (a.votes || 0);
+                });
+
+                html += sorted.map(function(a) {
+                    var isAccepted = q.solvedAnswerId === a.id;
+                    var aVoted = userId && a.votedBy && a.votedBy.indexOf(userId) !== -1;
+                    var isQuestionAuthor = userId && q.authorId === userId;
+
+                    var card = '<div class="answer-card' + (isAccepted ? ' accepted' : '') + '">';
+                    card += '<div class="a-vote-box">';
+                    card += '<button class="vote-btn' + (aVoted ? ' voted' : '') + '" onclick="voteAnswer(\'' + q.id + '\', \'' + a.id + '\')">&#9650;</button>';
+                    card += '<span class="vote-count">' + (a.votes || 0) + '</span>';
+                    card += '</div>';
+                    card += '<div class="a-content">';
+                    card += '<div class="a-text">' + formatBody(a.text || '') + '</div>';
+                    card += '<div class="a-meta">';
+                    if (isAccepted) card += '<span class="a-accepted-badge">&#10003; Accepted Solution</span>';
+                    card += '<span class="a-author">' + escapeHtml(a.authorName || 'Unknown') + ' &middot; ' + getRelativeTime(a.createdAt) + '</span>';
+                    if (isQuestionAuthor && !q.solved) {
+                        card += '<button class="btn-solve" onclick="markSolved(\'' + q.id + '\', \'' + a.id + '\')">Mark as Solution</button>';
+                    }
+                    card += '</div></div></div>';
+                    return card;
+                }).join('');
+            }
+
+            if (currentUser && !q.solved) {
+                html += '<div class="answer-form">';
+                html += '<textarea id="answerText-' + q.id + '" rows="4" placeholder="Write your answer... (supports code blocks with triple backslash \\\\\\)" maxlength="3000"></textarea>';
+                html += '<button class="btn btn-tool" style="margin-top:0.5rem;" onclick="submitAnswer(\'' + q.id + '\')">Post Answer</button>';
+                html += '</div>';
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        function expandQuestion(id) {
+            expandedId = expandedId === id ? null : id;
+            renderQuestions();
+        }
+
+        async function submitQuestion() {
+            if (!currentUser) { showStatus('Please log in first', 'error'); return; }
+            var channel = document.getElementById('qChannel').value;
+            var title = document.getElementById('qTitle').value.trim();
+            var body = document.getElementById('qBody').value.trim();
+            var tagsRaw = document.getElementById('qTags').value;
+            var tags = tagsRaw.split(',').map(function(t) { return t.trim(); }).filter(Boolean).slice(0, 5);
+
+            if (!title) { showStatus('Title is required', 'error'); return; }
+
+            try {
+                var res = await fetch('/api/qa?action=ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: title, body: body, tags: tags, channel: channel })
+                });
+                var data = await res.json();
+                if (data.success) {
+                    showStatus('Question posted!', 'success');
+                    document.getElementById('qTitle').value = '';
+                    document.getElementById('qBody').value = '';
+                    document.getElementById('qTags').value = '';
+                    await loadQuestions();
+                } else {
+                    showStatus(data.error || 'Failed', 'error');
+                }
+            } catch(e) { showStatus('Failed to post question', 'error'); }
+        }
+
+        async function submitAnswer(questionId) {
+            if (!currentUser) { showStatus('Please log in first', 'error'); return; }
+            var textarea = document.getElementById('answerText-' + questionId);
+            if (!textarea) return;
+            var text = textarea.value.trim();
+            if (!text) { showStatus('Answer cannot be empty', 'error'); return; }
+
+            try {
+                var res = await fetch('/api/qa?action=answer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ questionId: questionId, text: text })
+                });
+                var data = await res.json();
+                if (data.success) {
+                    showStatus('Answer posted!', 'success');
+                    await loadQuestions();
+                } else {
+                    showStatus(data.error || 'Failed', 'error');
+                }
+            } catch(e) { showStatus('Failed to post answer', 'error'); }
+        }
+
+        async function voteQuestion(questionId) {
+            if (!currentUser) { showStatus('Log in to vote', 'error'); return; }
+            try {
+                await fetch('/api/qa?action=vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ questionId: questionId })
+                });
+                await loadQuestions();
+            } catch {}
+        }
+
+        async function voteAnswer(questionId, answerId) {
+            if (!currentUser) { showStatus('Log in to vote', 'error'); return; }
+            try {
+                await fetch('/api/qa?action=vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ questionId: questionId, answerId: answerId })
+                });
+                await loadQuestions();
+            } catch {}
+        }
+
+        async function markSolved(questionId, answerId) {
+            try {
+                var res = await fetch('/api/qa?action=solve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ questionId: questionId, answerId: answerId })
+                });
+                var data = await res.json();
+                if (data.success) {
+                    showStatus('Marked as solution!', 'success');
+                    await loadQuestions();
+                } else {
+                    showStatus(data.error || 'Failed', 'error');
+                }
+            } catch(e) { showStatus('Failed to mark as solution', 'error'); }
+        }
+
+        async function deleteQuestion(id) {
+            if (!confirm('Delete this question?')) return;
+            try {
+                var res = await fetch('/api/qa', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                if (res.ok) {
+                    if (expandedId === id) expandedId = null;
+                    showStatus('Deleted', 'success');
+                    await loadQuestions();
+                }
+            } catch {}
+        }
+
+        init();
+    </script>
+</body>
+</html>

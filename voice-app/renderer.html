@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; media-src 'self' blob:;">
+    <title>Game - Hub Voice Changer (BETA)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --bg-card: rgba(255,255,255,0.03);
+            --border: rgba(255,255,255,0.08);
+            --text: #ddd;
+            --muted: #888;
+            --accent1: #6c5ce7;
+            --accent2: #00cec9;
+            --warn: #ffaa00;
+            --danger: #e74c3c;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0; pointer-events: none;
+            background:
+                radial-gradient(circle at 20% 10%, rgba(108,92,231,0.10), transparent 40%),
+                radial-gradient(circle at 80% 90%, rgba(0,206,201,0.08), transparent 40%);
+        }
+
+        .titlebar {
+            display: flex; align-items: center; gap: 0.6rem;
+            padding: 0.7rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0,0,0,0.3);
+        }
+        .titlebar-logo { width: 22px; height: 22px; }
+        .titlebar-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent1), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 0.95rem;
+        }
+        .titlebar-badge {
+            background: var(--warn); color: #1a1a2e;
+            padding: 0.15rem 0.45rem; border-radius: 4px;
+            font-weight: 800; font-size: 0.65rem; letter-spacing: 0.5px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .titlebar-spacer { flex: 1; }
+        .titlebar-version { color: #555; font-size: 0.7rem; }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
+
+        h1.title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem; margin: 0 0 0.3rem;
+            background: linear-gradient(135deg, var(--accent1), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.5rem; }
+
+        .warn-card, .cable-card, .ok-card {
+            border-radius: 10px; padding: 0.8rem 1rem;
+            margin-bottom: 1rem; font-size: 0.85rem;
+            display: flex; gap: 0.6rem; align-items: flex-start;
+        }
+        .warn-card { background: rgba(231,76,60,0.08); border-left: 3px solid var(--danger); color: #e08080; }
+        .cable-card { background: rgba(255,170,0,0.08); border-left: 3px solid var(--warn); color: #ffd47a; }
+        .ok-card { background: rgba(0,206,201,0.08); border-left: 3px solid var(--accent2); color: #7fd9d6; }
+        .cable-card a, .ok-card a { color: #fff; font-weight: 600; }
+
+        .mic-control {
+            display: flex; flex-direction: column; align-items: center;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.6rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .mic-btn {
+            background: linear-gradient(135deg, var(--accent1), var(--accent2));
+            border: none; color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem; font-weight: 700;
+            padding: 0.9rem 2.4rem; border-radius: 999px;
+            cursor: pointer; transition: all 0.25s;
+            letter-spacing: 0.5px;
+        }
+        .mic-btn:hover { transform: scale(1.04); box-shadow: 0 0 30px rgba(108,92,231,0.4); }
+        .mic-btn.active { background: linear-gradient(135deg, var(--danger), #c0392b); }
+        .mic-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .mic-status { color: var(--muted); font-size: 0.8rem; margin-top: 0.8rem; min-height: 1.1rem; text-align: center; }
+
+        .meter-wrap { width: 100%; max-width: 280px; margin-top: 0.8rem; }
+        .meter { height: 6px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+        .meter-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--accent2), var(--accent1), #ff5722);
+            transition: width 60ms linear;
+        }
+        .meter-label { color: #555; font-size: 0.65rem; text-align: center; margin-top: 0.2rem; }
+
+        .section {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1rem 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem; color: #fff;
+            margin-bottom: 0.7rem;
+            text-transform: uppercase; letter-spacing: 0.6px;
+        }
+
+        .device-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.5rem; }
+        .device-row label { color: var(--muted); font-size: 0.85rem; min-width: 90px; }
+        .device-row select {
+            flex: 1; background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border); border-radius: 8px;
+            color: #ddd; padding: 0.45rem 0.6rem; font-size: 0.85rem;
+            font-family: 'Inter', sans-serif; cursor: pointer;
+        }
+        .device-row select:focus { outline: none; border-color: rgba(108,92,231,0.5); }
+        .device-row button {
+            background: rgba(108,92,231,0.15); border: 1px solid rgba(108,92,231,0.3);
+            color: #a29bfe; padding: 0.4rem 0.7rem;
+            border-radius: 6px; cursor: pointer; font-size: 0.75rem;
+        }
+        .device-row button:hover { background: rgba(108,92,231,0.25); }
+        .cable-pill {
+            display: inline-block; background: rgba(0,206,201,0.15); color: var(--accent2);
+            padding: 0.1rem 0.5rem; border-radius: 10px; font-size: 0.7rem;
+            margin-left: 0.4rem;
+        }
+
+        .fx-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+            gap: 0.6rem;
+        }
+        .fx-btn {
+            background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+            color: #ccc; padding: 0.9rem 0.5rem;
+            border-radius: 10px; cursor: pointer;
+            font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600;
+            text-align: center; transition: all 0.2s;
+            display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+        }
+        .fx-btn:hover { border-color: rgba(108,92,231,0.4); color: #fff; }
+        .fx-btn.active {
+            background: rgba(108,92,231,0.18);
+            border-color: rgba(108,92,231,0.6); color: #fff;
+            box-shadow: 0 0 14px rgba(108,92,231,0.2);
+        }
+        .fx-emoji { font-size: 1.2rem; }
+        .fx-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .slider-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.4rem; }
+        .slider-row label { color: var(--muted); font-size: 0.82rem; min-width: 80px; }
+        .slider-row input[type="range"] { flex: 1; accent-color: var(--accent1); }
+        .slider-row .val { color: var(--accent2); font-size: 0.75rem; min-width: 36px; text-align: right; font-family: monospace; }
+        .checkbox { display: inline-flex; align-items: center; gap: 0.4rem; color: #aaa; font-size: 0.82rem; cursor: pointer; margin-top: 0.4rem; }
+        .checkbox input { accent-color: var(--accent1); cursor: pointer; }
+
+        .rec-controls { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+        .rec-btn {
+            background: rgba(231,76,60,0.15); border: 1px solid rgba(231,76,60,0.4);
+            color: var(--danger); font-family: 'Inter', sans-serif;
+            font-weight: 600; padding: 0.5rem 1rem;
+            border-radius: 8px; cursor: pointer; font-size: 0.82rem;
+        }
+        .rec-btn:hover:not(:disabled) { background: rgba(231,76,60,0.25); }
+        .rec-btn.recording { background: var(--danger); color: #fff; animation: pulse 1.4s infinite; }
+        .rec-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+
+        .rec-info { color: var(--muted); font-size: 0.78rem; }
+        .rec-list { margin-top: 0.7rem; display: flex; flex-direction: column; gap: 0.4rem; }
+        .rec-item {
+            background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+            border-radius: 8px; padding: 0.5rem 0.8rem;
+            display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+        }
+        .rec-name { color: #ccc; font-size: 0.82rem; flex: 1; min-width: 130px; }
+        .rec-actions a, .rec-actions button {
+            background: rgba(108,92,231,0.15); border: 1px solid rgba(108,92,231,0.3);
+            color: #a29bfe; padding: 0.3rem 0.6rem;
+            border-radius: 6px; font-size: 0.72rem; cursor: pointer;
+            text-decoration: none; font-family: 'Inter', sans-serif;
+        }
+        .rec-actions a:hover, .rec-actions button:hover { background: rgba(108,92,231,0.25); color: #fff; }
+
+        .footer {
+            margin-top: 1.5rem; padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            color: #555; font-size: 0.72rem; text-align: center;
+        }
+        .footer a { color: #a29bfe; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <script src="lamejs.min.js"></script>
+    <div class="titlebar">
+        <img src="logo.webp" alt="" class="titlebar-logo" onerror="this.style.display='none'">
+        <span class="titlebar-title">Game - Hub Voice Changer</span>
+        <span class="titlebar-badge">BETA</span>
+        <span class="titlebar-spacer"></span>
+        <span class="titlebar-version" id="versionLabel">v0.1.0</span>
+    </div>
+
+    <div class="container">
+        <h1 class="title">Live voice effects</h1>
+        <p class="subtitle">Speak into your mic and route the processed audio anywhere — Discord, Roblox, Zoom, OBS.</p>
+
+        <div class="warn-card">⚠️ <div><strong>Use headphones</strong> while previewing on your speakers. Otherwise speakers feed back into the mic and create a feedback loop.</div></div>
+
+        <div id="cableNotice" class="cable-card" style="display:none;">
+            🎯 <div>
+                <strong>To pipe this into Discord/Roblox:</strong> install a virtual audio cable first. We recommend
+                <a href="#" onclick="openVbCable(event)">VB-CABLE (free, Windows + macOS)</a>.
+                After install, restart the app and pick "CABLE Input" as Output Device below.
+            </div>
+        </div>
+
+        <div id="cableReady" class="ok-card" style="display:none;">
+            ✓ <div>Virtual audio cable detected. Pick it as Output Device below, then set your app's mic to "CABLE Output".</div>
+        </div>
+
+        <div class="mic-control">
+            <button class="mic-btn" id="micBtn">Start Mic</button>
+            <div class="mic-status" id="micStatus">Click to begin. We'll ask for mic permission.</div>
+            <div class="meter-wrap" id="meterWrap" style="display:none;">
+                <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+                <div class="meter-label">input level</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Audio Devices</div>
+            <div class="device-row">
+                <label for="inputDevice">Input (mic)</label>
+                <select id="inputDevice" disabled></select>
+                <button onclick="refreshDevices()" title="Refresh device list">↻</button>
+            </div>
+            <div class="device-row">
+                <label for="outputDevice">Output</label>
+                <select id="outputDevice" disabled></select>
+                <span id="cableTag"></span>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Effects</div>
+            <div class="fx-grid" id="fxGrid">
+                <button class="fx-btn active" data-fx="none"><span class="fx-emoji">🎤</span>Off (Clean)</button>
+                <button class="fx-btn" data-fx="deep"><span class="fx-emoji">🔉</span>Deep Voice</button>
+                <button class="fx-btn" data-fx="helium"><span class="fx-emoji">🎈</span>Helium</button>
+                <button class="fx-btn" data-fx="robot"><span class="fx-emoji">🤖</span>Robot</button>
+                <button class="fx-btn" data-fx="echo"><span class="fx-emoji">🌀</span>Echo</button>
+                <button class="fx-btn" data-fx="underwater"><span class="fx-emoji">🌊</span>Underwater</button>
+                <button class="fx-btn" data-fx="radio"><span class="fx-emoji">📻</span>Radio</button>
+                <button class="fx-btn" data-fx="megaphone"><span class="fx-emoji">📣</span>Megaphone</button>
+                <button class="fx-btn" data-fx="telephone"><span class="fx-emoji">📞</span>Telephone</button>
+                <button class="fx-btn" data-fx="cave"><span class="fx-emoji">🕳️</span>Cave</button>
+                <button class="fx-btn" data-fx="demon"><span class="fx-emoji">👹</span>Demon</button>
+                <button class="fx-btn" data-fx="whisper"><span class="fx-emoji">🤫</span>Whisper</button>
+                <button class="fx-btn" data-fx="shout"><span class="fx-emoji">📢</span>Shout</button>
+                <button class="fx-btn" data-fx="walkie"><span class="fx-emoji">📡</span>Walkie-Talkie</button>
+                <button class="fx-btn" data-fx="wobble"><span class="fx-emoji">🌫️</span>Wobble</button>
+                <button class="fx-btn" data-fx="studio"><span class="fx-emoji">🎙️</span>Studio Voice</button>
+                <button class="fx-btn" data-fx="chorus"><span class="fx-emoji">🎼</span>Chorus</button>
+                <button class="fx-btn" data-fx="widestereo"><span class="fx-emoji">🎧</span>Wide Stereo</button>
+                <button class="fx-btn" data-fx="phaser"><span class="fx-emoji">🌈</span>Phaser</button>
+            </div>
+            <div style="margin-top:0.6rem;font-size:0.72rem;color:#666;">💡 Click any effect (mic off) to hear the preview sample played through that effect.</div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Preview Sample</div>
+            <div class="device-row">
+                <label for="sampleSelect">Voice</label>
+                <select id="sampleSelect"></select>
+                <button id="sampleDelBtn" onclick="deleteSelectedSample()" title="Delete this sample" style="display:none;">🗑</button>
+                <button onclick="playSelectedSample()" title="Play through current effect">▶</button>
+            </div>
+            <div class="device-row" style="margin-top:0.4rem;">
+                <label>Upload</label>
+                <input type="file" id="sampleFile" accept="audio/*" style="flex:1;color:#aaa;font-size:0.8rem;">
+            </div>
+            <div style="font-size:0.72rem;color:#666;margin-top:0.4rem;">
+                Record yourself saying "Hello" (any format — mp3/wav/m4a/webm) and upload. Then click any effect to hear how it transforms <em>your</em> voice.
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Controls</div>
+            <div class="slider-row">
+                <label for="intensity">Intensity</label>
+                <input type="range" id="intensity" min="0" max="100" value="70" disabled>
+                <span class="val" id="intensityVal">70%</span>
+            </div>
+            <div class="slider-row">
+                <label for="output">Output</label>
+                <input type="range" id="output" min="0" max="100" value="80" disabled>
+                <span class="val" id="outputVal">80%</span>
+            </div>
+            <label class="checkbox">
+                <input type="checkbox" id="muteSelf">
+                Mute output (still records — for live monitoring without echo)
+            </label>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Record</div>
+            <div class="rec-controls">
+                <button class="rec-btn" id="recBtn" disabled>● Record</button>
+                <span class="rec-info" id="recInfo">Start mic first</span>
+            </div>
+            <div class="rec-list" id="recList"></div>
+        </div>
+
+        <div class="footer">
+            Built by Game - Hub · BETA v0.1 · <a href="#" onclick="openSite(event)">gamehubsofficial.com</a>
+        </div>
+    </div>
+
+    <script>
+        // === STATE ===
+        const api = window.voiceApp;
+        document.getElementById('versionLabel').textContent = 'v' + (api?.version || '0.1.0');
+
+        let audioCtx = null;
+        let micStream = null;
+        let sourceNode = null;
+        let outputGain = null;
+        let monitorGain = null;
+        let analyser = null;
+        let currentChain = null;
+        let activeFx = 'none';
+        let intensity = 0.7;
+        let outputVol = 0.8;
+        let muted = false;
+        let meterRAF = null;
+        let selectedInputId = '';
+        let selectedOutputId = '';
+
+        // Recording
+        let mediaRecorder = null;
+        let recChunks = [];
+        let recStream = null;
+        let recStartTime = 0;
+        let recTimer = null;
+        const recordings = [];
+
+        // Hidden audio element for setSinkId routing
+        let outputEl = null;
+        let outputElSource = null;
+
+        const $ = (id) => document.getElementById(id);
+        const setStatus = (m) => $('micStatus').textContent = m;
+
+        function openVbCable(e) {
+            if (e) e.preventDefault();
+            api.openExternal('https://vb-audio.com/Cable/');
+        }
+        function openSite(e) {
+            if (e) e.preventDefault();
+            api.openExternal('https://gamehubsofficial.com/');
+        }
+
+        // === DEVICE ENUMERATION ===
+        async function refreshDevices() {
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const inputs = devices.filter(d => d.kind === 'audioinput');
+                const outputs = devices.filter(d => d.kind === 'audiooutput');
+
+                const inputSel = $('inputDevice');
+                inputSel.innerHTML = inputs.map(d => `<option value="${d.deviceId}">${escapeHtml(d.label) || 'Microphone'}</option>`).join('');
+                if (selectedInputId && inputs.some(d => d.deviceId === selectedInputId)) inputSel.value = selectedInputId;
+
+                const outSel = $('outputDevice');
+                outSel.innerHTML = outputs.map(d => {
+                    const isCable = /CABLE Input|VB-Audio|VoiceMeeter|BlackHole|Soundflower/i.test(d.label);
+                    return `<option value="${d.deviceId}">${escapeHtml(d.label) || 'Speaker'}${isCable ? '  (virtual cable)' : ''}</option>`;
+                }).join('');
+                if (selectedOutputId && outputs.some(d => d.deviceId === selectedOutputId)) outSel.value = selectedOutputId;
+
+                const hasCable = outputs.some(d => /CABLE Input|VB-Audio|VoiceMeeter|BlackHole|Soundflower/i.test(d.label));
+                $('cableNotice').style.display = hasCable ? 'none' : 'flex';
+                $('cableReady').style.display = hasCable ? 'flex' : 'none';
+                $('cableTag').innerHTML = hasCable ? '<span class="cable-pill">cable available</span>' : '';
+            } catch (e) {
+                setStatus('Device enumeration failed: ' + e.message);
+            }
+        }
+
+        navigator.mediaDevices.addEventListener?.('devicechange', refreshDevices);
+        refreshDevices();
+
+        $('inputDevice').addEventListener('change', async (e) => {
+            selectedInputId = e.target.value;
+            if (audioCtx) { await stopMic(); await startMic(); }
+        });
+        $('outputDevice').addEventListener('change', async (e) => {
+            selectedOutputId = e.target.value;
+            await applyOutputDevice();
+        });
+
+        async function applyOutputDevice() {
+            if (!outputEl || !selectedOutputId) return;
+            try {
+                if (typeof outputEl.setSinkId === 'function') {
+                    await outputEl.setSinkId(selectedOutputId);
+                }
+            } catch (e) {
+                setStatus('Output device change failed: ' + e.message);
+            }
+        }
+
+        // === MIC ON/OFF ===
+        $('micBtn').addEventListener('click', toggleMic);
+
+        async function toggleMic() {
+            if (audioCtx && audioCtx.state !== 'closed') { await stopMic(); }
+            else { await startMic(); }
+        }
+
+        async function startMic() {
+            try {
+                setStatus('Requesting microphone access...');
+                if (api?.askMicPermission) await api.askMicPermission();
+
+                const constraints = {
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false,
+                        deviceId: selectedInputId ? { exact: selectedInputId } : undefined
+                    }
+                };
+                micStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+                // Re-enumerate now that we have permission (labels are now populated)
+                await refreshDevices();
+
+                audioCtx = new AudioContext();
+                await loadPitchWorklet(audioCtx);
+                sourceNode = audioCtx.createMediaStreamSource(micStream);
+
+                // Split: outputGain handles volume (always > 0 so recording stays alive),
+                // monitorGain handles mute for live preview only. Recording bypasses monitorGain.
+                outputGain = audioCtx.createGain();
+                outputGain.gain.value = outputVol;
+                monitorGain = audioCtx.createGain();
+                monitorGain.gain.value = muted ? 0 : 1;
+
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 512;
+                sourceNode.connect(analyser);
+
+                // Build output: route via MediaStreamDestination → <audio> element so setSinkId works
+                const destNode = audioCtx.createMediaStreamDestination();
+                if (!outputEl) {
+                    outputEl = new Audio();
+                    outputEl.autoplay = true;
+                }
+                outputEl.srcObject = destNode.stream;
+                outputElSource = destNode;
+
+                // Separate dest for the MediaRecorder so output device choice doesn't affect recording
+                recStream = audioCtx.createMediaStreamDestination();
+
+                rebuildChain();
+                await applyOutputDevice();
+
+                $('micBtn').textContent = 'Stop Mic';
+                $('micBtn').classList.add('active');
+                document.querySelectorAll('.fx-btn').forEach(b => b.disabled = false);
+                $('intensity').disabled = false;
+                $('output').disabled = false;
+                $('recBtn').disabled = false;
+                $('inputDevice').disabled = false;
+                $('outputDevice').disabled = false;
+                $('meterWrap').style.display = 'block';
+                $('recInfo').textContent = 'Ready to record';
+                setStatus('Mic active — pick an effect above');
+                startMeter();
+            } catch (e) {
+                setStatus('Mic access denied or failed: ' + (e.message || e.name));
+            }
+        }
+
+        async function stopMic() {
+            stopMeter();
+            if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+            if (currentChain) { try { currentChain.cleanup(); } catch {} currentChain = null; }
+            if (outputEl) { try { outputEl.srcObject = null; } catch {} }
+            if (micStream) micStream.getTracks().forEach(t => t.stop());
+            if (audioCtx) { try { await audioCtx.close(); } catch {} }
+            audioCtx = null; micStream = null; sourceNode = null;
+
+            $('micBtn').textContent = 'Start Mic';
+            $('micBtn').classList.remove('active');
+            document.querySelectorAll('.fx-btn').forEach(b => b.disabled = true);
+            $('intensity').disabled = true;
+            $('output').disabled = true;
+            $('recBtn').disabled = true;
+            $('inputDevice').disabled = true;
+            $('outputDevice').disabled = true;
+            $('meterWrap').style.display = 'none';
+            $('recInfo').textContent = 'Start mic first';
+            setStatus('Mic stopped.');
+        }
+
+        // === FX CHAINS (same DSP as the web version) ===
+        function fxClean() {
+            const g = audioCtx.createGain();
+            return { input: g, output: g, cleanup: () => g.disconnect() };
+        }
+        function fxRobot() {
+            const osc = audioCtx.createOscillator();
+            osc.frequency.value = 50 + intensity * 100;
+            osc.type = 'sine';
+            const oscGain = audioCtx.createGain(); oscGain.gain.value = 1;
+            const ringMod = audioCtx.createGain(); ringMod.gain.value = 0;
+            osc.connect(oscGain).connect(ringMod.gain);
+            const input = audioCtx.createGain();
+            input.connect(ringMod); osc.start();
+            return { input, output: ringMod, cleanup: () => { try { osc.stop(); } catch {} input.disconnect(); ringMod.disconnect(); } };
+        }
+        function fxEcho() {
+            const input = audioCtx.createGain();
+            const delay = audioCtx.createDelay(2.0);
+            delay.delayTime.value = 0.18 + intensity * 0.35;
+            const feedback = audioCtx.createGain();
+            feedback.gain.value = 0.25 + intensity * 0.45;
+            const wet = audioCtx.createGain(); wet.gain.value = 0.6;
+            const dry = audioCtx.createGain(); dry.gain.value = 1.0;
+            const out = audioCtx.createGain();
+            input.connect(dry).connect(out);
+            input.connect(delay);
+            delay.connect(feedback).connect(delay);
+            delay.connect(wet).connect(out);
+            return { input, output: out, cleanup: () => [input, delay, feedback, wet, dry, out].forEach(n => n.disconnect()) };
+        }
+        function fxUnderwater() {
+            const input = audioCtx.createGain();
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.value = 600 - intensity * 350; lp.Q.value = 4;
+            const wobble = audioCtx.createOscillator(); wobble.frequency.value = 2;
+            const wobbleGain = audioCtx.createGain(); wobbleGain.gain.value = 100;
+            wobble.connect(wobbleGain).connect(lp.frequency); wobble.start();
+            input.connect(lp);
+            return { input, output: lp, cleanup: () => { try { wobble.stop(); } catch {} [input, lp, wobbleGain].forEach(n => n.disconnect()); } };
+        }
+        function fxRadio() {
+            const input = audioCtx.createGain();
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 1.5 + intensity * 2;
+            const dist = audioCtx.createWaveShaper();
+            dist.curve = makeDistortion(60 + intensity * 80);
+            const out = audioCtx.createGain(); out.gain.value = 1.3;
+            input.connect(bp).connect(dist).connect(out);
+            return { input, output: out, cleanup: () => [input, bp, dist, out].forEach(n => n.disconnect()) };
+        }
+        function fxMegaphone() {
+            const input = audioCtx.createGain();
+            const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 800;
+            const peak = audioCtx.createBiquadFilter(); peak.type = 'peaking'; peak.frequency.value = 2500; peak.gain.value = 12; peak.Q.value = 3;
+            const dist = audioCtx.createWaveShaper(); dist.curve = makeDistortion(80 + intensity * 60);
+            const out = audioCtx.createGain(); out.gain.value = 1.4;
+            input.connect(hp).connect(peak).connect(dist).connect(out);
+            return { input, output: out, cleanup: () => [input, hp, peak, dist, out].forEach(n => n.disconnect()) };
+        }
+        function fxTelephone() {
+            const input = audioCtx.createGain();
+            const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+            const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800;
+            const dist = audioCtx.createWaveShaper(); dist.curve = makeDistortion(20 + intensity * 30);
+            const out = audioCtx.createGain(); out.gain.value = 1.2;
+            input.connect(hp).connect(lp).connect(dist).connect(out);
+            return { input, output: out, cleanup: () => [input, hp, lp, dist, out].forEach(n => n.disconnect()) };
+        }
+        function fxCave() {
+            const input = audioCtx.createGain();
+            const delay1 = audioCtx.createDelay(2); delay1.delayTime.value = 0.07;
+            const delay2 = audioCtx.createDelay(2); delay2.delayTime.value = 0.13 + intensity * 0.1;
+            const feedback = audioCtx.createGain(); feedback.gain.value = 0.5 + intensity * 0.3;
+            const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000;
+            const wet = audioCtx.createGain(); wet.gain.value = 0.55;
+            const dry = audioCtx.createGain(); dry.gain.value = 0.7;
+            const out = audioCtx.createGain();
+            input.connect(dry).connect(out);
+            input.connect(delay1).connect(delay2).connect(feedback).connect(lp).connect(delay1);
+            delay1.connect(wet).connect(out);
+            return { input, output: out, cleanup: () => [input, delay1, delay2, feedback, lp, wet, dry, out].forEach(n => n.disconnect()) };
+        }
+        function fxDemon() {
+            const input = audioCtx.createGain();
+            const osc = audioCtx.createOscillator(); osc.frequency.value = 15 + intensity * 30; osc.type = 'sawtooth';
+            const oscGain = audioCtx.createGain(); oscGain.gain.value = 1;
+            const ringMod = audioCtx.createGain(); ringMod.gain.value = 0;
+            osc.connect(oscGain).connect(ringMod.gain);
+            input.connect(ringMod);
+            const dist = audioCtx.createWaveShaper(); dist.curve = makeDistortion(120 + intensity * 80);
+            const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+            const out = audioCtx.createGain(); out.gain.value = 1.3;
+            ringMod.connect(dist).connect(lp).connect(out);
+            osc.start();
+            return { input, output: out, cleanup: () => { try { osc.stop(); } catch {} [input, ringMod, dist, lp, out].forEach(n => n.disconnect()); } };
+        }
+        function makeDistortion(amount) {
+            const n = 256, curve = new Float32Array(n), k = amount;
+            for (let i = 0; i < n; i++) {
+                const x = (i * 2) / n - 1;
+                curve[i] = ((3 + k) * x * 20 * Math.PI / 180) / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+        function fxWhisper() {
+            const input = audioCtx.createGain();
+            const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 600 + intensity * 400;
+            const comp = audioCtx.createDynamicsCompressor();
+            comp.threshold.value = -40; comp.ratio.value = 8; comp.attack.value = 0.005; comp.release.value = 0.1;
+            const out = audioCtx.createGain(); out.gain.value = 0.6 + intensity * 0.6;
+            const noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+            const nd = noiseBuf.getChannelData(0);
+            for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * 0.05;
+            const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuf; noise.loop = true;
+            const noiseGain = audioCtx.createGain(); noiseGain.gain.value = 0.15 * intensity;
+            const noiseBp = audioCtx.createBiquadFilter(); noiseBp.type = 'bandpass'; noiseBp.frequency.value = 4000; noiseBp.Q.value = 0.6;
+            input.connect(hp).connect(comp).connect(out);
+            noise.connect(noiseBp).connect(noiseGain).connect(out);
+            noise.start();
+            return { input, output: out, cleanup: () => { try { noise.stop(); } catch {} [input, hp, comp, out, noiseGain, noiseBp].forEach(n => n.disconnect()); } };
+        }
+        function fxShout() {
+            const input = audioCtx.createGain();
+            const comp = audioCtx.createDynamicsCompressor();
+            comp.threshold.value = -30; comp.knee.value = 5; comp.ratio.value = 12; comp.attack.value = 0.001; comp.release.value = 0.05;
+            const boost = audioCtx.createGain(); boost.gain.value = 2.5;
+            const presence = audioCtx.createBiquadFilter(); presence.type = 'peaking'; presence.frequency.value = 3500; presence.gain.value = 6 + intensity * 4; presence.Q.value = 1.5;
+            const dist = audioCtx.createWaveShaper(); dist.curve = makeDistortion(40 + intensity * 60);
+            const out = audioCtx.createGain(); out.gain.value = 0.8;
+            input.connect(comp).connect(boost).connect(presence).connect(dist).connect(out);
+            return { input, output: out, cleanup: () => [input, comp, boost, presence, dist, out].forEach(n => n.disconnect()) };
+        }
+        function fxWalkie() {
+            const input = audioCtx.createGain();
+            const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 2.5;
+            const dist = audioCtx.createWaveShaper(); dist.curve = makeDistortion(80 + intensity * 80);
+            const squelch = audioCtx.createGain(); squelch.gain.value = 1;
+            const lfo = audioCtx.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 0.5;
+            const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 0.15;
+            lfo.connect(lfoGain).connect(squelch.gain); lfo.start();
+            const out = audioCtx.createGain(); out.gain.value = 1.2;
+            input.connect(bp).connect(dist).connect(squelch).connect(out);
+            return { input, output: out, cleanup: () => { try { lfo.stop(); } catch {} [input, bp, dist, squelch, lfoGain, out].forEach(n => n.disconnect()); } };
+        }
+        function fxWobble() {
+            const input = audioCtx.createGain();
+            const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 800; lp.Q.value = 8;
+            const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 4 + intensity * 6;
+            const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 600;
+            lfo.connect(lfoGain).connect(lp.frequency); lfo.start();
+            const out = audioCtx.createGain(); out.gain.value = 1.4;
+            input.connect(lp).connect(out);
+            return { input, output: out, cleanup: () => { try { lfo.stop(); } catch {} [input, lp, lfoGain, out].forEach(n => n.disconnect()); } };
+        }
+        function fxStudio() {
+            const input = audioCtx.createGain();
+            const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 90;
+            const lowShelf = audioCtx.createBiquadFilter(); lowShelf.type = 'lowshelf'; lowShelf.frequency.value = 180; lowShelf.gain.value = -3;
+            const presence = audioCtx.createBiquadFilter(); presence.type = 'peaking'; presence.frequency.value = 3200; presence.gain.value = 3 + intensity * 2; presence.Q.value = 1.2;
+            const air = audioCtx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 10000; air.gain.value = 4 + intensity * 2;
+            const comp = audioCtx.createDynamicsCompressor();
+            comp.threshold.value = -22; comp.knee.value = 12; comp.ratio.value = 3.5; comp.attack.value = 0.01; comp.release.value = 0.15;
+            const delay = audioCtx.createDelay(0.3); delay.delayTime.value = 0.03;
+            const wet = audioCtx.createGain(); wet.gain.value = 0.1 + intensity * 0.15;
+            const out = audioCtx.createGain(); out.gain.value = 1.1;
+            input.connect(hp).connect(lowShelf).connect(presence).connect(air).connect(comp).connect(out);
+            comp.connect(delay).connect(wet).connect(out);
+            return { input, output: out, cleanup: () => [input, hp, lowShelf, presence, air, comp, delay, wet, out].forEach(n => n.disconnect()) };
+        }
+        function fxChorus() {
+            const input = audioCtx.createGain();
+            const out = audioCtx.createGain();
+            const dry = audioCtx.createGain(); dry.gain.value = 0.55;
+            input.connect(dry).connect(out);
+            const lfos = []; const delays = []; const gains = [];
+            const cfg = [
+                { base: 0.015, depth: 0.004, rate: 0.6 },
+                { base: 0.022, depth: 0.005, rate: 0.8 },
+                { base: 0.028, depth: 0.006, rate: 1.1 }
+            ];
+            cfg.forEach((c) => {
+                const d = audioCtx.createDelay(0.1); d.delayTime.value = c.base;
+                const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = c.rate;
+                const lfoGain = audioCtx.createGain(); lfoGain.gain.value = c.depth * (0.5 + intensity);
+                lfo.connect(lfoGain).connect(d.delayTime);
+                const g = audioCtx.createGain(); g.gain.value = 0.3;
+                input.connect(d).connect(g).connect(out);
+                lfo.start();
+                lfos.push(lfo); delays.push(d); gains.push(g, lfoGain);
+            });
+            return { input, output: out, cleanup: () => { lfos.forEach(l => { try { l.stop(); } catch {} }); [input, dry, out, ...delays, ...gains].forEach(n => n.disconnect()); } };
+        }
+        function fxWideStereo() {
+            const input = audioCtx.createGain();
+            const splitter = audioCtx.createChannelSplitter(2);
+            const merger = audioCtx.createChannelMerger(2);
+            const leftDelay = audioCtx.createDelay(0.05); leftDelay.delayTime.value = 0;
+            const rightDelay = audioCtx.createDelay(0.05); rightDelay.delayTime.value = 0.018 + intensity * 0.012;
+            const leftGain = audioCtx.createGain(); const rightGain = audioCtx.createGain();
+            input.connect(splitter);
+            splitter.connect(leftDelay, 0).connect(leftGain).connect(merger, 0, 0);
+            splitter.connect(rightDelay, 0).connect(rightGain).connect(merger, 0, 1);
+            const out = audioCtx.createGain();
+            merger.connect(out);
+            return { input, output: out, cleanup: () => [input, splitter, merger, leftDelay, rightDelay, leftGain, rightGain, out].forEach(n => n.disconnect()) };
+        }
+        function fxPhaser() {
+            const input = audioCtx.createGain();
+            const stages = []; let prev = input;
+            for (let i = 0; i < 4; i++) {
+                const ap = audioCtx.createBiquadFilter();
+                ap.type = 'allpass'; ap.frequency.value = 400 + i * 300; ap.Q.value = 0.7;
+                prev.connect(ap); stages.push(ap); prev = ap;
+            }
+            const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.4 + intensity * 1.2;
+            const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 600;
+            stages.forEach((ap) => lfo.connect(lfoGain).connect(ap.frequency));
+            const wet = audioCtx.createGain(); wet.gain.value = 0.55 + intensity * 0.25;
+            const dry = audioCtx.createGain(); dry.gain.value = 0.55;
+            const out = audioCtx.createGain();
+            input.connect(dry).connect(out);
+            prev.connect(wet).connect(out);
+            lfo.start();
+            return { input, output: out, cleanup: () => { try { lfo.stop(); } catch {} [input, dry, wet, out, lfoGain, ...stages].forEach(n => n.disconnect()); } };
+        }
+
+        // Pitch-shift effects via AudioWorklet (loaded lazily on each context)
+        let pitchWorkletReady = false;
+        async function loadPitchWorklet(ctx) {
+            try { await ctx.audioWorklet.addModule('pitch-shift-processor.js'); pitchWorkletReady = true; }
+            catch (e) { console.warn('Pitch worklet load failed:', e); pitchWorkletReady = false; }
+        }
+        function fxPitch(ratio) {
+            try {
+                const input = audioCtx.createGain();
+                const shifter = new AudioWorkletNode(audioCtx, 'pitch-shift');
+                shifter.parameters.get('pitchRatio').value = ratio;
+                const out = audioCtx.createGain();
+                input.connect(shifter).connect(out);
+                return { input, output: out, cleanup: () => { shifter.disconnect(); input.disconnect(); out.disconnect(); } };
+            } catch (e) {
+                console.warn('Pitch shift unavailable, falling back to clean:', e.message);
+                return fxClean();
+            }
+        }
+        function fxDeep()   { return fxPitch(0.65 - intensity * 0.15); }
+        function fxHelium() { return fxPitch(1.35 + intensity * 0.35); }
+
+        const FX = {
+            none: fxClean, robot: fxRobot, echo: fxEcho, underwater: fxUnderwater,
+            radio: fxRadio, megaphone: fxMegaphone, telephone: fxTelephone,
+            cave: fxCave, demon: fxDemon,
+            whisper: fxWhisper, shout: fxShout, walkie: fxWalkie, wobble: fxWobble,
+            deep: fxDeep, helium: fxHelium,
+            studio: fxStudio, chorus: fxChorus, widestereo: fxWideStereo, phaser: fxPhaser
+        };
+
+        function rebuildChain() {
+            if (!audioCtx) return;
+            try { if (currentChain) currentChain.cleanup(); } catch {}
+            try { sourceNode.disconnect(); } catch {}
+            try { outputGain.disconnect(); } catch {}
+            try { monitorGain.disconnect(); } catch {}
+            sourceNode.connect(analyser);
+
+            currentChain = (FX[activeFx] || fxClean)();
+            sourceNode.connect(currentChain.input);
+            currentChain.output.connect(outputGain);
+            // Recording always flows from outputGain
+            outputGain.connect(recStream);
+            // Live preview flows through monitorGain (mute-able) to chosen output device
+            outputGain.connect(monitorGain).connect(outputElSource);
+        }
+
+        document.querySelectorAll('.fx-btn').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('.fx-btn').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                activeFx = b.dataset.fx;
+                if (audioCtx) {
+                    // Live mode: switch the active chain
+                    rebuildChain();
+                } else {
+                    // Mic off: play a synthesized "Hello" preview through this effect
+                    playPreview(activeFx);
+                }
+            });
+        });
+
+        // === PREVIEW SAMPLES ===
+        // A registry of audio buffers usable as the preview "voice".
+        // [0] is always the synthesized "Hello". Uploaded files append.
+        let previewCtx = null;
+        let previewSamples = [];   // [{ name, buffer, builtin }]
+        let selectedSampleIdx = 0;
+        let previewBusy = false;
+
+        async function ensurePreview() {
+            if (!previewCtx) {
+                previewCtx = new AudioContext();
+                await loadPitchWorklet(previewCtx);
+            }
+            if (previewSamples.length === 0) {
+                const synthHello = await renderHello(previewCtx.sampleRate);
+                previewSamples.push({ name: 'Synth "Hello" (default)', buffer: synthHello, builtin: true });
+                refreshSampleDropdown();
+            }
+        }
+
+        function refreshSampleDropdown() {
+            const sel = $('sampleSelect');
+            sel.innerHTML = previewSamples.map((s, i) => `<option value="${i}">${escapeHtml(s.name)}</option>`).join('');
+            sel.value = String(selectedSampleIdx);
+            const cur = previewSamples[selectedSampleIdx];
+            $('sampleDelBtn').style.display = cur && !cur.builtin ? 'inline-block' : 'none';
+        }
+
+        $('sampleSelect').addEventListener('change', (e) => {
+            selectedSampleIdx = parseInt(e.target.value, 10) || 0;
+            const cur = previewSamples[selectedSampleIdx];
+            $('sampleDelBtn').style.display = cur && !cur.builtin ? 'inline-block' : 'none';
+        });
+
+        $('sampleFile').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                await ensurePreview();
+                const arr = await file.arrayBuffer();
+                const buf = await previewCtx.decodeAudioData(arr);
+                // Cap excessively long samples to 8s so previews don't run forever
+                const safeBuf = buf.duration > 8 ? trimBuffer(buf, 8) : buf;
+                previewSamples.push({ name: file.name.replace(/\.[^.]+$/, ''), buffer: safeBuf, builtin: false });
+                selectedSampleIdx = previewSamples.length - 1;
+                refreshSampleDropdown();
+                setStatus(`Uploaded ${file.name} (${safeBuf.duration.toFixed(2)}s)`);
+            } catch (err) {
+                setStatus('Could not decode audio: ' + (err.message || err.name));
+            } finally {
+                e.target.value = ''; // allow re-uploading same file
+            }
+        });
+
+        function trimBuffer(src, maxSeconds) {
+            const ctx = previewCtx;
+            const n = Math.min(src.length, Math.floor(maxSeconds * src.sampleRate));
+            const out = ctx.createBuffer(src.numberOfChannels, n, src.sampleRate);
+            for (let c = 0; c < src.numberOfChannels; c++) {
+                const inData = src.getChannelData(c);
+                const outData = out.getChannelData(c);
+                for (let i = 0; i < n; i++) outData[i] = inData[i];
+            }
+            return out;
+        }
+
+        function deleteSelectedSample() {
+            const cur = previewSamples[selectedSampleIdx];
+            if (!cur || cur.builtin) return;
+            previewSamples.splice(selectedSampleIdx, 1);
+            selectedSampleIdx = 0;
+            refreshSampleDropdown();
+        }
+
+        function playSelectedSample() {
+            playPreview(activeFx);
+        }
+
+        async function renderHello(sampleRate) {
+            const duration = 0.55; // total seconds
+            const offline = new OfflineAudioContext(1, Math.ceil(sampleRate * duration), sampleRate);
+            const now = 0;
+
+            // Sawtooth as a glottal source (approx vocal cords)
+            const osc = offline.createOscillator();
+            osc.type = 'sawtooth';
+            // Pitch: ~130Hz held during /he/, drop to ~95Hz across /loʊ/
+            osc.frequency.setValueAtTime(135, now);
+            osc.frequency.setValueAtTime(132, now + 0.18);
+            osc.frequency.linearRampToValueAtTime(125, now + 0.30);
+            osc.frequency.linearRampToValueAtTime(95,  now + 0.50);
+
+            // Amplitude envelope (ADSR-ish) shaped to roughly resemble "Hel-lo"
+            const env = offline.createGain();
+            env.gain.setValueAtTime(0.0, now);
+            env.gain.linearRampToValueAtTime(0.5,  now + 0.04); // h-attack
+            env.gain.linearRampToValueAtTime(0.85, now + 0.10); // /e/ peak
+            env.gain.linearRampToValueAtTime(0.5,  now + 0.22); // /l/ dip
+            env.gain.linearRampToValueAtTime(0.85, now + 0.30); // /o/ peak
+            env.gain.linearRampToValueAtTime(0.0,  now + 0.52); // fadeout
+
+            // Three peaking filters approximate vowel formants. Frequencies move from /e/ to /o/.
+            const f1 = offline.createBiquadFilter(); f1.type = 'peaking'; f1.Q.value = 5; f1.gain.value = 16;
+            const f2 = offline.createBiquadFilter(); f2.type = 'peaking'; f2.Q.value = 5; f2.gain.value = 14;
+            const f3 = offline.createBiquadFilter(); f3.type = 'peaking'; f3.Q.value = 4; f3.gain.value = 10;
+            // /e/ (start) → /o/ (end)
+            f1.frequency.setValueAtTime(530, now);
+            f1.frequency.linearRampToValueAtTime(580, now + 0.50);
+            f2.frequency.setValueAtTime(1840, now);
+            f2.frequency.linearRampToValueAtTime(840,  now + 0.50);
+            f3.frequency.setValueAtTime(2490, now);
+            f3.frequency.linearRampToValueAtTime(2410, now + 0.50);
+
+            // Low-pass to remove harshness
+            const lp = offline.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.value = 4500; lp.Q.value = 0.7;
+
+            osc.connect(f1).connect(f2).connect(f3).connect(lp).connect(env).connect(offline.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+
+            return await offline.startRendering();
+        }
+
+        async function playPreview(fxName) {
+            if (previewBusy) return;
+            previewBusy = true;
+            try {
+                await ensurePreview();
+                if (previewCtx.state === 'suspended') await previewCtx.resume();
+
+                const sample = previewSamples[selectedSampleIdx] || previewSamples[0];
+                if (!sample || !sample.buffer) { previewBusy = false; return; }
+
+                const src = previewCtx.createBufferSource();
+                src.buffer = sample.buffer;
+
+                // Build the effect chain on the preview context
+                const prevCtx = audioCtx;
+                audioCtx = previewCtx; // temporarily swap so fx builders use previewCtx
+                const chain = (FX[fxName] || fxClean)();
+                audioCtx = prevCtx;
+
+                // Volume control on preview output
+                const previewGain = previewCtx.createGain();
+                previewGain.gain.value = muted ? 0 : outputVol;
+
+                src.connect(chain.input);
+                chain.output.connect(previewGain).connect(previewCtx.destination);
+
+                src.start();
+                // Cleanup after the sample ends + any reverb/echo tail
+                const tail = (fxName === 'echo' || fxName === 'cave') ? 1.4 : 0.4;
+                setTimeout(() => { try { chain.cleanup(); previewGain.disconnect(); } catch {} }, (sample.buffer.duration + tail) * 1000);
+            } catch (e) {
+                setStatus('Preview failed: ' + e.message);
+            } finally {
+                setTimeout(() => { previewBusy = false; }, 200);
+            }
+        }
+
+        // Populate the synthesized default sample at startup so the dropdown isn't empty
+        ensurePreview();
+
+        $('intensity').addEventListener('input', (e) => {
+            intensity = e.target.value / 100;
+            $('intensityVal').textContent = e.target.value + '%';
+            if (audioCtx && activeFx !== 'none') rebuildChain();
+        });
+        $('output').addEventListener('input', (e) => {
+            outputVol = e.target.value / 100;
+            $('outputVal').textContent = e.target.value + '%';
+            // outputGain drives both monitor AND recording, so keep it at full volume
+            if (outputGain) outputGain.gain.value = outputVol;
+        });
+        $('muteSelf').addEventListener('change', (e) => {
+            muted = e.target.checked;
+            // monitorGain only affects live preview, not recording
+            if (monitorGain) monitorGain.gain.value = muted ? 0 : 1;
+        });
+
+        // === RECORDING (PCM tap → lamejs → MP3) ===
+        // Taps the post-FX audio (outputGain) with a ScriptProcessorNode, accumulates
+        // Float32 PCM samples, then encodes to MP3 on stop. Result is a real .mp3 file.
+        let recPcmChunks = [];      // Float32Array[]
+        let recScriptNode = null;
+        let recSilentSink = null;
+        let recActive = false;
+        let recSampleRate = 44100;
+
+        function floatTo16(samples) {
+            const out = new Int16Array(samples.length);
+            for (let i = 0; i < samples.length; i++) {
+                const s = Math.max(-1, Math.min(1, samples[i]));
+                out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            }
+            return out;
+        }
+
+        function encodeMp3(chunks, sampleRate) {
+            if (typeof lamejs === 'undefined' || !lamejs.Mp3Encoder) {
+                throw new Error('lamejs not loaded');
+            }
+            const kbps = 128;
+            const enc = new lamejs.Mp3Encoder(1, sampleRate, kbps);
+            const out = [];
+            const blockSize = 1152;
+            for (const chunk of chunks) {
+                const i16 = floatTo16(chunk);
+                for (let off = 0; off < i16.length; off += blockSize) {
+                    const slice = i16.subarray(off, Math.min(off + blockSize, i16.length));
+                    const buf = enc.encodeBuffer(slice);
+                    if (buf.length > 0) out.push(new Uint8Array(buf));
+                }
+            }
+            const tail = enc.flush();
+            if (tail.length > 0) out.push(new Uint8Array(tail));
+            return new Blob(out, { type: 'audio/mpeg' });
+        }
+
+        function startRecTap() {
+            if (recScriptNode) return;
+            recSampleRate = audioCtx.sampleRate;
+            recPcmChunks = [];
+            recActive = true;
+            // ScriptProcessor is deprecated but universally supported; for BETA it's fine.
+            recScriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+            recScriptNode.onaudioprocess = (e) => {
+                if (!recActive) return;
+                const inData = e.inputBuffer.getChannelData(0);
+                recPcmChunks.push(new Float32Array(inData));
+                // Output silence (we only need the tap; audio still plays via monitorGain path)
+                e.outputBuffer.getChannelData(0).fill(0);
+            };
+            recSilentSink = audioCtx.createGain();
+            recSilentSink.gain.value = 0;
+            outputGain.connect(recScriptNode);
+            recScriptNode.connect(recSilentSink).connect(audioCtx.destination);
+        }
+
+        function stopRecTap() {
+            recActive = false;
+            if (recScriptNode) {
+                try { recScriptNode.disconnect(); } catch {}
+                try { outputGain.disconnect(recScriptNode); } catch {}
+                recScriptNode.onaudioprocess = null;
+            }
+            if (recSilentSink) { try { recSilentSink.disconnect(); } catch {} }
+            recScriptNode = null;
+            recSilentSink = null;
+        }
+
+        $('recBtn').addEventListener('click', () => {
+            if (!audioCtx) return;
+            if (recActive) {
+                // Stop recording
+                stopRecTap();
+                clearInterval(recTimer);
+                $('recBtn').textContent = '● Record';
+                $('recBtn').classList.remove('recording');
+                try {
+                    const blob = encodeMp3(recPcmChunks, recSampleRate);
+                    const url = URL.createObjectURL(blob);
+                    const fxLabel = activeFx === 'none' ? 'clean' : activeFx;
+                    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                    const name = `voice-${fxLabel}-${ts}.mp3`;
+                    recordings.push({ name, url });
+                    renderRecList();
+                    $('recInfo').textContent = `Saved ${name}`;
+                } catch (err) {
+                    $('recInfo').textContent = 'MP3 encode failed: ' + err.message;
+                }
+                recPcmChunks = [];
+                return;
+            }
+            // Start recording
+            startRecTap();
+            recStartTime = Date.now();
+            $('recBtn').textContent = '■ Stop';
+            $('recBtn').classList.add('recording');
+            recTimer = setInterval(() => {
+                const s = ((Date.now() - recStartTime) / 1000).toFixed(1);
+                $('recInfo').textContent = `Recording... ${s}s`;
+            }, 100);
+        });
+        function renderRecList() {
+            $('recList').innerHTML = recordings.slice().reverse().map((r, i) => {
+                const idx = recordings.length - 1 - i;
+                return `<div class="rec-item">
+                    <span class="rec-name">${escapeHtml(r.name)}</span>
+                    <audio src="${r.url}" controls style="height:30px;"></audio>
+                    <div class="rec-actions">
+                        <a href="${r.url}" download="${escapeHtml(r.name)}">Download</a>
+                        <button onclick="deleteRec(${idx})">Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+        function deleteRec(idx) {
+            const r = recordings[idx];
+            if (r) URL.revokeObjectURL(r.url);
+            recordings.splice(idx, 1);
+            renderRecList();
+        }
+
+        // === METER ===
+        function startMeter() {
+            const buf = new Uint8Array(analyser.fftSize);
+            const tick = () => {
+                analyser.getByteTimeDomainData(buf);
+                let peak = 0;
+                for (let i = 0; i < buf.length; i++) {
+                    const v = Math.abs(buf[i] - 128) / 128;
+                    if (v > peak) peak = v;
+                }
+                $('meterFill').style.width = Math.min(100, peak * 200).toFixed(0) + '%';
+                meterRAF = requestAnimationFrame(tick);
+            };
+            tick();
+        }
+        function stopMeter() {
+            if (meterRAF) cancelAnimationFrame(meterRAF);
+            meterRAF = null;
+            $('meterFill').style.width = '0%';
+        }
+
+        window.addEventListener('beforeunload', () => { if (audioCtx) stopMic(); });
+    </script>
+</body>
+</html>

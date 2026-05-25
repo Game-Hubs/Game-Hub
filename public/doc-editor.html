@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Document Editor - Game - Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+    <style>
+        .admin-container { max-width: 900px; margin: 0 auto; padding: 6rem 2rem 2rem; }
+        .admin-form { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+        .admin-form h3 { color: #fff; font-family: 'Orbitron', sans-serif; margin-bottom: 1rem; font-size: 1rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; color: #888; font-size: 0.85rem; margin-bottom: 0.3rem; }
+        .form-group input {
+            width: 100%; padding: 0.6rem 1rem; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff;
+            font-size: 0.9rem; font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box;
+        }
+        .form-group input:focus { border-color: rgba(108,92,231,0.5); }
+        .doc-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
+        .doc-item-info h4 { color: #fff; margin-bottom: 0.2rem; }
+        .doc-item-info p { color: #666; font-size: 0.85rem; }
+        .btn-delete { background: rgba(231,76,60,0.15); color: #e74c3c; border: 1px solid rgba(231,76,60,0.3); padding: 0.4rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: all 0.3s; }
+        .btn-delete:hover { background: rgba(231,76,60,0.3); }
+        .btn-edit { background: rgba(108,92,231,0.15); color: #a29bfe; border: 1px solid rgba(108,92,231,0.3); padding: 0.4rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: all 0.3s; margin-right: 0.5rem; }
+        .btn-edit:hover { background: rgba(108,92,231,0.3); }
+        .admin-msg { text-align: center; padding: 2rem; color: #888; }
+        .admin-msg a { color: #6c5ce7; }
+        .status-msg { padding: 0.8rem; border-radius: 8px; margin-bottom: 1rem; text-align: center; font-size: 0.9rem; display: none; }
+        .status-msg.success { display: block; background: rgba(0,184,148,0.1); color: #00b894; }
+        .status-msg.error { display: block; background: rgba(231,76,60,0.1); color: #e74c3c; }
+        .btn-row { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+        /* Quill editor dark theme overrides */
+        .ql-toolbar.ql-snow { border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); border-radius: 8px 8px 0 0; }
+        .ql-container.ql-snow { border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); border-radius: 0 0 8px 8px; min-height: 300px; }
+        .ql-editor { color: #ddd; font-family: 'Inter', sans-serif; font-size: 0.95rem; line-height: 1.7; min-height: 300px; }
+        .ql-editor.ql-blank::before { color: #555; font-style: italic; }
+        .ql-snow .ql-stroke { stroke: #888; }
+        .ql-snow .ql-fill { fill: #888; }
+        .ql-snow .ql-picker-label { color: #888; }
+        .ql-snow .ql-picker-options { background: #1a1a2e; border-color: rgba(255,255,255,0.1); }
+        .ql-snow .ql-picker-item { color: #aaa; }
+        .ql-snow .ql-picker-item:hover { color: #fff; }
+        .ql-snow .ql-active .ql-stroke { stroke: #6c5ce7; }
+        .ql-snow .ql-active .ql-fill { fill: #6c5ce7; }
+        .ql-snow .ql-active { color: #6c5ce7; }
+        .ql-editor h1, .ql-editor h2, .ql-editor h3 { color: #fff; font-family: 'Orbitron', sans-serif; }
+        .ql-editor a { color: #00cec9; }
+        .ql-editor blockquote { border-left: 3px solid #6c5ce7; color: #a29bfe; }
+        .ql-editor pre.ql-syntax { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; color: #00cec9; }
+        .ql-editor img { max-width: 100%; border-radius: 8px; }
+        .ql-editor iframe { max-width: 100%; border-radius: 8px; }
+        .ql-snow button:hover .ql-stroke { stroke: #6c5ce7; }
+        .ql-snow button:hover .ql-fill { fill: #6c5ce7; }
+        .ql-tooltip { background: #1a1a2e; border-color: rgba(255,255,255,0.1); color: #ddd; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .ql-tooltip input[type=text] { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); color: #fff; }
+        .ql-tooltip a.ql-action, .ql-tooltip a.ql-remove { color: #6c5ce7; }
+
+        /* Light theme overrides */
+        [data-theme="light"] .admin-form { background: #fff; border-color: rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .admin-form h3 { color: #1a1a2e; }
+        [data-theme="light"] .form-group label { color: #666; }
+        [data-theme="light"] .form-group input { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+        [data-theme="light"] .form-group input:focus { border-color: rgba(108,92,231,0.5); }
+        [data-theme="light"] .doc-item { background: #fff; border-color: rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .doc-item-info h4 { color: #1a1a2e; }
+        [data-theme="light"] .doc-item-info p { color: #777; }
+        [data-theme="light"] .admin-msg { color: #666; }
+        [data-theme="light"] .ql-toolbar.ql-snow { border-color: rgba(0,0,0,0.12); background: #f8f8fa; }
+        [data-theme="light"] .ql-container.ql-snow { border-color: rgba(0,0,0,0.12); background: #fff; }
+        [data-theme="light"] .ql-editor { color: #1a1a2e; }
+        [data-theme="light"] .ql-editor.ql-blank::before { color: #999; }
+        [data-theme="light"] .ql-snow .ql-stroke { stroke: #666; }
+        [data-theme="light"] .ql-snow .ql-fill { fill: #666; }
+        [data-theme="light"] .ql-snow .ql-picker-label { color: #666; }
+        [data-theme="light"] .ql-snow .ql-picker-options { background: #fff; border-color: rgba(0,0,0,0.12); }
+        [data-theme="light"] .ql-snow .ql-picker-item { color: #555; }
+        [data-theme="light"] .ql-snow .ql-picker-item:hover { color: #1a1a2e; }
+        [data-theme="light"] .ql-editor h1,
+        [data-theme="light"] .ql-editor h2,
+        [data-theme="light"] .ql-editor h3 { color: #1a1a2e; }
+        [data-theme="light"] .ql-editor blockquote { color: #6c5ce7; }
+        [data-theme="light"] .ql-editor pre.ql-syntax { background: #1e1e2e; border-color: rgba(0,0,0,0.1); color: #00cec9; }
+        [data-theme="light"] .ql-tooltip { background: #fff; border-color: rgba(0,0,0,0.12); color: #1a1a2e; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        [data-theme="light"] .ql-tooltip input[type=text] { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+        [data-theme="light"] .ql-snow button:hover .ql-stroke { stroke: #6c5ce7; }
+        [data-theme="light"] .ql-snow button:hover .ql-fill { fill: #6c5ce7; }
+    </style>
+    <meta property="og:title" content="Document Editor - Game - Hub">
+    <meta property="og:description" content="Free Roblox game development tools, AI coding assistant, real template kits, tutorials, and community.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/doc-editor.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Document Editor - Game - Hub">
+    <meta name="twitter:description" content="Free Roblox game development tools, AI coding assistant, real template kits, tutorials, and community.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <h2 class="section-title">Document Editor</h2>
+
+        <div id="adminContent" style="display:none">
+            <div id="statusMsg" class="status-msg"></div>
+
+            <div class="admin-form">
+                <h3 id="formTitle">Create New Document</h3>
+                <div class="form-group">
+                    <label>Document Title</label>
+                    <input type="text" id="docTitle" placeholder="e.g. Getting Started Guide">
+                </div>
+                <div class="form-group">
+                    <label>Content</label>
+                    <div id="editor"></div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-tool" onclick="saveDoc()">Save Document</button>
+                    <button class="btn btn-tool" id="btnCancel" onclick="cancelEdit()" style="display:none; background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.1);">Cancel</button>
+                    <div style="margin-left:auto; display:flex; gap:0.5rem;">
+                        <button class="btn btn-tool" onclick="downloadAs('html')" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);" title="Download as HTML">&#8595; HTML</button>
+                        <button class="btn btn-tool" onclick="downloadAs('md')" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);" title="Download as Markdown">&#8595; MD</button>
+                        <button class="btn btn-tool" onclick="downloadAs('txt')" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);" title="Download as plain text">&#8595; TXT</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="color:#fff; font-family:'Orbitron',sans-serif; margin-bottom:1rem; font-size:1rem;">Existing Documents</h3>
+            <div id="docsList"></div>
+        </div>
+
+        <div id="notAdmin" class="admin-msg" style="display:none">
+            <p>You don't have admin access.</p>
+            <p><a href="/">Back to home</a></p>
+        </div>
+
+        <div id="notLoggedIn" class="admin-msg">
+            <p>You need to <a href="/auth/login">log in</a> first.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script>
+        let quill;
+        let editingId = null;
+
+        function initEditor() {
+            quill = new Quill('#editor', {
+                theme: 'snow',
+                placeholder: 'Write your document here...',
+                modules: {
+                    toolbar: {
+                        container: [
+                            [{ 'header': [1, 2, 3, false] }],
+                            ['bold', 'italic', 'underline', 'strike'],
+                            [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                            ['blockquote', 'code-block'],
+                            ['link', 'image', 'video'],
+                            ['clean']
+                        ],
+                        handlers: {
+                            'image': function() {
+                                const url = prompt('Enter image URL:');
+                                if (url) {
+                                    const range = this.quill.getSelection(true);
+                                    this.quill.insertEmbed(range.index, 'image', url);
+                                }
+                            },
+                            'video': function() {
+                                let url = prompt('Enter YouTube or video URL:');
+                                if (!url) return;
+                                const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([a-zA-Z0-9_-]+)/);
+                                if (ytMatch) {
+                                    url = 'https://www.youtube.com/embed/' + ytMatch[1];
+                                }
+                                const range = this.quill.getSelection(true);
+                                this.quill.insertEmbed(range.index, 'video', url);
+                            },
+                        }
+                    }
+                }
+            });
+        }
+
+        async function checkAdmin() {
+            try {
+                const res = await fetch('/auth/me');
+                if (!res.ok) return;
+                document.getElementById('notLoggedIn').style.display = 'none';
+
+                const adminRes = await fetch('/api/admin-check');
+                if (!adminRes.ok) {
+                    document.getElementById('notAdmin').style.display = 'block';
+                    return;
+                }
+
+                document.getElementById('adminContent').style.display = 'block';
+                initEditor();
+                loadDocs();
+                loadTemplate();
+            } catch {
+                // Not logged in
+            }
+        }
+
+        async function loadDocs() {
+            try {
+                const res = await fetch('/api/docs');
+                if (res.ok) {
+                    const docs = await res.json();
+                    renderDocs(docs);
+                }
+            } catch {}
+        }
+
+        function renderDocs(docs) {
+            const list = document.getElementById('docsList');
+            if (docs.length === 0) {
+                list.innerHTML = '<p style="color:#555; text-align:center;">No documents yet</p>';
+                return;
+            }
+            docs.sort((a, b) => b.updatedAt - a.updatedAt);
+            list.innerHTML = docs.map(d => `
+                <div class="doc-item">
+                    <div class="doc-item-info">
+                        <h4>${escapeHtml(d.title)}</h4>
+                        <p>Updated: ${new Date(d.updatedAt).toLocaleString()}</p>
+                    </div>
+                    <div>
+                        <button class="btn-edit" onclick="editDoc('${d.id}')">Edit</button>
+                        <button class="btn-delete" onclick="deleteDoc('${d.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById('statusMsg');
+            el.textContent = msg;
+            el.className = 'status-msg ' + type;
+            setTimeout(() => { el.className = 'status-msg'; }, 3000);
+        }
+
+        async function saveDoc() {
+            const title = document.getElementById('docTitle').value.trim();
+            const content = quill.root.innerHTML;
+
+            if (!title) {
+                showStatus('Title is required', 'error');
+                return;
+            }
+            if (!quill.getText().trim()) {
+                showStatus('Content is required', 'error');
+                return;
+            }
+
+            const payload = { title, content };
+            if (editingId) payload.id = editingId;
+
+            try {
+                const res = await fetch('/api/docs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showStatus(editingId ? 'Document updated!' : 'Document created!', 'success');
+                    renderDocs(data.docs);
+                    cancelEdit();
+                } else {
+                    showStatus(data.error || 'Failed to save', 'error');
+                }
+            } catch {
+                showStatus('Failed to save document', 'error');
+            }
+        }
+
+        async function editDoc(id) {
+            try {
+                const res = await fetch('/api/docs');
+                const docs = await res.json();
+                const doc = docs.find(d => d.id === id);
+                if (!doc) return;
+
+                editingId = id;
+                document.getElementById('docTitle').value = doc.title;
+                const delta = quill.clipboard.convert({ html: doc.content || '' });
+                quill.setContents(delta);
+                document.getElementById('formTitle').textContent = 'Edit Document';
+                document.getElementById('btnCancel').style.display = 'inline-block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch {}
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('docTitle').value = '';
+            quill.setContents([]);
+            document.getElementById('formTitle').textContent = 'Create New Document';
+            document.getElementById('btnCancel').style.display = 'none';
+        }
+
+        async function deleteDoc(id) {
+            if (!confirm('Delete this document?')) return;
+            try {
+                const res = await fetch('/api/docs', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showStatus('Document deleted', 'success');
+                    renderDocs(data.docs);
+                    if (editingId === id) cancelEdit();
+                }
+            } catch {
+                showStatus('Failed to delete document', 'error');
+            }
+        }
+
+        function downloadAs(format) {
+            const title = document.getElementById('docTitle').value.trim() || 'document';
+            const filename = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
+            const html = quill.root.innerHTML;
+            const text = quill.getText();
+
+            if (!text.trim()) { showStatus('Nothing to download', 'error'); return; }
+
+            if (format === 'html') {
+                const fullHtml = `<!DOCTYPE html>\n<html><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem;color:#222;line-height:1.7}h1,h2,h3{margin-top:1.5rem}pre{background:#f4f4f4;padding:1rem;border-radius:6px;overflow-x:auto}code{background:#f4f4f4;padding:0.15rem 0.4rem;border-radius:3px}blockquote{border-left:3px solid #6c5ce7;padding-left:1rem;color:#555;margin:1rem 0}a{color:#6c5ce7}</style></head><body><h1>${escapeHtml(title)}</h1>${html}</body></html>`;
+                downloadFile(filename + '.html', fullHtml, 'text/html');
+            } else if (format === 'md') {
+                const md = htmlToMarkdown(html);
+                downloadFile(filename + '.md', '# ' + title + '\n\n' + md, 'text/markdown');
+            } else {
+                downloadFile(filename + '.txt', title + '\n' + '='.repeat(title.length) + '\n\n' + text, 'text/plain');
+            }
+        }
+
+        function downloadFile(name, content, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = name; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function htmlToMarkdown(html) {
+            let md = html;
+            // Headings
+            md = md.replace(/<h1[^>]*>(.*?)<\/h1>/gi, '# $1\n\n');
+            md = md.replace(/<h2[^>]*>(.*?)<\/h2>/gi, '## $1\n\n');
+            md = md.replace(/<h3[^>]*>(.*?)<\/h3>/gi, '### $1\n\n');
+            // Bold / italic
+            md = md.replace(/<strong>(.*?)<\/strong>/gi, '**$1**');
+            md = md.replace(/<em>(.*?)<\/em>/gi, '*$1*');
+            md = md.replace(/<u>(.*?)<\/u>/gi, '$1');
+            md = md.replace(/<s>(.*?)<\/s>/gi, '~~$1~~');
+            // Code blocks
+            md = md.replace(/<pre[^>]*>(.*?)<\/pre>/gis, (_, code) => {
+                const clean = code.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+                return '\n```\n' + clean.trim() + '\n```\n\n';
+            });
+            md = md.replace(/<code>(.*?)<\/code>/gi, '`$1`');
+            // Links
+            md = md.replace(/<a[^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gi, '[$2]($1)');
+            // Images
+            md = md.replace(/<img[^>]*src="([^"]*)"[^>]*>/gi, '![]($1)');
+            // Lists
+            md = md.replace(/<ul>([\s\S]*?)<\/ul>/gi, (_, items) => {
+                return items.replace(/<li>(.*?)<\/li>/gi, '- $1\n') + '\n';
+            });
+            md = md.replace(/<ol>([\s\S]*?)<\/ol>/gi, (_, items) => {
+                let i = 0;
+                return items.replace(/<li>(.*?)<\/li>/gi, () => { i++; return i + '. $1\n'; }) + '\n';
+            });
+            // Blockquote
+            md = md.replace(/<blockquote>(.*?)<\/blockquote>/gi, '> $1\n\n');
+            // Paragraphs and breaks
+            md = md.replace(/<p>(.*?)<\/p>/gi, '$1\n\n');
+            md = md.replace(/<br\s*\/?>/gi, '\n');
+            // Strip remaining tags
+            md = md.replace(/<[^>]+>/g, '');
+            // Decode entities
+            md = md.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+            // Clean up whitespace
+            md = md.replace(/\n{3,}/g, '\n\n').trim();
+            return md;
+        }
+
+        function loadTemplate() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('template') === '1') {
+                try {
+                    const data = JSON.parse(sessionStorage.getItem('doc-template'));
+                    if (data) {
+                        document.getElementById('docTitle').value = data.title || '';
+                        const delta = quill.clipboard.convert({ html: data.content || '' });
+                        quill.setContents(delta);
+                        sessionStorage.removeItem('doc-template');
+                        history.replaceState(null, '', '/doc-editor.html');
+                    }
+                } catch {}
+            }
+        }
+
+        checkAdmin();
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

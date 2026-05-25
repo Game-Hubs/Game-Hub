@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free online Roblox Luau code playground. Write, run and experiment with Lua code right in your browser before pasting into Studio.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Luau Code Playground — Try Lua in Your Browser | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .playground-container { max-width: 1400px; margin: 0 auto; padding: 5rem 2rem 2rem; position: relative; z-index: 1; }
+        .playground-subtitle { color: #888; font-size: 1rem; margin-bottom: 2rem; text-align: center; }
+
+        /* Editor Layout */
+        .editor-layout { display: flex; gap: 0; margin-bottom: 2.5rem; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); background: #0d0d18; min-height: 480px; }
+        .editor-pane { flex: 7; display: flex; flex-direction: column; min-width: 0; }
+        .output-pane { flex: 3; display: flex; flex-direction: column; border-left: 1px solid rgba(255,255,255,0.06); min-width: 0; }
+
+        /* Editor Header Bar */
+        .editor-header { display: flex; align-items: center; padding: 0.6rem 1rem; background: #16162a; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 0.6rem; flex-shrink: 0; }
+        .editor-dots { display: flex; gap: 6px; }
+        .editor-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .editor-dot.red { background: #ff5f57; }
+        .editor-dot.yellow { background: #febc2e; }
+        .editor-dot.green { background: #28c840; }
+        .editor-filename { color: #888; font-size: 0.8rem; font-family: 'Inter', sans-serif; margin-left: 0.5rem; }
+
+        /* Editor Body */
+        .editor-body { display: flex; flex: 1; overflow: auto; }
+        .line-numbers { padding: 1rem 0; background: #0e0e1c; color: #444; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.65; text-align: right; user-select: none; min-width: 48px; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.04); }
+        .line-numbers span { display: block; padding: 0 0.8rem 0 0.5rem; }
+        .code-textarea { flex: 1; background: #12121f; color: #e0e0e0; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.65; border: none; outline: none; resize: none; padding: 1rem; min-width: 0; white-space: pre; overflow-wrap: normal; overflow-x: auto; tab-size: 4; }
+        .code-textarea::placeholder { color: #3a3a5a; }
+
+        /* Output Panel */
+        .output-header { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 1rem; background: #16162a; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+        .output-header-title { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: #a29bfe; }
+        .output-body { flex: 1; overflow: auto; padding: 1rem; background: #0a0a14; }
+        .output-body pre { margin: 0; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.6; color: #c8c8d0; white-space: pre-wrap; word-break: break-word; }
+        .output-body .output-success { color: #28c840; }
+        .output-body .output-info { color: #00cec9; }
+        .output-body .output-warn { color: #febc2e; }
+        .output-body .output-error { color: #ff5f57; }
+
+        /* Action Buttons */
+        .editor-actions { display: flex; gap: 0.5rem; padding: 0.8rem 1rem; background: #0d0d18; border-top: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+        .btn-run { padding: 0.5rem 1.4rem; background: linear-gradient(135deg, #6c5ce7, #00cec9); color: #fff; border: none; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-run:hover { box-shadow: 0 4px 18px rgba(108,92,231,0.4); transform: translateY(-1px); }
+        .btn-copy, .btn-clear { padding: 0.5rem 1.2rem; background: rgba(255,255,255,0.05); color: #888; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-copy:hover, .btn-clear:hover { color: #fff; border-color: rgba(108,92,231,0.3); }
+
+        /* Example Cards Grid */
+        .examples-title { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: #a29bfe; margin-bottom: 1rem; }
+        .examples-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .example-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.2rem; cursor: pointer; transition: all 0.3s; }
+        .example-card:hover { transform: translateY(-3px); border-color: rgba(108,92,231,0.3); box-shadow: 0 10px 30px rgba(108,92,231,0.1); }
+        .example-card.active { border-color: rgba(0,206,201,0.5); background: rgba(0,206,201,0.08); }
+        .example-card h3 { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #fff; margin-bottom: 0.4rem; }
+        .example-card p { color: #666; font-size: 0.75rem; line-height: 1.4; }
+        .example-tag { display: inline-block; margin-top: 0.5rem; padding: 0.15rem 0.5rem; border-radius: 10px; font-size: 0.65rem; font-weight: 600; }
+        .example-tag.basics { background: rgba(108,92,231,0.15); color: #a29bfe; }
+        .example-tag.roblox { background: rgba(0,206,201,0.15); color: #00cec9; }
+        .example-tag.advanced { background: rgba(253,121,168,0.15); color: #fd79a8; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .editor-layout { flex-direction: column; min-height: auto; }
+            .output-pane { border-left: none; border-top: 1px solid rgba(255,255,255,0.06); min-height: 200px; }
+            .examples-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .playground-container { padding: 4.5rem 1rem 1rem; }
+            .examples-grid { grid-template-columns: 1fr 1fr; }
+            .editor-actions { flex-wrap: wrap; }
+        }
+        /* Light theme overrides */
+        [data-theme="light"] .playground-subtitle { color: #666; }
+        [data-theme="light"] .editor-layout { border-color: rgba(0,0,0,0.1); background: #f5f5f8; }
+        [data-theme="light"] .editor-header { background: #e8e8f0; border-bottom-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .editor-filename { color: #666; }
+        [data-theme="light"] .output-pane { border-left-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .output-header { background: #e8e8f0; border-bottom-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .editor-actions { background: #f5f5f8; border-top-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .btn-copy,
+        [data-theme="light"] .btn-clear { background: #fff; color: #666; border-color: rgba(0,0,0,0.1); }
+        [data-theme="light"] .btn-copy:hover,
+        [data-theme="light"] .btn-clear:hover { color: #1a1a2e; }
+        [data-theme="light"] .example-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .example-card h3 { color: #1a1a2e; }
+        [data-theme="light"] .example-card p { color: #777; }
+        [data-theme="light"] .examples-title { color: #6c5ce7; }
+    </style>
+    <meta property="og:title" content="Roblox Luau Code Playground — Try Lua in Your Browser | Game-Hub">
+    <meta property="og:description" content="Free online Roblox Luau code playground. Write, run and experiment with Lua code right in your browser before pasting into Studio.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/playground.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Luau Code Playground — Try Lua in Your Browser | Game-Hub">
+    <meta name="twitter:description" content="Free online Roblox Luau code playground. Write, run and experiment with Lua code right in your browser before pasting into Studio.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="playground-container">
+        <h1 class="section-title" style="text-align:center;">Code Playground</h1>
+        <p class="playground-subtitle">Write, edit, and test Luau code right in your browser</p>
+
+        <div class="editor-layout">
+            <!-- Code Editor Pane -->
+            <div class="editor-pane">
+                <div class="editor-header">
+                    <div class="editor-dots">
+                        <div class="editor-dot red"></div>
+                        <div class="editor-dot yellow"></div>
+                        <div class="editor-dot green"></div>
+                    </div>
+                    <span class="editor-filename">script.lua</span>
+                </div>
+                <div class="editor-body">
+                    <div class="line-numbers" id="lineNumbers"><span>1</span></div>
+                    <textarea class="code-textarea" id="codeEditor" spellcheck="false" placeholder="-- Write your Luau code here..."></textarea>
+                </div>
+            </div>
+
+            <!-- Output Pane -->
+            <div class="output-pane">
+                <div class="output-header">
+                    <span class="output-header-title">Output</span>
+                </div>
+                <div class="output-body" id="outputBody">
+                    <pre id="outputContent"><span class="output-info">-- Press "Run" to execute your code</span></pre>
+                </div>
+                <div class="editor-actions">
+                    <button class="btn-run" onclick="runCode()">Run</button>
+                    <button class="btn-copy" onclick="copyCode()">Copy Code</button>
+                    <button class="btn-clear" onclick="clearOutput()">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="examples-title">Preset Examples</h3>
+        <div class="examples-grid" id="examplesGrid"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/play.html">Play</a>
+                <a href="/snippets.html">Snippets</a>
+                <a href="/learn.html">Learn</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Preset examples data
+        var examples = [
+            {
+                title: "Hello World",
+                desc: "Basic print statement",
+                tag: "basics",
+                code: 'print("Hello, World!")',
+                output: "Hello, World!"
+            },
+            {
+                title: "Variables & Types",
+                desc: "Local variables, strings, numbers, booleans, tables",
+                tag: "basics",
+                code: 'local name = "Player1"\nlocal score = 100\nlocal isAlive = true\nlocal inventory = {"Sword", "Shield", "Potion"}\n\nprint("Name: " .. name)\nprint("Score: " .. tostring(score))\nprint("Alive: " .. tostring(isAlive))\nprint("First item: " .. inventory[1])',
+                output: "Name: Player1\nScore: 100\nAlive: true\nFirst item: Sword"
+            },
+            {
+                title: "If/Else",
+                desc: "Conditional logic example",
+                tag: "basics",
+                code: 'local health = 75\n\nif health > 80 then\n    print("Status: Healthy")\nelseif health > 40 then\n    print("Status: Injured")\nelse\n    print("Status: Critical")\nend\n\nlocal hasShield = true\nif hasShield then\n    print("Shield is equipped!")\nend',
+                output: "Status: Injured\nShield is equipped!"
+            },
+            {
+                title: "For Loops",
+                desc: "Numeric and generic for loops",
+                tag: "basics",
+                code: '-- Numeric for loop\nprint("Counting up:")\nfor i = 1, 5 do\n    print("  " .. i)\nend\n\n-- Generic for loop\nlocal fruits = {"Apple", "Banana", "Cherry"}\nprint("Fruits:")\nfor index, fruit in ipairs(fruits) do\n    print("  " .. index .. ". " .. fruit)\nend',
+                output: "Counting up:\n  1\n  2\n  3\n  4\n  5\nFruits:\n  1. Apple\n  2. Banana\n  3. Cherry"
+            },
+            {
+                title: "Functions",
+                desc: "Function definition, parameters, return values",
+                tag: "basics",
+                code: 'local function greet(name)\n    return "Hello, " .. name .. "!"\nend\n\nlocal function add(a, b)\n    return a + b\nend\n\nlocal function getPlayerInfo(name, level)\n    return name .. " (Level " .. level .. ")"\nend\n\nprint(greet("Player1"))\nprint("Sum: " .. tostring(add(10, 25)))\nprint(getPlayerInfo("Hero", 42))',
+                output: "Hello, Player1!\nSum: 35\nHero (Level 42)"
+            },
+            {
+                title: "Tables",
+                desc: "Arrays, dictionaries, table.insert, pairs/ipairs",
+                tag: "basics",
+                code: '-- Array\nlocal weapons = {"Sword", "Bow", "Staff"}\ntable.insert(weapons, "Dagger")\n\nprint("Weapons:")\nfor i, w in ipairs(weapons) do\n    print("  " .. w)\nend\n\n-- Dictionary\nlocal stats = {\n    health = 100,\n    mana = 50,\n    speed = 16\n}\n\nprint("Stats:")\nfor key, val in pairs(stats) do\n    print("  " .. key .. " = " .. tostring(val))\nend',
+                output: "Weapons:\n  Sword\n  Bow\n  Staff\n  Dagger\nStats:\n  health = 100\n  mana = 50\n  speed = 16"
+            },
+            {
+                title: "Parts & Properties",
+                desc: "Creating parts and setting properties",
+                tag: "roblox",
+                code: '-- Create a new part\nlocal part = Instance.new("Part")\npart.Name = "MyPart"\npart.Size = Vector3.new(4, 2, 4)\npart.Position = Vector3.new(0, 10, 0)\npart.Anchored = true\npart.BrickColor = BrickColor.new("Bright blue")\npart.Material = Enum.Material.Neon\npart.Parent = workspace\n\nprint("Created part: " .. part.Name)\nprint("Size: " .. tostring(part.Size))\nprint("Position: " .. tostring(part.Position))',
+                output: "Created part: MyPart\nSize: 4, 2, 4\nPosition: 0, 10, 0"
+            },
+            {
+                title: "Events",
+                desc: "Touched, ClickDetector, PlayerAdded",
+                tag: "roblox",
+                code: '-- Touched event\nlocal part = workspace:FindFirstChild("MyPart")\n\npart.Touched:Connect(function(hit)\n    local player = game.Players:GetPlayerFromCharacter(hit.Parent)\n    if player then\n        print(player.Name .. " touched the part!")\n    end\nend)\n\n-- ClickDetector\nlocal click = Instance.new("ClickDetector")\nclick.Parent = part\nclick.MouseClick:Connect(function(player)\n    print(player.Name .. " clicked the part!")\nend)\n\n-- PlayerAdded\ngame.Players.PlayerAdded:Connect(function(player)\n    print(player.Name .. " joined the game!")\nend)\n\nprint("Events connected successfully!")',
+                output: "Events connected successfully!"
+            },
+            {
+                title: "TweenService",
+                desc: "Tweening a part smoothly",
+                tag: "roblox",
+                code: 'local TweenService = game:GetService("TweenService")\n\nlocal part = Instance.new("Part")\npart.Position = Vector3.new(0, 5, 0)\npart.Anchored = true\npart.Parent = workspace\n\nlocal tweenInfo = TweenInfo.new(\n    2,                          -- Duration\n    Enum.EasingStyle.Quad,      -- Easing style\n    Enum.EasingDirection.InOut, -- Easing direction\n    -1,                         -- RepeatCount (-1 = infinite)\n    true,                       -- Reverses\n    0                           -- Delay\n)\n\nlocal goal = {\n    Position = Vector3.new(0, 20, 0),\n    Color = Color3.fromRGB(255, 0, 100)\n}\n\nlocal tween = TweenService:Create(part, tweenInfo, goal)\ntween:Play()\n\nprint("Tween started!")\nprint("Duration: 2 seconds")\nprint("Style: Quad InOut")\nprint("Repeats: infinite")',
+                output: "Tween started!\nDuration: 2 seconds\nStyle: Quad InOut\nRepeats: infinite"
+            },
+            {
+                title: "DataStore Basics",
+                desc: "GetAsync / SetAsync save pattern",
+                tag: "roblox",
+                code: 'local DataStoreService = game:GetService("DataStoreService")\nlocal playerData = DataStoreService:GetDataStore("PlayerData")\n\n-- Save data\nlocal function saveData(player)\n    local key = "Player_" .. player.UserId\n    local data = {\n        coins = 500,\n        level = 10,\n        inventory = {"Sword", "Shield"}\n    }\n    local success, err = pcall(function()\n        playerData:SetAsync(key, data)\n    end)\n    if success then\n        print("Data saved for " .. player.Name)\n    else\n        print("Save failed: " .. tostring(err))\n    end\nend\n\n-- Load data\nlocal function loadData(player)\n    local key = "Player_" .. player.UserId\n    local success, data = pcall(function()\n        return playerData:GetAsync(key)\n    end)\n    if success and data then\n        print("Loaded data for " .. player.Name)\n        print("Coins: " .. tostring(data.coins))\n        print("Level: " .. tostring(data.level))\n    end\nend\n\nprint("DataStore module ready!")',
+                output: "DataStore module ready!"
+            },
+            {
+                title: "Module Scripts",
+                desc: "Creating and requiring modules",
+                tag: "advanced",
+                code: '-- ModuleScript (in ReplicatedStorage)\nlocal MathHelper = {}\n\nfunction MathHelper.clamp(value, min, max)\n    return math.max(min, math.min(max, value))\nend\n\nfunction MathHelper.lerp(a, b, t)\n    return a + (b - a) * t\nend\n\nfunction MathHelper.roundTo(value, decimals)\n    local mult = 10 ^ decimals\n    return math.floor(value * mult + 0.5) / mult\nend\n\n-- Usage from another script:\n-- local MathHelper = require(game.ReplicatedStorage.MathHelper)\n\nprint("clamp(150, 0, 100) = " .. tostring(MathHelper.clamp(150, 0, 100)))\nprint("lerp(0, 100, 0.5) = " .. tostring(MathHelper.lerp(0, 100, 0.5)))\nprint("roundTo(3.14159, 2) = " .. tostring(MathHelper.roundTo(3.14159, 2)))\n\nreturn MathHelper',
+                output: "clamp(150, 0, 100) = 100\nlerp(0, 100, 0.5) = 50\nroundTo(3.14159, 2) = 3.14"
+            },
+            {
+                title: "OOP Pattern",
+                desc: "Metatables and class pattern in Luau",
+                tag: "advanced",
+                code: 'local Enemy = {}\nEnemy.__index = Enemy\n\nfunction Enemy.new(name, health, damage)\n    local self = setmetatable({}, Enemy)\n    self.Name = name\n    self.Health = health\n    self.MaxHealth = health\n    self.Damage = damage\n    return self\nend\n\nfunction Enemy:TakeDamage(amount)\n    self.Health = math.max(0, self.Health - amount)\n    print(self.Name .. " took " .. amount .. " damage! HP: " .. self.Health .. "/" .. self.MaxHealth)\nend\n\nfunction Enemy:IsAlive()\n    return self.Health > 0\nend\n\nfunction Enemy:Attack(target)\n    print(self.Name .. " attacks " .. target .. " for " .. self.Damage .. " damage!")\nend\n\nlocal goblin = Enemy.new("Goblin", 50, 8)\nlocal dragon = Enemy.new("Dragon", 200, 35)\n\ngoblin:Attack("Player")\ndragon:TakeDamage(75)\nprint("Dragon alive: " .. tostring(dragon:IsAlive()))',
+                output: 'Goblin attacks Player for 8 damage!\nDragon took 75 damage! HP: 125/200\nDragon alive: true'
+            }
+        ];
+
+        var activeExampleIndex = -1;
+        var codeEditor = document.getElementById("codeEditor");
+        var lineNumbers = document.getElementById("lineNumbers");
+        var outputContent = document.getElementById("outputContent");
+
+        // Build example cards
+        function buildExampleCards() {
+            var grid = document.getElementById("examplesGrid");
+            var html = "";
+            for (var i = 0; i < examples.length; i++) {
+                var ex = examples[i];
+                html += '<div class="example-card" data-index="' + i + '" onclick="loadExample(' + i + ')">';
+                html += '<h3>' + ex.title + '</h3>';
+                html += '<p>' + ex.desc + '</p>';
+                html += '<span class="example-tag ' + ex.tag + '">' + ex.tag + '</span>';
+                html += '</div>';
+            }
+            grid.innerHTML = html;
+        }
+
+        // Load example into editor
+        function loadExample(index) {
+            var ex = examples[index];
+            codeEditor.value = ex.code;
+            activeExampleIndex = index;
+            updateLineNumbers();
+            highlightActiveCard(index);
+            outputContent.innerHTML = '<span class="output-info">-- Loaded: ' + ex.title + '. Press "Run" to execute.</span>';
+        }
+
+        // Highlight active card
+        function highlightActiveCard(index) {
+            var cards = document.querySelectorAll(".example-card");
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove("active");
+            }
+            if (index >= 0 && index < cards.length) {
+                cards[index].classList.add("active");
+            }
+        }
+
+        // Update line numbers
+        function updateLineNumbers() {
+            var text = codeEditor.value;
+            var lines = text.split("\n");
+            var count = lines.length;
+            if (count < 1) count = 1;
+            var html = "";
+            for (var i = 1; i <= count; i++) {
+                html += "<span>" + i + "</span>";
+            }
+            lineNumbers.innerHTML = html;
+        }
+
+        // Sync scroll between textarea and line numbers
+        codeEditor.addEventListener("scroll", function() {
+            lineNumbers.scrollTop = codeEditor.scrollTop;
+        });
+
+        // Update line numbers on input
+        codeEditor.addEventListener("input", function() {
+            updateLineNumbers();
+            // Mark as custom code if the text no longer matches the active example
+            if (activeExampleIndex >= 0 && codeEditor.value !== examples[activeExampleIndex].code) {
+                activeExampleIndex = -1;
+                highlightActiveCard(-1);
+            }
+        });
+
+        // Tab key inserts 4 spaces
+        codeEditor.addEventListener("keydown", function(e) {
+            if (e.key === "Tab") {
+                e.preventDefault();
+                var start = this.selectionStart;
+                var end = this.selectionEnd;
+                var value = this.value;
+                this.value = value.substring(0, start) + "    " + value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 4;
+                updateLineNumbers();
+            }
+        });
+
+        // Parse print statements from code
+        function parsePrintStatements(code) {
+            var results = [];
+            var regex = /print\(([^)]*)\)/g;
+            var match;
+            while ((match = regex.exec(code)) !== null) {
+                var arg = match[1].trim();
+                // Handle simple string literals
+                if ((arg.charAt(0) === '"' && arg.charAt(arg.length - 1) === '"') ||
+                    (arg.charAt(0) === "'" && arg.charAt(arg.length - 1) === "'")) {
+                    results.push(arg.substring(1, arg.length - 1));
+                } else if (arg.length > 0) {
+                    // For concatenations and expressions, show a simplified version
+                    // Remove quotes and .. operators for a rough approximation
+                    var simplified = arg.replace(/["']/g, "").replace(/\s*\.\.\s*/g, "");
+                    results.push(simplified);
+                }
+            }
+            return results;
+        }
+
+        // Run code
+        function runCode() {
+            var code = codeEditor.value.trim();
+            if (!code) {
+                outputContent.innerHTML = '<span class="output-warn">-- No code to run. Write some Luau code first!</span>';
+                return;
+            }
+
+            // If this is a known preset example (unmodified), show the preset output
+            if (activeExampleIndex >= 0) {
+                var ex = examples[activeExampleIndex];
+                var lines = ex.output.split("\n");
+                var html = "";
+                for (var i = 0; i < lines.length; i++) {
+                    html += '<span class="output-success">' + escapeHtml(lines[i]) + '</span>\n';
+                }
+                outputContent.innerHTML = html;
+                return;
+            }
+
+            // For custom code, try to parse print statements
+            var printed = parsePrintStatements(code);
+            if (printed.length > 0) {
+                var html = "";
+                for (var i = 0; i < printed.length; i++) {
+                    html += '<span class="output-success">' + escapeHtml(printed[i]) + '</span>\n';
+                }
+                outputContent.innerHTML = html;
+            } else {
+                outputContent.innerHTML = '<span class="output-info">No output (no print statements detected).\nCopy and run in Roblox Studio!</span>';
+            }
+        }
+
+        // Copy code to clipboard
+        function copyCode() {
+            var code = codeEditor.value;
+            if (!code.trim()) {
+                outputContent.innerHTML = '<span class="output-warn">-- Nothing to copy!</span>';
+                return;
+            }
+            copyText(code).then(function() {
+                outputContent.innerHTML = '<span class="output-success">Code copied to clipboard!</span>\n<span class="output-info">Paste in Roblox Studio to run.</span>';
+            }, function() {
+                fallbackCopy(code);
+            });
+        }
+
+        // Fallback copy for older browsers
+        function fallbackCopy(text) {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                outputContent.innerHTML = '<span class="output-success">Code copied to clipboard!</span>\n<span class="output-info">Paste in Roblox Studio to run.</span>';
+            } catch (e) {
+                outputContent.innerHTML = '<span class="output-error">Failed to copy. Please select and copy manually.</span>';
+            }
+            document.body.removeChild(ta);
+        }
+
+        // Clear output
+        function clearOutput() {
+            outputContent.innerHTML = '<span class="output-info">-- Output cleared</span>';
+        }
+
+        // Escape HTML entities
+        function escapeHtml(str) {
+            var div = document.createElement("div");
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        // Initialize
+        buildExampleCards();
+        updateLineNumbers();
+
+        // Load Hello World by default
+        loadExample(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A curated hub of the best free Roblox developer resources: tools, tutorials, plugins, scripts and assets. Updated regularly.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Best Free Roblox Developer Resources & Tools | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .resources-container { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .resources-header { text-align: center; margin-bottom: 2.5rem; }
+        .resources-header .section-title { margin-bottom: 0.5rem; }
+        .resources-subtitle { color: #888; font-size: 1.1rem; margin-bottom: 2rem; }
+
+        .search-bar { position: relative; max-width: 500px; margin: 0 auto 2rem; }
+        .search-bar input {
+            width: 100%; padding: 0.75rem 1.2rem 0.75rem 2.8rem;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px; color: #fff; font-size: 0.95rem;
+            font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        .search-bar input::placeholder { color: #555; }
+        .search-bar input:focus { border-color: rgba(108,92,231,0.5); }
+        .search-icon {
+            position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+            color: #555; font-size: 1rem; pointer-events: none;
+        }
+
+        .filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center; }
+        .filter-tab {
+            padding: 0.5rem 1rem; border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03);
+            color: #888; cursor: pointer; font-size: 0.85rem;
+            font-family: 'Inter', sans-serif; transition: all 0.3s;
+        }
+        .filter-tab.active { background: rgba(108,92,231,0.2); border-color: rgba(108,92,231,0.4); color: #fff; }
+        .filter-tab:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+
+        .category-section { margin-bottom: 2.5rem; }
+        .category-title {
+            font-family: 'Orbitron', sans-serif; font-size: 1.15rem; color: #fff;
+            margin-bottom: 1rem; padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+        .category-icon { font-size: 1.2rem; }
+
+        .resources-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+
+        .resource-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; padding: 1.2rem; transition: all 0.3s ease;
+            display: flex; flex-direction: column; gap: 0.5rem;
+            text-decoration: none; position: relative;
+        }
+        .resource-card:hover { border-color: rgba(108,92,231,0.4); transform: translateY(-2px); }
+
+        .resource-top { display: flex; align-items: center; gap: 0.75rem; }
+        .resource-icon { font-size: 1.4rem; flex-shrink: 0; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(108,92,231,0.1); border-radius: 8px; }
+        .resource-title-wrap { flex: 1; min-width: 0; }
+        .resource-title {
+            font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: #fff;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .resource-badges { display: flex; gap: 0.4rem; margin-top: 0.25rem; }
+        .badge-free {
+            font-size: 0.65rem; padding: 0.1rem 0.45rem; border-radius: 4px;
+            background: rgba(0,206,201,0.15); color: #00cec9; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .badge-external {
+            font-size: 0.65rem; padding: 0.1rem 0.45rem; border-radius: 4px;
+            background: rgba(108,92,231,0.12); color: #a29bfe;
+        }
+
+        .resource-desc { color: #888; font-size: 0.82rem; line-height: 1.55; }
+
+        .resource-link {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            color: #6c5ce7; font-size: 0.8rem; font-weight: 600;
+            text-decoration: none; margin-top: auto; transition: color 0.2s;
+        }
+        .resource-link:hover { color: #a29bfe; }
+        .link-arrow { font-size: 0.7rem; transition: transform 0.2s; }
+        .resource-link:hover .link-arrow { transform: translateX(3px); }
+
+        .no-results {
+            text-align: center; padding: 3rem; color: #555;
+            font-size: 0.95rem; display: none;
+        }
+
+        @media (max-width: 600px) {
+            .resources-grid { grid-template-columns: 1fr; }
+            .filter-tabs { gap: 0.35rem; }
+            .filter-tab { font-size: 0.78rem; padding: 0.4rem 0.75rem; }
+        }
+        /* Light theme overrides */
+        [data-theme="light"] .resources-subtitle { color: #666; }
+        [data-theme="light"] .search-bar input { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+        [data-theme="light"] .search-bar input::placeholder { color: #999; }
+        [data-theme="light"] .search-icon { color: #999; }
+        [data-theme="light"] .filter-tab { background: #fff; border-color: rgba(0,0,0,0.1); color: #666; }
+        [data-theme="light"] .filter-tab:hover { color: #444; }
+        [data-theme="light"] .filter-tab.active { color: #1a1a2e; }
+        [data-theme="light"] .category-title { color: #1a1a2e; border-bottom-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .resource-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .resource-title { color: #1a1a2e; }
+        [data-theme="light"] .resource-desc { color: #666; }
+        [data-theme="light"] .no-results { color: #999; }
+    </style>
+    <meta property="og:title" content="Best Free Roblox Developer Resources & Tools | Game-Hub">
+    <meta property="og:description" content="A curated hub of the best free Roblox developer resources: tools, tutorials, plugins, scripts and assets. Updated regularly.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/resources.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Best Free Roblox Developer Resources & Tools | Game-Hub">
+    <meta name="twitter:description" content="A curated hub of the best free Roblox developer resources: tools, tutorials, plugins, scripts and assets. Updated regularly.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="resources-container">
+        <div class="resources-header">
+            <h1 class="section-title">Resource Hub</h1>
+            <p class="resources-subtitle">Curated links to assets, plugins, tutorials, and documentation for Roblox development</p>
+        </div>
+
+        <div class="search-bar">
+            <span class="search-icon">&#128269;</span>
+            <input type="text" id="resourceSearch" placeholder="Search resources..." oninput="filterResources()">
+        </div>
+
+        <div class="filter-tabs" id="filterTabs">
+            <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">All</button>
+            <button class="filter-tab" data-filter="docs" onclick="setFilter('docs')">Documentation</button>
+            <button class="filter-tab" data-filter="youtube" onclick="setFilter('youtube')">YouTube</button>
+            <button class="filter-tab" data-filter="plugins" onclick="setFilter('plugins')">Plugins</button>
+            <button class="filter-tab" data-filter="assets" onclick="setFilter('assets')">Assets</button>
+            <button class="filter-tab" data-filter="learning" onclick="setFilter('learning')">Learning</button>
+            <button class="filter-tab" data-filter="community" onclick="setFilter('community')">Community</button>
+        </div>
+
+        <div id="resourceSections">
+
+            <div class="category-section" data-category="docs">
+                <div class="category-title"><span class="category-icon">&#128214;</span> Official Documentation</div>
+                <div class="resources-grid">
+                    <div class="resource-card" data-title="roblox creator hub" data-desc="official roblox documentation for creators and developers">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128218;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Roblox Creator Hub</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Official Roblox documentation covering everything from getting started to advanced engine features.</div>
+                        <a href="https://create.roblox.com/docs" target="_blank" class="resource-link">Visit resource <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="luau language reference" data-desc="luau programming language documentation and reference">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128196;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Luau Language Reference</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Complete documentation for the Luau programming language used in Roblox Studio scripting.</div>
+                        <a href="https://luau-lang.org/" target="_blank" class="resource-link">Visit resource <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="roblox api reference" data-desc="full engine api reference for all roblox classes and services">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128736;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Roblox API Reference</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Full API reference for all Roblox engine classes, services, properties, methods, and events.</div>
+                        <a href="https://create.roblox.com/docs/reference/engine" target="_blank" class="resource-link">Visit resource <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="roblox devforum" data-desc="official roblox developer community forum for help and discussion">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128172;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Roblox DevForum</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Official developer community forum for asking questions, sharing resources, and discussing Roblox development.</div>
+                        <a href="https://devforum.roblox.com/" target="_blank" class="resource-link">Visit resource <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-section" data-category="youtube">
+                <div class="category-title"><span class="category-icon">&#127909;</span> YouTube Channels (Free Tutorials)</div>
+                <div class="resources-grid">
+                    <div class="resource-card" data-title="thedevking" data-desc="beginner-friendly roblox scripting and game development tutorials">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#9654;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">TheDevKing</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Beginner-friendly Roblox tutorials covering scripting basics, UI design, and complete game builds.</div>
+                        <a href="https://www.youtube.com/@TheDevKing" target="_blank" class="resource-link">Watch channel <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="alvinblox" data-desc="roblox scripting tutorials and game development guides">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#9654;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">AlvinBlox</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">In-depth scripting tutorials and full game development series for Roblox Studio.</div>
+                        <a href="https://www.youtube.com/@AlvinBlox" target="_blank" class="resource-link">Watch channel <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="peasfactory" data-desc="advanced roblox scripting techniques and optimization">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#9654;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">PeasFactory</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Advanced scripting techniques, performance optimization, and complex system design for Roblox.</div>
+                        <a href="https://www.youtube.com/@PeasFactory" target="_blank" class="resource-link">Watch channel <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="gnomecode" data-desc="roblox ui design and scripting tutorials">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#9654;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">GnomeCode</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">UI design tutorials, scripting guides, and tips for making polished Roblox experiences.</div>
+                        <a href="https://www.youtube.com/@GnomeCode" target="_blank" class="resource-link">Watch channel <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="sharkbyte studios" data-desc="roblox game design and development tutorials">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#9654;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Sharkbyte Studios</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Game design principles, development workflows, and complete project walkthroughs for Roblox.</div>
+                        <a href="https://www.youtube.com/@SharkbyteStudios" target="_blank" class="resource-link">Watch channel <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="monster dev" data-desc="roblox development tutorials and scripting guides">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#9654;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Monster Dev</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Roblox development tutorials covering scripting, building, and game design for all skill levels.</div>
+                        <a href="https://www.youtube.com/@MonzterDEV" target="_blank" class="resource-link">Watch channel <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="wheez" data-desc="roblox scripting and game development content">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#9654;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Wheez</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Roblox scripting tutorials and game development tips with clear, easy-to-follow explanations.</div>
+                        <a href="https://www.youtube.com/@wheezwastaken" target="_blank" class="resource-link">Watch channel <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="brawldev" data-desc="roblox combat systems and advanced scripting tutorials">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#9654;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">BrawlDev</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Tutorials focused on Roblox combat systems, game mechanics, and advanced scripting techniques.</div>
+                        <a href="https://www.youtube.com/@BrawlDevRBLX" target="_blank" class="resource-link">Watch channel <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-section" data-category="plugins">
+                <div class="category-title"><span class="category-icon">&#128268;</span> Plugins</div>
+                <div class="resources-grid">
+                    <div class="resource-card" data-title="tag editor" data-desc="plugin for managing collectionservice tags in roblox studio">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#127991;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Tag Editor</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Manage CollectionService tags visually in Studio. Tag, untag, and search instances with an intuitive UI.</div>
+                        <a href="https://create.roblox.com/store/asset/948084095/Tag-Editor" target="_blank" class="resource-link">Find on Marketplace <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="moon animator 2" data-desc="powerful animation plugin for roblox studio by xsixx">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#127769;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Moon Animator 2</div>
+                                <div class="resource-badges"><span class="badge-free" style="background:rgba(253,203,110,0.15);color:#fdcb6e;">$29.99</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Powerful animation plugin with keyframe editing, easing curves, and timeline controls. By @xsixx.</div>
+                        <a href="https://create.roblox.com/store/asset/4725618216/Moon-Animator-2" target="_blank" class="resource-link">View on Marketplace <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="reclass" data-desc="object-oriented programming helper plugin for roblox lua scripting">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128230;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Reclass</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Object-oriented programming helper that streamlines class creation and inheritance patterns in Luau.</div>
+                        <a href="https://create.roblox.com/store/asset/2867765019/Reclass-classic-the-original-Roblox-reclasser" target="_blank" class="resource-link">Find on Marketplace <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="datastore editor" data-desc="view and edit datastore data directly in roblox studio">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128451;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">DataStore Editor</div>
+                                <div class="resource-badges"><span class="badge-free" style="background:rgba(253,203,110,0.15);color:#fdcb6e;">$9.99</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">View, edit, and manage DataStore entries directly within Studio. Essential for debugging player data.</div>
+                        <a href="https://create.roblox.com/store/asset/701506235/DataStore-Editor" target="_blank" class="resource-link">View on Marketplace <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-section" data-category="assets">
+                <div class="category-title"><span class="category-icon">&#127912;</span> Assets &amp; Resources</div>
+                <div class="resources-grid">
+                    <div class="resource-card" data-title="roblox creator marketplace" data-desc="free models decals audio meshes and plugins on the official marketplace">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128722;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Roblox Creator Marketplace</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Official marketplace with thousands of free models, decals, audio clips, meshes, and plugins.</div>
+                        <a href="https://create.roblox.com/store/models" target="_blank" class="resource-link">Browse marketplace <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="toolbox free models" data-desc="built-in free models library accessible directly in roblox studio">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128230;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Toolbox Free Models</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Built-in free models library in Roblox Studio. Access via the Toolbox panel (View &gt; Toolbox) for instant use.</div>
+                        <a href="https://create.roblox.com/docs/studio/toolbox" target="_blank" class="resource-link">Learn more <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="open-source game kits" data-desc="community shared open-source game templates and starter kits on devforum">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128230;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Open-Source Game Kits</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Community-shared open-source game templates and starter kits posted on the Roblox DevForum.</div>
+                        <a href="https://devforum.roblox.com/c/resources/community-resources/73" target="_blank" class="resource-link">Browse resources <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="freesound" data-desc="free sound effects library with creative commons audio clips">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#127925;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Freesound.org</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Massive library of free Creative Commons sound effects perfect for game audio and ambience.</div>
+                        <a href="https://freesound.org/" target="_blank" class="resource-link">Browse sounds <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="ambientcg" data-desc="free pbr textures and materials for 3d environments">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#127756;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">AmbientCG</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">High-quality free PBR textures, materials, and HDRIs. CC0 license for use in any project.</div>
+                        <a href="https://ambientcg.com/" target="_blank" class="resource-link">Browse textures <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-section" data-category="learning">
+                <div class="category-title"><span class="category-icon">&#127891;</span> Learning Platforms</div>
+                <div class="resources-grid">
+                    <div class="resource-card" data-title="roblox education" data-desc="free official roblox curriculum and lesson plans for learning game development">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#127979;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Roblox Education</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Free official curriculum with structured lesson plans, tutorials, and projects for all skill levels.</div>
+                        <a href="https://education.roblox.com/" target="_blank" class="resource-link">Start learning <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="game hub learning paths" data-desc="our own free structured courses and learning tracks for roblox development">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128640;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Game - Hub Learning Paths</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Our own structured learning paths with progress tracking, from beginner scripting to advanced systems.</div>
+                        <a href="/learn.html" class="resource-link">Start a path <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="game hub code challenges" data-desc="practice puzzles and coding challenges to sharpen your luau skills">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#129504;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Game - Hub Code Challenges</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Practice puzzles and coding challenges to sharpen your Luau scripting skills at every level.</div>
+                        <a href="/challenges.html" class="resource-link">Try a challenge <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="game hub snippet library" data-desc="ready-to-use code snippets for common roblox development tasks">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128221;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Game - Hub Snippet Library</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Ready-to-use code snippets for common Roblox tasks: data saving, UI, combat, inventory, and more.</div>
+                        <a href="/snippets.html" class="resource-link">Browse snippets <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-section" data-category="community">
+                <div class="category-title"><span class="category-icon">&#129309;</span> Community</div>
+                <div class="resources-grid">
+                    <div class="resource-card" data-title="roblox developer discord servers" data-desc="active discord communities for roblox developers to get help and collaborate">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128488;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Roblox Developer Discord Servers</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Active Discord communities where Roblox developers share tips, get help, and collaborate on projects.</div>
+                        <a href="https://devforum.roblox.com/t/roblox-developer-discord-servers/2435410" target="_blank" class="resource-link">Find servers <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="r/robloxgamedev subreddit" data-desc="reddit community for roblox game developers">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128172;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">r/robloxgamedev</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span><span class="badge-external">&#8599; External</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Reddit community for Roblox game developers to share progress, ask questions, and find collaborators.</div>
+                        <a href="https://www.reddit.com/r/robloxgamedev/" target="_blank" class="resource-link">Visit subreddit <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="game hub q&a board" data-desc="ask questions and get answers from the game hub community">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#10067;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Game - Hub Q&amp;A Board</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">Ask questions and get answers from the Game - Hub community. Browse solved problems for quick solutions.</div>
+                        <a href="/qa.html" class="resource-link">Ask a question <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                    <div class="resource-card" data-title="game hub community scripts" data-desc="user-contributed scripts and modules shared by the game hub community">
+                        <div class="resource-top">
+                            <div class="resource-icon">&#128187;</div>
+                            <div class="resource-title-wrap">
+                                <div class="resource-title">Game - Hub Community Scripts</div>
+                                <div class="resource-badges"><span class="badge-free">FREE</span></div>
+                            </div>
+                        </div>
+                        <div class="resource-desc">User-contributed scripts and modules shared by the community. Browse, rate, and fork useful code.</div>
+                        <a href="/community-code.html" class="resource-link">Browse scripts <span class="link-arrow">&#8594;</span></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="no-results" id="noResults">No resources match your search. Try a different keyword or category.</div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        var currentFilter = 'all';
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            var tabs = document.querySelectorAll('.filter-tab');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.toggle('active', tabs[i].getAttribute('data-filter') === filter);
+            }
+            filterResources();
+        }
+
+        function filterResources() {
+            var query = document.getElementById('resourceSearch').value.toLowerCase().trim();
+            var sections = document.querySelectorAll('.category-section');
+            var anyVisible = false;
+
+            for (var s = 0; s < sections.length; s++) {
+                var section = sections[s];
+                var category = section.getAttribute('data-category');
+                var categoryMatch = (currentFilter === 'all' || currentFilter === category);
+
+                if (!categoryMatch) {
+                    section.style.display = 'none';
+                    continue;
+                }
+
+                var cards = section.querySelectorAll('.resource-card');
+                var visibleCards = 0;
+
+                for (var c = 0; c < cards.length; c++) {
+                    var card = cards[c];
+                    var title = card.getAttribute('data-title') || '';
+                    var desc = card.getAttribute('data-desc') || '';
+
+                    if (!query || title.indexOf(query) !== -1 || desc.indexOf(query) !== -1) {
+                        card.style.display = '';
+                        visibleCards++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+
+                if (visibleCards > 0) {
+                    section.style.display = '';
+                    anyVisible = true;
+                } else {
+                    section.style.display = 'none';
+                }
+            }
+
+            document.getElementById('noResults').style.display = anyVisible ? 'none' : 'block';
+        }
+    </script>
+</body>
+</html>

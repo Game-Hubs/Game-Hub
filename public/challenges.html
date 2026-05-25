@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Practice Roblox Luau coding with free challenges. Bite-sized programming puzzles built for Roblox developers learning Lua scripting.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Lua Code Challenges — Practice Puzzles for Devs | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .challenges-hero {
+            text-align: center;
+            padding: 120px 20px 40px;
+        }
+        .challenges-hero .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+        .challenges-hero .subtitle {
+            color: #a0a0b0;
+            font-size: 1.1rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 24px 20px;
+            max-width: 700px;
+            margin: 0 auto 10px;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label {
+            color: #a0a0b0;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            max-width: 600px;
+            margin: 0 auto 30px;
+            padding: 0 20px;
+        }
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6c5ce7, #00cec9);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .progress-text {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #a0a0b0;
+            margin-top: 6px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 20px 30px;
+            flex-wrap: wrap;
+        }
+        .filter-tab {
+            padding: 8px 22px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            color: #a0a0b0;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .filter-tab:hover {
+            border-color: rgba(108,92,231,0.4);
+            color: #e0e0e0;
+        }
+        .filter-tab.active {
+            background: linear-gradient(135deg, rgba(108,92,231,0.2), rgba(0,206,201,0.2));
+            border-color: #6c5ce7;
+            color: #fff;
+        }
+
+        /* Challenge Grid */
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+        .challenge-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .challenge-card:hover {
+            border-color: rgba(108,92,231,0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(108,92,231,0.15);
+        }
+        .challenge-card.completed {
+            border-color: rgba(0,206,201,0.3);
+        }
+        .challenge-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .challenge-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: #a0a0b0;
+        }
+        .type-badge {
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .type-badge.fix-bug {
+            background: rgba(108,92,231,0.2);
+            color: #a78bfa;
+            border: 1px solid rgba(108,92,231,0.3);
+        }
+        .type-badge.output {
+            background: rgba(0,206,201,0.15);
+            color: #00cec9;
+            border: 1px solid rgba(0,206,201,0.3);
+        }
+        .type-badge.fill-blank {
+            background: rgba(253,203,110,0.15);
+            color: #fdcb6e;
+            border: 1px solid rgba(253,203,110,0.3);
+        }
+        .diff-badge {
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            margin-left: auto;
+        }
+        .diff-badge.easy {
+            background: rgba(0,184,148,0.15);
+            color: #00b894;
+            border: 1px solid rgba(0,184,148,0.3);
+        }
+        .diff-badge.medium {
+            background: rgba(253,164,58,0.15);
+            color: #fda43a;
+            border: 1px solid rgba(253,164,58,0.3);
+        }
+        .diff-badge.hard {
+            background: rgba(255,71,87,0.15);
+            color: #ff4757;
+            border: 1px solid rgba(255,71,87,0.3);
+        }
+        .challenge-card-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+        }
+        .challenge-card-desc {
+            font-size: 0.85rem;
+            color: #a0a0b0;
+            line-height: 1.4;
+            font-family: 'Inter', sans-serif;
+        }
+        .completed-check {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #fff;
+            display: none;
+        }
+        .challenge-card.completed .completed-check {
+            display: flex;
+        }
+
+        /* Challenge Modal */
+        .challenge-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 10000;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+        .challenge-modal-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .challenge-modal {
+            background: #12121a;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            max-width: 750px;
+            width: 100%;
+            padding: 36px;
+            position: relative;
+            margin: 40px 0;
+            animation: modalSlideIn 0.3s ease;
+        }
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            color: #a0a0b0;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .modal-close:hover {
+            border-color: #ff4757;
+            color: #ff4757;
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: #e0e0e0;
+            margin-bottom: 4px;
+        }
+        .modal-question {
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            color: #c0c0d0;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #0d0d14;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            position: relative;
+        }
+        .code-block pre {
+            margin: 0;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #e0e0e0;
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .line-numbers {
+            color: #505060;
+            user-select: none;
+            margin-right: 16px;
+            text-align: right;
+            display: inline-block;
+            min-width: 24px;
+        }
+        /* Syntax highlighting classes */
+        .syn-keyword { color: #c792ea; }
+        .syn-string { color: #c3e88d; }
+        .syn-number { color: #f78c6c; }
+        .syn-comment { color: #546e7a; font-style: italic; }
+        .syn-func { color: #82aaff; }
+        .syn-builtin { color: #89ddff; }
+        .syn-op { color: #89ddff; }
+        .syn-blank { color: #00cec9; font-weight: 700; text-decoration: underline; background: rgba(0,206,201,0.1); padding: 0 2px; border-radius: 3px; }
+        .code-lang-label {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 0.7rem;
+            color: #505060;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Multiple Choice */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .choice-btn {
+            padding: 14px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            color: #e0e0e0;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 0.88rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+        .choice-btn:hover {
+            border-color: rgba(108,92,231,0.4);
+            background: rgba(108,92,231,0.08);
+        }
+        .choice-btn.selected {
+            border-color: #6c5ce7;
+            background: rgba(108,92,231,0.15);
+        }
+        .choice-btn.correct {
+            border-color: #00cec9;
+            background: rgba(0,206,201,0.15);
+            color: #00cec9;
+        }
+        .choice-btn.wrong {
+            border-color: #ff4757;
+            background: rgba(255,71,87,0.1);
+            color: #ff4757;
+        }
+        .choice-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+        .choice-btn:disabled:hover {
+            border-color: rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+        }
+        .choice-btn.correct:disabled,
+        .choice-btn.correct:disabled:hover {
+            opacity: 1;
+            border-color: #00cec9;
+            background: rgba(0,206,201,0.15);
+        }
+        .choice-btn.wrong:disabled:hover {
+            opacity: 0.7;
+            border-color: #ff4757;
+            background: rgba(255,71,87,0.1);
+        }
+        .choice-label {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            color: #a0a0b0;
+            margin-right: 10px;
+        }
+
+        /* Text Input for Fill-in */
+        .fill-input-wrapper {
+            margin-bottom: 20px;
+        }
+        .fill-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            color: #e0e0e0;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+            box-sizing: border-box;
+        }
+        .fill-input:focus {
+            border-color: #6c5ce7;
+        }
+        .fill-input.correct {
+            border-color: #00cec9;
+            color: #00cec9;
+        }
+        .fill-input.wrong {
+            border-color: #ff4757;
+            color: #ff4757;
+        }
+
+        /* Check Button */
+        .check-btn {
+            padding: 12px 32px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .check-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108,92,231,0.3);
+        }
+        .check-btn:disabled {
+            opacity: 0.5;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 12px;
+            animation: fadeInResult 0.4s ease;
+        }
+        @keyframes fadeInResult {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-section.correct {
+            display: block;
+            background: rgba(0,206,201,0.08);
+            border: 1px solid rgba(0,206,201,0.2);
+        }
+        .result-section.wrong {
+            display: block;
+            background: rgba(255,71,87,0.08);
+            border: 1px solid rgba(255,71,87,0.2);
+        }
+        .result-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        .result-section.correct .result-title {
+            color: #00cec9;
+        }
+        .result-section.wrong .result-title {
+            color: #ff4757;
+        }
+        .result-explanation {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            color: #c0c0d0;
+            line-height: 1.6;
+        }
+        .result-explanation code {
+            background: rgba(255,255,255,0.06);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 0.85rem;
+            color: #c792ea;
+        }
+
+        /* Next Challenge Button */
+        .next-btn {
+            margin-top: 16px;
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: 1px solid rgba(108,92,231,0.4);
+            background: rgba(108,92,231,0.1);
+            color: #a78bfa;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .next-btn:hover {
+            background: rgba(108,92,231,0.2);
+            border-color: #6c5ce7;
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 10001;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -20px;
+            animation: confettiFall 1.5s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .challenges-hero .section-title {
+                font-size: 1.8rem;
+            }
+            .stats-bar {
+                gap: 20px;
+            }
+            .stat-value {
+                font-size: 1.4rem;
+            }
+            .challenge-modal {
+                padding: 24px 18px;
+                margin: 20px 0;
+            }
+            .challenges-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* Light theme overrides */
+        [data-theme="light"] .challenges-hero .subtitle { color: #666; }
+        [data-theme="light"] .stat-label { color: #666; }
+        [data-theme="light"] .progress-track { background: rgba(0,0,0,0.06); }
+        [data-theme="light"] .progress-text { color: #666; }
+        [data-theme="light"] .filter-tab { background: #fff; border-color: rgba(0,0,0,0.1); color: #666; }
+        [data-theme="light"] .filter-tab:hover { color: #444; }
+        [data-theme="light"] .filter-tab.active { color: #1a1a2e; }
+        [data-theme="light"] .challenge-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .challenge-number { color: #888; }
+        [data-theme="light"] .challenge-card-title { color: #1a1a2e; }
+        [data-theme="light"] .challenge-card-desc { color: #666; }
+        [data-theme="light"] .challenge-modal { background: #fff; border-color: rgba(0,0,0,0.1); }
+        [data-theme="light"] .modal-close { border-color: rgba(0,0,0,0.1); background: #f5f5f8; color: #666; }
+        [data-theme="light"] .modal-title { color: #1a1a2e; }
+        [data-theme="light"] .modal-question { color: #444; }
+        [data-theme="light"] .code-block { background: #1e1e2e; }
+        [data-theme="light"] .code-block pre { color: #e0e0e0; }
+        [data-theme="light"] .choice-btn { border-color: rgba(0,0,0,0.1); background: #fafafa; color: #1a1a2e; }
+        [data-theme="light"] .choice-btn:hover { background: rgba(108,92,231,0.06); }
+        [data-theme="light"] .choice-label { color: #888; }
+        [data-theme="light"] .fill-input { background: #f8f8fa; border-color: rgba(0,0,0,0.12); color: #1a1a2e; }
+        [data-theme="light"] .result-explanation { color: #444; }
+        [data-theme="light"] .code-lang-label { color: #999; }
+    </style>
+    <meta property="og:title" content="Roblox Lua Code Challenges — Practice Puzzles for Devs | Game-Hub">
+    <meta property="og:description" content="Practice Roblox Luau coding with free challenges. Bite-sized programming puzzles built for Roblox developers learning Lua scripting.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/challenges.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Lua Code Challenges — Practice Puzzles for Devs | Game-Hub">
+    <meta name="twitter:description" content="Practice Roblox Luau coding with free challenges. Bite-sized programming puzzles built for Roblox developers learning Lua scripting.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link active">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <section class="challenges-hero">
+        <h1 class="section-title">Code Challenges</h1>
+        <p class="subtitle">Test your Luau skills with interactive puzzles</p>
+    </section>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-value" id="statCompleted">0 / 20</div>
+            <div class="stat-label">Challenges Completed</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="statStreak">0</div>
+            <div class="stat-label">Current Streak</div>
+        </div>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">0% complete</div>
+    </div>
+
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterChallenges('all')">All</button>
+        <button class="filter-tab" onclick="filterChallenges('easy')">Easy</button>
+        <button class="filter-tab" onclick="filterChallenges('medium')">Medium</button>
+        <button class="filter-tab" onclick="filterChallenges('hard')">Hard</button>
+    </div>
+
+    <div class="challenges-grid" id="challengesGrid"></div>
+
+    <div class="challenge-modal-overlay" id="challengeModal">
+        <div class="challenge-modal">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/playground.html">Playground</a>
+                <a href="/snippets.html">Snippets</a>
+                <a href="/learn.html">Learn</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    (function() {
+        // ========== CHALLENGE DATA ==========
+        var challenges = [
+            // TYPE A: Fix the Bug (8)
+            {
+                id: 1,
+                type: "fix-bug",
+                difficulty: "easy",
+                title: "The Leaky Variable",
+                description: "A global variable is being created by accident.",
+                code: [
+                    { text: "-- Award coins to the player", cls: "syn-comment" },
+                    { text: "function awardCoins(player, amount)", cls: "" },
+                    { text: "    coins = player:FindFirstChild(\"Coins\")", cls: "" },
+                    { text: "    if coins then", cls: "" },
+                    { text: "        coins.Value = coins.Value + amount", cls: "" },
+                    { text: "    end", cls: "" },
+                    { text: "end", cls: "" }
+                ],
+                rawCode: "-- Award coins to the player\nfunction awardCoins(player, amount)\n    coins = player:FindFirstChild(\"Coins\")\n    if coins then\n        coins.Value = coins.Value + amount\n    end\nend",
+                question: "This code works but has a subtle problem. What is the bug?",
+                choices: [
+                    "FindFirstChild should be replaced with WaitForChild",
+                    "The variable 'coins' is missing the 'local' keyword, making it a global",
+                    "The function should use ':' instead of '.'",
+                    "amount needs to be converted to a number first"
+                ],
+                correctIndex: 1,
+                explanation: "Without the <code>local</code> keyword, <code>coins</code> becomes a global variable. Every time <code>awardCoins</code> is called, it overwrites the same global, which can cause hard-to-find bugs in other scripts. In Luau, you should always declare variables with <code>local</code> to keep them scoped to their block. The fix is: <code>local coins = player:FindFirstChild(\"Coins\")</code>. The Roblox Luau analyzer will also flag this as a warning."
+            },
+            {
+                id: 2,
+                type: "fix-bug",
+                difficulty: "easy",
+                title: "The Assignment Trap",
+                description: "An if-statement is not working as expected.",
+                code: [
+                    { text: "local health = 100", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "-- Check if the player is dead", cls: "syn-comment" },
+                    { text: "if health = 0 then", cls: "" },
+                    { text: "    print(\"Player has died!\")", cls: "" },
+                    { text: "end", cls: "" }
+                ],
+                rawCode: "local health = 100\n\n-- Check if the player is dead\nif health = 0 then\n    print(\"Player has died!\")\nend",
+                question: "This code throws a syntax error. What needs to be fixed?",
+                choices: [
+                    "health should not be declared with 'local'",
+                    "The print statement is missing parentheses",
+                    "'=' should be '==' in the if condition",
+                    "'then' should be removed from the if statement"
+                ],
+                correctIndex: 2,
+                explanation: "In Luau, <code>=</code> is the assignment operator and <code>==</code> is the equality comparison operator. Using <code>=</code> inside an <code>if</code> condition attempts to assign a value instead of comparing, which causes a syntax error. The fix is: <code>if health == 0 then</code>. This is one of the most common mistakes for programmers coming from languages where assignment in conditions is allowed."
+            },
+            {
+                id: 3,
+                type: "fix-bug",
+                difficulty: "easy",
+                title: "The Disconnected Event",
+                description: "A Touched event is not firing properly.",
+                code: [
+                    { text: "local part = workspace.KillBrick", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "-- Kill the player when they touch the part", cls: "syn-comment" },
+                    { text: "part.Touched:Connect()", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local function onTouch(hit)", cls: "" },
+                    { text: "    local humanoid = hit.Parent:FindFirstChild(\"Humanoid\")", cls: "" },
+                    { text: "    if humanoid then", cls: "" },
+                    { text: "        humanoid.Health = 0", cls: "" },
+                    { text: "    end", cls: "" },
+                    { text: "end", cls: "" }
+                ],
+                rawCode: "local part = workspace.KillBrick\n\n-- Kill the player when they touch the part\npart.Touched:Connect()\n\nlocal function onTouch(hit)\n    local humanoid = hit.Parent:FindFirstChild(\"Humanoid\")\n    if humanoid then\n        humanoid.Health = 0\n    end\nend",
+                question: "The Touched event never fires. What is wrong?",
+                choices: [
+                    "workspace.KillBrick should use WaitForChild",
+                    ":Connect() is called with no function argument, and the function is defined after",
+                    "You need to use .Touched instead of :Touched",
+                    "humanoid.Health should use TakeDamage instead"
+                ],
+                correctIndex: 1,
+                explanation: "<code>:Connect()</code> requires a function as its argument, but here it is called with no arguments. The handler function <code>onTouch</code> is defined after the Connect call, so it cannot be referenced. The fix is to either define the function before the Connect, or pass it inline: <code>part.Touched:Connect(function(hit) ... end)</code> or move <code>local function onTouch(hit)...end</code> above the Connect line and use <code>part.Touched:Connect(onTouch)</code>."
+            },
+            {
+                id: 4,
+                type: "fix-bug",
+                difficulty: "medium",
+                title: "The Fencepost Error",
+                description: "A loop is skipping the last item in a table.",
+                code: [
+                    { text: "local items = {\"Sword\", \"Shield\", \"Potion\", \"Bow\", \"Staff\"}", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "-- Print all items in the inventory", cls: "syn-comment" },
+                    { text: "for i = 1, #items - 1 do", cls: "" },
+                    { text: "    print(\"Slot \" .. i .. \": \" .. items[i])", cls: "" },
+                    { text: "end", cls: "" }
+                ],
+                rawCode: "local items = {\"Sword\", \"Shield\", \"Potion\", \"Bow\", \"Staff\"}\n\n-- Print all items in the inventory\nfor i = 1, #items - 1 do\n    print(\"Slot \" .. i .. \": \" .. items[i])\nend",
+                question: "The code is supposed to print all 5 items but only prints 4. What is the bug?",
+                choices: [
+                    "The table should use ipairs instead of a numeric for loop",
+                    "items[i] should be items(i)",
+                    "The loop uses #items - 1 instead of #items, skipping the last element",
+                    "The loop should start from 0, not 1"
+                ],
+                correctIndex: 2,
+                explanation: "The loop iterates from <code>1</code> to <code>#items - 1</code>, which is <code>4</code>. This means the 5th item (\"Staff\") is never reached. This is a classic off-by-one (fencepost) error. The developer likely confused this with zero-indexed languages where <code>length - 1</code> is the last valid index. In Luau, tables are 1-indexed, so <code>#items</code> gives the correct upper bound. The fix: <code>for i = 1, #items do</code>."
+            },
+            {
+                id: 5,
+                type: "fix-bug",
+                difficulty: "medium",
+                title: "The Silent Function",
+                description: "A function to calculate damage returns nothing.",
+                code: [
+                    { text: "local function calculateDamage(baseDamage, multiplier)", cls: "" },
+                    { text: "    local total = baseDamage * multiplier", cls: "" },
+                    { text: "    if total > 100 then", cls: "" },
+                    { text: "        total = 100", cls: "" },
+                    { text: "    end", cls: "" },
+                    { text: "end", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local damage = calculateDamage(50, 3)", cls: "" },
+                    { text: "print(damage)", cls: "syn-comment" }
+                ],
+                rawCode: "local function calculateDamage(baseDamage, multiplier)\n    local total = baseDamage * multiplier\n    if total > 100 then\n        total = 100\n    end\nend\n\nlocal damage = calculateDamage(50, 3)\nprint(damage) -- prints nil",
+                question: "The variable 'damage' is nil after calling the function. Why?",
+                choices: [
+                    "baseDamage and multiplier should be declared as local",
+                    "The function is missing a 'return total' statement",
+                    "The function should use ':' syntax instead of '.'",
+                    "The if statement is capping the value incorrectly"
+                ],
+                correctIndex: 1,
+                explanation: "The function computes <code>total</code> but never returns it. Without an explicit <code>return</code> statement, Luau functions return <code>nil</code> by default. The fix is to add <code>return total</code> at the end of the function body, before the final <code>end</code>. This is a very common mistake, especially when refactoring code from inline logic into a separate function."
+            },
+            {
+                id: 6,
+                type: "fix-bug",
+                difficulty: "medium",
+                title: "The Wrong Iterator",
+                description: "A dictionary is not being iterated correctly.",
+                code: [
+                    { text: "local stats = {", cls: "" },
+                    { text: "    Health = 100,", cls: "" },
+                    { text: "    Speed = 16,", cls: "" },
+                    { text: "    JumpPower = 50,", cls: "" },
+                    { text: "    Defense = 25", cls: "" },
+                    { text: "}", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "-- Print all stat names and values", cls: "syn-comment" },
+                    { text: "for i, v in ipairs(stats) do", cls: "" },
+                    { text: "    print(i .. \" = \" .. v)", cls: "" },
+                    { text: "end", cls: "" }
+                ],
+                rawCode: "local stats = {\n    Health = 100,\n    Speed = 16,\n    JumpPower = 50,\n    Defense = 25\n}\n\n-- Print all stat names and values\nfor i, v in ipairs(stats) do\n    print(i .. \" = \" .. v)\nend",
+                question: "This code prints nothing at all. What is the bug?",
+                choices: [
+                    "The table is missing numeric indices so it is empty",
+                    "ipairs only iterates over sequential numeric keys; use pairs for string keys",
+                    "The for loop variables should be named 'key' and 'value'",
+                    "print cannot concatenate numbers with strings"
+                ],
+                correctIndex: 1,
+                explanation: "<code>ipairs</code> only iterates over consecutive integer keys starting at 1 (the array portion of a table). Since <code>stats</code> uses string keys (\"Health\", \"Speed\", etc.), <code>ipairs</code> finds no integer keys and the loop body never executes. The fix is to use <code>pairs(stats)</code> instead, which iterates over all key-value pairs in the table regardless of key type. In modern Luau, you can also use the generalized iteration <code>for k, v in stats do</code>."
+            },
+            {
+                id: 7,
+                type: "fix-bug",
+                difficulty: "hard",
+                title: "The Infinite Yield",
+                description: "WaitForChild hangs forever in some cases.",
+                code: [
+                    { text: "-- Server script that creates a value for each player", cls: "syn-comment" },
+                    { text: "game.Players.PlayerAdded:Connect(function(player)", cls: "" },
+                    { text: "    local folder = Instance.new(\"Folder\")", cls: "" },
+                    { text: "    folder.Name = \"PlayerData\"", cls: "" },
+                    { text: "    folder.Parent = player", cls: "" },
+                    { text: "end)", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "-- Another script that reads the value", cls: "syn-comment" },
+                    { text: "game.Players.PlayerAdded:Connect(function(player)", cls: "" },
+                    { text: "    local data = player:WaitForChild(\"PlayerData\")", cls: "" },
+                    { text: "    print(data.Name)", cls: "" },
+                    { text: "end)", cls: "" }
+                ],
+                rawCode: "-- Server script that creates a value for each player\ngame.Players.PlayerAdded:Connect(function(player)\n    local folder = Instance.new(\"Folder\")\n    folder.Name = \"PlayerData\"\n    folder.Parent = player\nend)\n\n-- Another script that reads the value\ngame.Players.PlayerAdded:Connect(function(player)\n    local data = player:WaitForChild(\"PlayerData\")\n    print(data.Name)\nend)",
+                question: "Sometimes the second script hangs forever on WaitForChild. What is the problem and best fix?",
+                choices: [
+                    "Instance.new should use the two-argument form with parent",
+                    "WaitForChild needs a timeout parameter to avoid infinite yields when script execution order is not guaranteed",
+                    "The Folder should be created in ReplicatedStorage, not the player",
+                    "PlayerAdded should be replaced with GetPropertyChangedSignal"
+                ],
+                correctIndex: 1,
+                explanation: "When two separate scripts both listen to <code>PlayerAdded</code>, there is no guarantee which handler runs first. If the reading script's handler fires before the creating script's handler, <code>WaitForChild(\"PlayerData\")</code> will wait indefinitely because the folder does not exist yet and may never be created if there is an error. The fix is to add a timeout: <code>player:WaitForChild(\"PlayerData\", 5)</code> and then check for <code>nil</code>. This prevents infinite yields and lets you handle the missing data gracefully. For production code, you should also structure your code so that data creation happens in a known order."
+            },
+            {
+                id: 8,
+                type: "fix-bug",
+                difficulty: "hard",
+                title: "The Silent DataStore Failure",
+                description: "Player data is sometimes lost without any error log.",
+                code: [
+                    { text: "local DataStoreService = game:GetService(\"DataStoreService\")", cls: "" },
+                    { text: "local store = DataStoreService:GetDataStore(\"PlayerSaves\")", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local function saveData(player)", cls: "" },
+                    { text: "    local data = {", cls: "" },
+                    { text: "        Coins = player.leaderstats.Coins.Value,", cls: "" },
+                    { text: "        Level = player.leaderstats.Level.Value", cls: "" },
+                    { text: "    }", cls: "" },
+                    { text: "    pcall(function()", cls: "" },
+                    { text: "        store:SetAsync(player.UserId, data)", cls: "" },
+                    { text: "    end)", cls: "" },
+                    { text: "end", cls: "" }
+                ],
+                rawCode: "local DataStoreService = game:GetService(\"DataStoreService\")\nlocal store = DataStoreService:GetDataStore(\"PlayerSaves\")\n\nlocal function saveData(player)\n    local data = {\n        Coins = player.leaderstats.Coins.Value,\n        Level = player.leaderstats.Level.Value\n    }\n    pcall(function()\n        store:SetAsync(player.UserId, data)\n    end)\nend",
+                question: "Data saves sometimes fail silently. What is the critical issue?",
+                choices: [
+                    "SetAsync should be replaced with UpdateAsync for safety",
+                    "The data table is being constructed outside pcall so it can error before pcall runs",
+                    "pcall's return values (success, error) are not captured, so failures are silently ignored",
+                    "DataStoreService must be required, not accessed via GetService"
+                ],
+                correctIndex: 2,
+                explanation: "<code>pcall</code> returns two values: a boolean <code>success</code> and the error message if it failed. This code calls <code>pcall</code> but discards both return values. When <code>SetAsync</code> fails (due to throttling, network issues, or data limits), the error is silently swallowed with no logging or retry. The fix is: <code>local success, err = pcall(function() store:SetAsync(player.UserId, data) end)</code> followed by <code>if not success then warn(\"Save failed: \" .. err) end</code>. In production, you should also implement a retry mechanism with exponential backoff."
+            },
+
+            // TYPE B: What's the Output? (7)
+            {
+                id: 9,
+                type: "output",
+                difficulty: "easy",
+                title: "String Mashup",
+                description: "Predict what this concatenation prints.",
+                code: [
+                    { text: "local name = \"Steve\"", cls: "" },
+                    { text: "local level = 5", cls: "" },
+                    { text: "print(name .. \" is level \" .. level .. \"!\")", cls: "" }
+                ],
+                rawCode: "local name = \"Steve\"\nlocal level = 5\nprint(name .. \" is level \" .. level .. \"!\")",
+                question: "What does this code print?",
+                choices: [
+                    "Steve is level 5!",
+                    "name is level level!",
+                    "Error: cannot concatenate string and number",
+                    "Steve is level 5 !"
+                ],
+                correctIndex: 0,
+                explanation: "Luau automatically converts numbers to strings when using the concatenation operator <code>..</code>. The variable <code>name</code> holds <code>\"Steve\"</code> and <code>level</code> holds <code>5</code>, which gets coerced to <code>\"5\"</code>. The pieces join together with no extra spaces beyond what is in the string literals, producing <code>Steve is level 5!</code>. Note that some languages throw type errors for this, but Luau handles number-to-string coercion automatically with the <code>..</code> operator."
+            },
+            {
+                id: 10,
+                type: "output",
+                difficulty: "easy",
+                title: "Scope Surprise",
+                description: "What happens when local variables shadow each other?",
+                code: [
+                    { text: "local x = 10", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "do", cls: "" },
+                    { text: "    local x = 20", cls: "" },
+                    { text: "    print(x)", cls: "" },
+                    { text: "end", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "print(x)", cls: "" }
+                ],
+                rawCode: "local x = 10\n\ndo\n    local x = 20\n    print(x)\nend\n\nprint(x)",
+                question: "What does this code print (two lines)?",
+                choices: [
+                    "20 then 20",
+                    "20 then 10",
+                    "10 then 10",
+                    "10 then 20"
+                ],
+                correctIndex: 1,
+                explanation: "The inner <code>do...end</code> block creates a new scope. <code>local x = 20</code> inside that block creates a new local variable that shadows the outer <code>x</code>. Inside the block, <code>print(x)</code> resolves to the inner <code>x</code>, printing <code>20</code>. After the block ends, the inner <code>x</code> goes out of scope, so the second <code>print(x)</code> resolves to the outer <code>x</code>, printing <code>10</code>. This is how lexical scoping works in Luau."
+            },
+            {
+                id: 11,
+                type: "output",
+                difficulty: "medium",
+                title: "Table Iteration Mystery",
+                description: "Can you predict the iteration order?",
+                code: [
+                    { text: "local t = {}", cls: "" },
+                    { text: "t[\"b\"] = 2", cls: "" },
+                    { text: "t[\"a\"] = 1", cls: "" },
+                    { text: "t[\"c\"] = 3", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local result = \"\"", cls: "" },
+                    { text: "for k, v in pairs(t) do", cls: "" },
+                    { text: "    result = result .. k", cls: "" },
+                    { text: "end", cls: "" },
+                    { text: "print(result)", cls: "" }
+                ],
+                rawCode: "local t = {}\nt[\"b\"] = 2\nt[\"a\"] = 1\nt[\"c\"] = 3\n\nlocal result = \"\"\nfor k, v in pairs(t) do\n    result = result .. k\nend\nprint(result)",
+                question: "What does this code print?",
+                choices: [
+                    "bac",
+                    "abc",
+                    "cab",
+                    "The order is not guaranteed and could be any of these"
+                ],
+                correctIndex: 3,
+                explanation: "When iterating over a table with string keys using <code>pairs</code>, the iteration order is <strong>not guaranteed</strong> by the Luau specification. The hash part of a table does not maintain insertion order. You might get <code>bac</code>, <code>abc</code>, <code>cab</code>, or any other permutation. If you need a specific order, you should collect the keys into an array, sort them, and iterate over the sorted array. Only the array portion (integer keys 1, 2, 3...) has a guaranteed order with <code>ipairs</code>."
+            },
+            {
+                id: 12,
+                type: "output",
+                difficulty: "medium",
+                title: "String Surgery",
+                description: "What does this string manipulation produce?",
+                code: [
+                    { text: "local str = \"Hello Roblox World\"", cls: "" },
+                    { text: "local first = string.sub(str, 1, 5)", cls: "" },
+                    { text: "local last = string.sub(str, -5)", cls: "" },
+                    { text: "print(first .. \" \" .. last)", cls: "" }
+                ],
+                rawCode: "local str = \"Hello Roblox World\"\nlocal first = string.sub(str, 1, 5)\nlocal last = string.sub(str, -5)\nprint(first .. \" \" .. last)",
+                question: "What does this code print?",
+                choices: [
+                    "Hello Roblox",
+                    "Hello World",
+                    "Roblox World",
+                    "Hello orld"
+                ],
+                correctIndex: 1,
+                explanation: "<code>string.sub(str, 1, 5)</code> extracts characters at positions 1 through 5, which is <code>\"Hello\"</code>. <code>string.sub(str, -5)</code> uses a negative index, which counts from the end of the string. Position <code>-5</code> is the 5th character from the end. The string \"Hello Roblox World\" has 17 characters, so <code>-5</code> points to position 13, giving us <code>\"World\"</code>. Concatenating them with a space produces <code>\"Hello World\"</code>."
+            },
+            {
+                id: 13,
+                type: "output",
+                difficulty: "medium",
+                title: "Return Value Chain",
+                description: "Trace through nested function return values.",
+                code: [
+                    { text: "local function double(n)", cls: "" },
+                    { text: "    return n * 2", cls: "" },
+                    { text: "end", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local function addOne(n)", cls: "" },
+                    { text: "    return n + 1", cls: "" },
+                    { text: "end", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local result = addOne(double(addOne(3)))", cls: "" },
+                    { text: "print(result)", cls: "" }
+                ],
+                rawCode: "local function double(n)\n    return n * 2\nend\n\nlocal function addOne(n)\n    return n + 1\nend\n\nlocal result = addOne(double(addOne(3)))\nprint(result)",
+                question: "What does this code print?",
+                choices: [
+                    "7",
+                    "8",
+                    "9",
+                    "14"
+                ],
+                correctIndex: 2,
+                explanation: "Evaluate from the innermost call outward: <code>addOne(3)</code> returns <code>4</code>. Then <code>double(4)</code> returns <code>8</code>. Finally <code>addOne(8)</code> returns <code>9</code>. So <code>result</code> is <code>9</code>. Function calls in Luau are evaluated inside-out, just like in mathematics. The expression is equivalent to: <code>((3 + 1) * 2) + 1 = 9</code>."
+            },
+            {
+                id: 14,
+                type: "output",
+                difficulty: "hard",
+                title: "Metatable Magic",
+                description: "What happens when __index is a table?",
+                code: [
+                    { text: "local defaults = {", cls: "" },
+                    { text: "    Health = 100,", cls: "" },
+                    { text: "    Speed = 16", cls: "" },
+                    { text: "}", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local player = {", cls: "" },
+                    { text: "    Health = 75", cls: "" },
+                    { text: "}", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "setmetatable(player, { __index = defaults })", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "print(player.Health)", cls: "" },
+                    { text: "print(player.Speed)", cls: "" },
+                    { text: "print(player.Armor)", cls: "" }
+                ],
+                rawCode: "local defaults = {\n    Health = 100,\n    Speed = 16\n}\n\nlocal player = {\n    Health = 75\n}\n\nsetmetatable(player, { __index = defaults })\n\nprint(player.Health)\nprint(player.Speed)\nprint(player.Armor)",
+                question: "What do the three print statements output (three lines)?",
+                choices: [
+                    "75, 16, nil",
+                    "100, 16, nil",
+                    "75, 16, Error",
+                    "100, 16, Error"
+                ],
+                correctIndex: 0,
+                explanation: "The <code>__index</code> metamethod is only invoked when a key is <strong>not found</strong> in the original table. <code>player.Health</code> exists directly in <code>player</code> (value 75), so it returns <code>75</code> without consulting the metatable. <code>player.Speed</code> is not in <code>player</code>, so Luau checks <code>__index</code>, finds <code>defaults</code>, and returns <code>16</code>. <code>player.Armor</code> is not in <code>player</code> or in <code>defaults</code>, so it returns <code>nil</code> (no error). This is the core mechanism behind OOP inheritance patterns in Luau."
+            },
+            {
+                id: 15,
+                type: "output",
+                difficulty: "hard",
+                title: "Closure Capture",
+                description: "How do closures capture variables?",
+                code: [
+                    { text: "local funcs = {}", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "for i = 1, 3 do", cls: "" },
+                    { text: "    funcs[i] = function()", cls: "" },
+                    { text: "        return i", cls: "" },
+                    { text: "    end", cls: "" },
+                    { text: "end", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "print(funcs[1]())", cls: "" },
+                    { text: "print(funcs[2]())", cls: "" },
+                    { text: "print(funcs[3]())", cls: "" }
+                ],
+                rawCode: "local funcs = {}\n\nfor i = 1, 3 do\n    funcs[i] = function()\n        return i\n    end\nend\n\nprint(funcs[1]())\nprint(funcs[2]())\nprint(funcs[3]())",
+                question: "What do the three print statements output?",
+                choices: [
+                    "3, 3, 3",
+                    "1, 2, 3",
+                    "nil, nil, nil",
+                    "1, 1, 1"
+                ],
+                correctIndex: 1,
+                explanation: "In Luau, the <code>for</code> loop control variable <code>i</code> is a new local variable for each iteration, not a single variable that gets mutated. Each closure captures its own copy of <code>i</code> from the iteration it was created in. So <code>funcs[1]</code> captures <code>i = 1</code>, <code>funcs[2]</code> captures <code>i = 2</code>, and <code>funcs[3]</code> captures <code>i = 3</code>. This differs from some other languages (like JavaScript with <code>var</code>) where closures in loops all share the same variable and would all return the final value."
+            },
+
+            // TYPE C: Fill in the Blank (5)
+            {
+                id: 16,
+                type: "fill-blank",
+                difficulty: "easy",
+                title: "Service Call",
+                description: "Fill in the correct service name to get player data.",
+                code: [
+                    { text: "local Players = game:GetService(\"____\")", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "Players.PlayerAdded:Connect(function(player)", cls: "" },
+                    { text: "    print(player.Name .. \" joined!\")", cls: "" },
+                    { text: "end)", cls: "" }
+                ],
+                rawCode: "local Players = game:GetService(\"____\")\n\nPlayers.PlayerAdded:Connect(function(player)\n    print(player.Name .. \" joined!\")\nend)",
+                question: "Fill in the blank with the correct service name.",
+                answers: ["Players"],
+                explanation: "The <code>Players</code> service is the Roblox service that manages all player instances. It provides events like <code>PlayerAdded</code> and <code>PlayerRemoving</code>, as well as methods like <code>GetPlayers()</code>. You access it via <code>game:GetService(\"Players\")</code>. The service name must match exactly, including capitalization."
+            },
+            {
+                id: 17,
+                type: "fill-blank",
+                difficulty: "easy",
+                title: "Touch Detection",
+                description: "Fill in the event name for touch detection.",
+                code: [
+                    { text: "local part = workspace.TrapPart", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "part.____:Connect(function(hit)", cls: "" },
+                    { text: "    local humanoid = hit.Parent:FindFirstChildOfClass(\"Humanoid\")", cls: "" },
+                    { text: "    if humanoid then", cls: "" },
+                    { text: "        humanoid:TakeDamage(10)", cls: "" },
+                    { text: "    end", cls: "" },
+                    { text: "end)", cls: "" }
+                ],
+                rawCode: "local part = workspace.TrapPart\n\npart.____:Connect(function(hit)\n    local humanoid = hit.Parent:FindFirstChildOfClass(\"Humanoid\")\n    if humanoid then\n        humanoid:TakeDamage(10)\n    end\nend)",
+                question: "Fill in the blank with the correct event name.",
+                answers: ["Touched"],
+                explanation: "<code>Touched</code> is the event that fires when a <code>BasePart</code> comes into contact with another <code>BasePart</code>. The callback receives the other part (<code>hit</code>) as its first argument. To detect when a player touches a part, you check if <code>hit.Parent</code> contains a <code>Humanoid</code>. The counterpart event is <code>TouchEnded</code>, which fires when the parts stop touching."
+            },
+            {
+                id: 18,
+                type: "fill-blank",
+                difficulty: "medium",
+                title: "DataStore Save",
+                description: "Fill in the correct DataStore method to save data.",
+                code: [
+                    { text: "local DataStoreService = game:GetService(\"DataStoreService\")", cls: "" },
+                    { text: "local store = DataStoreService:GetDataStore(\"PlayerData\")", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local function save(userId, data)", cls: "" },
+                    { text: "    local success, err = pcall(function()", cls: "" },
+                    { text: "        store:____(userId, data)", cls: "" },
+                    { text: "    end)", cls: "" },
+                    { text: "    if not success then", cls: "" },
+                    { text: "        warn(\"Failed to save: \" .. err)", cls: "" },
+                    { text: "    end", cls: "" },
+                    { text: "end", cls: "" }
+                ],
+                rawCode: "local DataStoreService = game:GetService(\"DataStoreService\")\nlocal store = DataStoreService:GetDataStore(\"PlayerData\")\n\nlocal function save(userId, data)\n    local success, err = pcall(function()\n        store:____(userId, data)\n    end)\n    if not success then\n        warn(\"Failed to save: \" .. err)\n    end\nend",
+                question: "Fill in the blank with the DataStore method that saves data for a key.",
+                answers: ["SetAsync"],
+                explanation: "<code>SetAsync</code> writes a value to the DataStore for the given key, overwriting any existing value. Its signature is <code>store:SetAsync(key, value)</code>. For cases where you need to read-modify-write atomically, use <code>UpdateAsync</code> instead. Always wrap DataStore calls in <code>pcall</code> because they can fail due to rate limiting, network errors, or data size limits (4MB per key)."
+            },
+            {
+                id: 19,
+                type: "fill-blank",
+                difficulty: "medium",
+                title: "Tween It Up",
+                description: "Fill in the correct property to tween a part's position.",
+                code: [
+                    { text: "local TweenService = game:GetService(\"TweenService\")", cls: "" },
+                    { text: "local part = workspace.MovingPart", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local info = TweenInfo.new(2, Enum.EasingStyle.Quad)", cls: "" },
+                    { text: "local goal = { ____ = Vector3.new(0, 20, 0) }", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local tween = TweenService:Create(part, info, goal)", cls: "" },
+                    { text: "tween:Play()", cls: "" }
+                ],
+                rawCode: "local TweenService = game:GetService(\"TweenService\")\nlocal part = workspace.MovingPart\n\nlocal info = TweenInfo.new(2, Enum.EasingStyle.Quad)\nlocal goal = { ____ = Vector3.new(0, 20, 0) }\n\nlocal tween = TweenService:Create(part, info, goal)\ntween:Play()",
+                question: "Fill in the blank with the property name to tween the part's position.",
+                answers: ["Position"],
+                explanation: "The <code>goal</code> table for <code>TweenService:Create</code> maps property names to their target values. Since we want to move the part, we tween the <code>Position</code> property, which is a <code>Vector3</code>. The tween will smoothly interpolate the part's position from its current value to <code>Vector3.new(0, 20, 0)</code> over 2 seconds using a Quad easing style. You can tween any numeric property this way, including <code>Size</code>, <code>Transparency</code>, <code>Color</code>, etc."
+            },
+            {
+                id: 20,
+                type: "fill-blank",
+                difficulty: "hard",
+                title: "Metatable Inheritance",
+                description: "Fill in the metamethod to enable OOP-style inheritance.",
+                code: [
+                    { text: "local Class = {}", cls: "" },
+                    { text: "Class.__index = Class", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "function Class.new(name)", cls: "" },
+                    { text: "    local self = setmetatable({}, Class)", cls: "" },
+                    { text: "    self.Name = name", cls: "" },
+                    { text: "    return self", cls: "" },
+                    { text: "end", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "function Class:Greet()", cls: "" },
+                    { text: "    return \"Hello, \" .. self.Name", cls: "" },
+                    { text: "end", cls: "" },
+                    { text: "", cls: "" },
+                    { text: "local obj = Class.new(\"Player\")", cls: "" },
+                    { text: "print(obj:Greet())", cls: "" }
+                ],
+                rawCode: "local Class = {}\nClass.____ = Class\n\nfunction Class.new(name)\n    local self = setmetatable({}, Class)\n    self.Name = name\n    return self\nend\n\nfunction Class:Greet()\n    return \"Hello, \" .. self.Name\nend\n\nlocal obj = Class.new(\"Player\")\nprint(obj:Greet())",
+                question: "Fill in the blank with the correct metamethod field name that makes method lookup work.",
+                answers: ["__index"],
+                explanation: "<code>__index</code> is the metamethod that Luau invokes when you access a key that does not exist in a table. By setting <code>Class.__index = Class</code>, any instance created with <code>setmetatable({}, Class)</code> will fall back to <code>Class</code> when a method or property is not found on the instance itself. This is the standard OOP pattern in Luau: when <code>obj:Greet()</code> is called, Luau looks for <code>Greet</code> in <code>obj</code>, does not find it, checks <code>__index</code>, finds <code>Class</code>, and calls <code>Class.Greet(obj)</code>."
+            }
+        ];
+
+        var STORAGE_KEY = "gh_challenges_progress";
+        var STREAK_KEY = "gh_challenges_streak";
+        var currentFilter = "all";
+        var currentChallengeId = null;
+
+        function getProgress() {
+            try {
+                var data = localStorage.getItem(STORAGE_KEY);
+                return data ? JSON.parse(data) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setProgress(arr) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+            } catch (e) {}
+        }
+
+        function getStreak() {
+            try {
+                var val = localStorage.getItem(STREAK_KEY);
+                return val ? parseInt(val, 10) : 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function setStreak(val) {
+            try {
+                localStorage.setItem(STREAK_KEY, String(val));
+            } catch (e) {}
+        }
+
+        function updateStats() {
+            var progress = getProgress();
+            var streak = getStreak();
+            var total = challenges.length;
+            var completed = progress.length;
+            var pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById("statCompleted").textContent = completed + " / " + total;
+            document.getElementById("statStreak").textContent = streak;
+            document.getElementById("progressFill").style.width = pct + "%";
+            document.getElementById("progressText").textContent = pct + "% complete";
+        }
+
+        function highlightCode(rawCode, isBlankType) {
+            var lines = rawCode.split("\n");
+            var html = "";
+            for (var li = 0; li < lines.length; li++) {
+                var line = lines[li];
+                var lineNum = '<span class="line-numbers">' + (li + 1) + "</span>";
+                var highlighted = escapeHtml(line);
+
+                // Syntax highlighting via regex replacements
+                // Comments
+                highlighted = highlighted.replace(/(--[^\n]*)/g, '<span class="syn-comment">$1</span>');
+                // Strings
+                highlighted = highlighted.replace(/(&quot;[^&]*?&quot;)/g, '<span class="syn-string">$1</span>');
+                // Keywords
+                highlighted = highlighted.replace(/\b(local|function|end|if|then|else|elseif|for|while|do|in|return|true|false|nil|not|and|or|repeat|until)\b/g, '<span class="syn-keyword">$1</span>');
+                // Numbers
+                highlighted = highlighted.replace(/\b(\d+\.?\d*)\b/g, '<span class="syn-number">$1</span>');
+                // Blanks
+                if (isBlankType) {
+                    highlighted = highlighted.replace(/(____)/g, '<span class="syn-blank">$1</span>');
+                }
+
+                html += lineNum + highlighted + "\n";
+            }
+            return html;
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement("div");
+            div.appendChild(document.createTextNode(text));
+            return div.innerHTML;
+        }
+
+        function renderGrid() {
+            var grid = document.getElementById("challengesGrid");
+            var progress = getProgress();
+            grid.innerHTML = "";
+
+            for (var i = 0; i < challenges.length; i++) {
+                var ch = challenges[i];
+                if (currentFilter !== "all" && ch.difficulty !== currentFilter) continue;
+
+                var isCompleted = progress.indexOf(ch.id) !== -1;
+                var typeLabel, typeCls;
+                if (ch.type === "fix-bug") { typeLabel = "Fix the Bug"; typeCls = "fix-bug"; }
+                else if (ch.type === "output") { typeLabel = "What's the Output?"; typeCls = "output"; }
+                else { typeLabel = "Fill in the Blank"; typeCls = "fill-blank"; }
+
+                var card = document.createElement("div");
+                card.className = "challenge-card" + (isCompleted ? " completed" : "");
+                card.setAttribute("data-id", ch.id);
+                card.onclick = (function(id) { return function() { openChallenge(id); }; })(ch.id);
+
+                card.innerHTML =
+                    '<div class="completed-check">&#10003;</div>' +
+                    '<div class="challenge-card-header">' +
+                        '<span class="challenge-number">#' + ch.id + '</span>' +
+                        '<span class="type-badge ' + typeCls + '">' + typeLabel + '</span>' +
+                        '<span class="diff-badge ' + ch.difficulty + '">' + ch.difficulty.charAt(0).toUpperCase() + ch.difficulty.slice(1) + '</span>' +
+                    '</div>' +
+                    '<div class="challenge-card-title">' + escapeHtml(ch.title) + '</div>' +
+                    '<div class="challenge-card-desc">' + escapeHtml(ch.description) + '</div>';
+
+                grid.appendChild(card);
+            }
+        }
+
+        function filterChallenges(difficulty) {
+            currentFilter = difficulty;
+            var tabs = document.querySelectorAll(".filter-tab");
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                if (tabs[i].textContent.toLowerCase() === difficulty || (difficulty === "all" && tabs[i].textContent === "All")) {
+                    tabs[i].classList.add("active");
+                }
+            }
+            renderGrid();
+        }
+        window.filterChallenges = filterChallenges;
+
+        function openChallenge(id) {
+            currentChallengeId = id;
+            var ch = null;
+            for (var i = 0; i < challenges.length; i++) {
+                if (challenges[i].id === id) { ch = challenges[i]; break; }
+            }
+            if (!ch) return;
+
+            var progress = getProgress();
+            var isCompleted = progress.indexOf(ch.id) !== -1;
+
+            var typeLabel, typeCls;
+            if (ch.type === "fix-bug") { typeLabel = "Fix the Bug"; typeCls = "fix-bug"; }
+            else if (ch.type === "output") { typeLabel = "What's the Output?"; typeCls = "output"; }
+            else { typeLabel = "Fill in the Blank"; typeCls = "fill-blank"; }
+
+            var html = "";
+
+            // Header
+            html += '<div class="modal-header">';
+            html += '<span class="type-badge ' + typeCls + '">' + typeLabel + '</span>';
+            html += '<span class="diff-badge ' + ch.difficulty + '">' + ch.difficulty.charAt(0).toUpperCase() + ch.difficulty.slice(1) + '</span>';
+            html += '</div>';
+            html += '<div class="modal-title">#' + ch.id + ' - ' + escapeHtml(ch.title) + '</div>';
+
+            // Code block
+            html += '<div class="code-block"><span class="code-lang-label">Luau</span><pre>' + highlightCode(ch.rawCode, ch.type === "fill-blank") + '</pre></div>';
+
+            // Question
+            html += '<div class="modal-question">' + escapeHtml(ch.question) + '</div>';
+
+            // Answer area
+            if (ch.type === "fix-bug" || ch.type === "output") {
+                html += '<div class="choices" id="choicesArea">';
+                var labels = ["A", "B", "C", "D"];
+                for (var j = 0; j < ch.choices.length; j++) {
+                    html += '<button class="choice-btn" data-index="' + j + '" onclick="selectChoice(' + j + ')">';
+                    html += '<span class="choice-label">' + labels[j] + '.</span>' + escapeHtml(ch.choices[j]);
+                    html += '</button>';
+                }
+                html += '</div>';
+            } else {
+                html += '<div class="fill-input-wrapper">';
+                html += '<input type="text" class="fill-input" id="fillInput" placeholder="Type your answer..." autocomplete="off" spellcheck="false">';
+                html += '</div>';
+            }
+
+            // Actions
+            html += '<div class="modal-actions">';
+            html += '<button class="check-btn" id="checkBtn" onclick="checkAnswer()" disabled>Check Answer</button>';
+            html += '</div>';
+
+            // Result area
+            html += '<div class="result-section" id="resultSection"></div>';
+
+            document.getElementById("modalContent").innerHTML = html;
+
+            // If already completed, show the completed state
+            if (isCompleted) {
+                showCompletedState(ch);
+            }
+
+            // Enable check button when fill input has text
+            if (ch.type === "fill-blank") {
+                var fillInput = document.getElementById("fillInput");
+                if (fillInput) {
+                    fillInput.addEventListener("input", function() {
+                        document.getElementById("checkBtn").disabled = !this.value.trim();
+                    });
+                    fillInput.addEventListener("keydown", function(e) {
+                        if (e.key === "Enter" && this.value.trim()) {
+                            checkAnswer();
+                        }
+                    });
+                }
+            }
+
+            document.getElementById("challengeModal").classList.add("active");
+            document.body.style.overflow = "hidden";
+        }
+        window.openChallenge = openChallenge;
+
+        function showCompletedState(ch) {
+            // Show correct answer highlighted
+            if (ch.type === "fix-bug" || ch.type === "output") {
+                var btns = document.querySelectorAll(".choice-btn");
+                for (var b = 0; b < btns.length; b++) {
+                    btns[b].disabled = true;
+                    if (parseInt(btns[b].getAttribute("data-index"), 10) === ch.correctIndex) {
+                        btns[b].classList.add("correct");
+                    }
+                }
+            } else {
+                var fillInput = document.getElementById("fillInput");
+                if (fillInput) {
+                    fillInput.value = ch.answers[0];
+                    fillInput.classList.add("correct");
+                    fillInput.disabled = true;
+                }
+            }
+            document.getElementById("checkBtn").disabled = true;
+
+            var resultHtml = '<div class="result-title">Completed!</div>';
+            resultHtml += '<div class="result-explanation">' + ch.explanation + '</div>';
+            var resultEl = document.getElementById("resultSection");
+            resultEl.innerHTML = resultHtml;
+            resultEl.className = "result-section correct";
+        }
+
+        var selectedChoiceIndex = -1;
+
+        function selectChoice(index) {
+            selectedChoiceIndex = index;
+            var btns = document.querySelectorAll(".choice-btn");
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].classList.remove("selected");
+            }
+            btns[index].classList.add("selected");
+            document.getElementById("checkBtn").disabled = false;
+        }
+        window.selectChoice = selectChoice;
+
+        function checkAnswer() {
+            var ch = null;
+            for (var i = 0; i < challenges.length; i++) {
+                if (challenges[i].id === currentChallengeId) { ch = challenges[i]; break; }
+            }
+            if (!ch) return;
+
+            var isCorrect = false;
+
+            if (ch.type === "fix-bug" || ch.type === "output") {
+                isCorrect = (selectedChoiceIndex === ch.correctIndex);
+                var btns = document.querySelectorAll(".choice-btn");
+                for (var b = 0; b < btns.length; b++) {
+                    btns[b].disabled = true;
+                    if (b === ch.correctIndex) {
+                        btns[b].classList.add("correct");
+                    } else if (b === selectedChoiceIndex && !isCorrect) {
+                        btns[b].classList.add("wrong");
+                    }
+                }
+            } else {
+                var input = document.getElementById("fillInput");
+                var userAnswer = input.value.trim();
+                for (var a = 0; a < ch.answers.length; a++) {
+                    if (userAnswer === ch.answers[a]) {
+                        isCorrect = true;
+                        break;
+                    }
+                }
+                if (isCorrect) {
+                    input.classList.add("correct");
+                } else {
+                    input.classList.add("wrong");
+                }
+                input.disabled = true;
+            }
+
+            document.getElementById("checkBtn").disabled = true;
+
+            var resultEl = document.getElementById("resultSection");
+            var resultHtml = "";
+
+            if (isCorrect) {
+                resultHtml += '<div class="result-title">Correct!</div>';
+                resultHtml += '<div class="result-explanation">' + ch.explanation + '</div>';
+
+                // Find next challenge
+                var nextId = null;
+                var currentIdx = -1;
+                var filtered = [];
+                for (var fi = 0; fi < challenges.length; fi++) {
+                    if (currentFilter === "all" || challenges[fi].difficulty === currentFilter) {
+                        filtered.push(challenges[fi]);
+                        if (challenges[fi].id === ch.id) currentIdx = filtered.length - 1;
+                    }
+                }
+                if (currentIdx >= 0 && currentIdx < filtered.length - 1) {
+                    nextId = filtered[currentIdx + 1].id;
+                }
+
+                if (nextId !== null) {
+                    resultHtml += '<button class="next-btn" onclick="closeModal(); setTimeout(function(){ openChallenge(' + nextId + '); }, 300);">Next Challenge &rarr;</button>';
+                }
+
+                resultEl.innerHTML = resultHtml;
+                resultEl.className = "result-section correct";
+
+                // Update progress
+                var progress = getProgress();
+                if (progress.indexOf(ch.id) === -1) {
+                    progress.push(ch.id);
+                    setProgress(progress);
+                    setStreak(getStreak() + 1);
+                }
+
+                updateStats();
+                renderGrid();
+                launchConfetti();
+            } else {
+                resultHtml += '<div class="result-title">Not quite!</div>';
+                resultHtml += '<div class="result-explanation">That\'s not the right answer. ';
+                if (ch.type === "fill-blank") {
+                    resultHtml += 'The correct answer is: <code>' + escapeHtml(ch.answers[0]) + '</code>. ';
+                }
+                resultHtml += ch.explanation + '</div>';
+
+                // Find next challenge
+                var nextId2 = null;
+                var currentIdx2 = -1;
+                var filtered2 = [];
+                for (var fi2 = 0; fi2 < challenges.length; fi2++) {
+                    if (currentFilter === "all" || challenges[fi2].difficulty === currentFilter) {
+                        filtered2.push(challenges[fi2]);
+                        if (challenges[fi2].id === ch.id) currentIdx2 = filtered2.length - 1;
+                    }
+                }
+                if (currentIdx2 >= 0 && currentIdx2 < filtered2.length - 1) {
+                    nextId2 = filtered2[currentIdx2 + 1].id;
+                }
+
+                if (nextId2 !== null) {
+                    resultHtml += '<button class="next-btn" onclick="closeModal(); setTimeout(function(){ openChallenge(' + nextId2 + '); }, 300);">Next Challenge &rarr;</button>';
+                }
+
+                resultEl.innerHTML = resultHtml;
+                resultEl.className = "result-section wrong";
+
+                // Reset streak on wrong answer
+                setStreak(0);
+                updateStats();
+            }
+
+            selectedChoiceIndex = -1;
+        }
+        window.checkAnswer = checkAnswer;
+
+        function closeModal() {
+            document.getElementById("challengeModal").classList.remove("active");
+            document.body.style.overflow = "";
+            selectedChoiceIndex = -1;
+        }
+        window.closeModal = closeModal;
+
+        // Close modal on overlay click
+        document.getElementById("challengeModal").addEventListener("click", function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Close modal on Escape
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape") closeModal();
+        });
+
+        function launchConfetti() {
+            var container = document.getElementById("confettiContainer");
+            var colors = ["#6c5ce7", "#00cec9", "#a78bfa", "#fdcb6e", "#ff6b6b", "#55efc4"];
+            for (var i = 0; i < 40; i++) {
+                var piece = document.createElement("div");
+                piece.className = "confetti-piece";
+                piece.style.left = Math.random() * 100 + "%";
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDelay = (Math.random() * 0.5) + "s";
+                piece.style.animationDuration = (1 + Math.random() * 1.5) + "s";
+                var size = 6 + Math.random() * 8;
+                piece.style.width = size + "px";
+                piece.style.height = size + "px";
+                piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+                container.appendChild(piece);
+            }
+            setTimeout(function() {
+                container.innerHTML = "";
+            }, 2500);
+        }
+
+        // Initialize
+        updateStats();
+        renderGrid();
+    })();
+    </script>
+</body>
+</html>

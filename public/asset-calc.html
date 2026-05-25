@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free online Roblox asset size calculator. Estimate MeshPart, texture, and audio memory before you upload. Built for Roblox developers.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Asset Size Calculator — Estimate MeshPart & Texture Memory | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .calc-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 6rem 2rem 3rem;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            color: #888;
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .calc-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+        }
+        .calc-card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #6c5ce7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+        .calc-field {
+            margin-bottom: 0.8rem;
+        }
+        .calc-label {
+            display: block;
+            font-size: 0.82rem;
+            color: #888;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+        }
+        .calc-input {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .calc-input:focus { border-color: rgba(108,92,231,0.5); }
+        .calc-select {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+        }
+        .calc-select option { background: #1a1a2e; color: #e0e0e0; }
+        .calc-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .btn-calculate {
+            padding: 0.8rem 2.5rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108,92,231,0.4);
+        }
+        .btn-reset {
+            padding: 0.8rem 2rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #888;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-reset:hover {
+            background: rgba(255,255,255,0.1);
+            color: #e0e0e0;
+        }
+
+        /* Results */
+        .results-panel {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: none;
+        }
+        .results-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #00cec9;
+            margin-bottom: 1rem;
+        }
+        .result-bar {
+            margin-bottom: 1rem;
+        }
+        .result-bar-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+        .result-bar-label { color: #ccc; }
+        .result-bar-value { font-weight: 600; }
+        .result-bar-track {
+            height: 8px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .result-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .level-green { background: linear-gradient(90deg, #00b894, #00cec9); }
+        .level-yellow { background: linear-gradient(90deg, #fdcb6e, #e17055); }
+        .level-red { background: linear-gradient(90deg, #e17055, #d63031); }
+
+        .result-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+        .result-total-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        .result-total-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .result-verdict {
+            margin-top: 1rem;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .verdict-green {
+            background: rgba(0,184,148,0.1);
+            border: 1px solid rgba(0,184,148,0.3);
+            color: #00b894;
+        }
+        .verdict-yellow {
+            background: rgba(253,203,110,0.1);
+            border: 1px solid rgba(253,203,110,0.3);
+            color: #fdcb6e;
+        }
+        .verdict-red {
+            background: rgba(214,48,49,0.1);
+            border: 1px solid rgba(214,48,49,0.3);
+            color: #d63031;
+        }
+
+        /* Tips */
+        .tips-section {
+            margin-bottom: 2rem;
+            display: none;
+        }
+        .tips-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #6c5ce7;
+            margin-bottom: 0.8rem;
+        }
+        .tips-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+        .tip-card {
+            background: rgba(108,92,231,0.06);
+            border: 1px solid rgba(108,92,231,0.15);
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+        }
+        .tip-category {
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #00cec9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.3rem;
+        }
+        .tip-text {
+            font-size: 0.82rem;
+            color: #aaa;
+            line-height: 1.5;
+        }
+
+        /* Limits reference */
+        .limits-section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        .limits-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #6c5ce7;
+            margin-bottom: 0.8rem;
+        }
+        .limits-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .limits-table th {
+            text-align: left;
+            font-size: 0.78rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.5rem 0.8rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .limits-table td {
+            font-size: 0.85rem;
+            color: #ccc;
+            padding: 0.5rem 0.8rem;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .limits-table td:last-child {
+            font-family: 'Courier New', monospace;
+            color: #00cec9;
+        }
+        .copy-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .copy-toast.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .calc-grid { grid-template-columns: 1fr; }
+            .tips-grid { grid-template-columns: 1fr; }
+            .calc-actions { flex-direction: column; }
+            .btn-calculate, .btn-reset { width: 100%; text-align: center; }
+        }
+
+        /* Light theme overrides */
+        [data-theme="light"] .calc-card {
+            background: #fff;
+            border-color: rgba(0,0,0,0.08);
+            box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+        }
+        [data-theme="light"] .calc-input,
+        [data-theme="light"] .calc-select {
+            background: #f8f8fa;
+            border-color: rgba(0,0,0,0.12);
+            color: #1a1a2e;
+        }
+        [data-theme="light"] .calc-input:focus { background: #fff; border-color: rgba(108,92,231,0.5); }
+        [data-theme="light"] .calc-label { color: #666; }
+        [data-theme="light"] .calc-select option { background: #fff; color: #1a1a2e; }
+        [data-theme="light"] .results-panel {
+            background: #fff;
+            border-color: rgba(0,0,0,0.08);
+        }
+        [data-theme="light"] .result-bar-label { color: #555; }
+        [data-theme="light"] .result-bar-track { background: rgba(0,0,0,0.06); }
+        [data-theme="light"] .result-total { background: #f8f8fa; }
+        [data-theme="light"] .result-total-label { color: #666; }
+        [data-theme="light"] .tip-card {
+            background: rgba(108,92,231,0.04);
+            border-color: rgba(108,92,231,0.1);
+        }
+        [data-theme="light"] .tip-text { color: #666; }
+        [data-theme="light"] .limits-section {
+            background: #fff;
+            border-color: rgba(0,0,0,0.08);
+        }
+        [data-theme="light"] .limits-table th { border-bottom-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .limits-table td { color: #333; border-bottom-color: rgba(0,0,0,0.04); }
+        [data-theme="light"] .btn-reset {
+            background: rgba(0,0,0,0.04);
+            border-color: rgba(0,0,0,0.1);
+            color: #555;
+        }
+        [data-theme="light"] .section-subtitle { color: #777; }
+    </style>
+    <meta property="og:title" content="Roblox Asset Size Calculator — Estimate MeshPart & Texture Memory | Game-Hub">
+    <meta property="og:description" content="Free online Roblox asset size calculator. Estimate MeshPart, texture, and audio memory before you upload. Built for Roblox developers.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/asset-calc.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Asset Size Calculator — Estimate MeshPart & Texture Memory | Game-Hub">
+    <meta name="twitter:description" content="Free online Roblox asset size calculator. Estimate MeshPart, texture, and audio memory before you upload. Built for Roblox developers.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="calc-container">
+        <h1 class="section-title">Asset Size Calculator</h1>
+        <p class="section-subtitle">Estimate your game's memory usage and check it against Roblox performance budgets.</p>
+
+        <div class="calc-grid">
+            <div class="calc-card">
+                <div class="calc-card-title">Parts & Meshes</div>
+                <div class="calc-field">
+                    <label class="calc-label">Number of Parts</label>
+                    <input type="number" class="calc-input" id="numParts" value="0" min="0" placeholder="e.g. 5000">
+                </div>
+                <div class="calc-field">
+                    <label class="calc-label">Number of MeshParts</label>
+                    <input type="number" class="calc-input" id="numMeshes" value="0" min="0" placeholder="e.g. 200">
+                </div>
+                <div class="calc-field">
+                    <label class="calc-label">Average Mesh Complexity</label>
+                    <select class="calc-select" id="meshComplexity">
+                        <option value="low">Low (under 500 tris)</option>
+                        <option value="medium" selected>Medium (500-5,000 tris)</option>
+                        <option value="high">High (5,000-20,000 tris)</option>
+                        <option value="very-high">Very High (20,000+ tris)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="calc-card">
+                <div class="calc-card-title">Textures</div>
+                <div class="calc-field">
+                    <label class="calc-label">Number of Textures / Decals</label>
+                    <input type="number" class="calc-input" id="numTextures" value="0" min="0" placeholder="e.g. 50">
+                </div>
+                <div class="calc-field">
+                    <label class="calc-label">Average Resolution</label>
+                    <select class="calc-select" id="textureRes">
+                        <option value="256">256 x 256</option>
+                        <option value="512" selected>512 x 512</option>
+                        <option value="1024">1024 x 1024</option>
+                        <option value="2048">2048 x 2048</option>
+                        <option value="4096">4096 x 4096</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="calc-card">
+                <div class="calc-card-title">Scripts</div>
+                <div class="calc-field">
+                    <label class="calc-label">Number of Scripts</label>
+                    <input type="number" class="calc-input" id="numScripts" value="0" min="0" placeholder="e.g. 30">
+                </div>
+                <div class="calc-field">
+                    <label class="calc-label">Average Script Size</label>
+                    <select class="calc-select" id="scriptSize">
+                        <option value="small">Small (under 100 lines)</option>
+                        <option value="medium" selected>Medium (100-500 lines)</option>
+                        <option value="large">Large (500-2,000 lines)</option>
+                        <option value="very-large">Very Large (2,000+ lines)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="calc-card">
+                <div class="calc-card-title">Audio</div>
+                <div class="calc-field">
+                    <label class="calc-label">Number of Sound Files</label>
+                    <input type="number" class="calc-input" id="numSounds" value="0" min="0" placeholder="e.g. 10">
+                </div>
+                <div class="calc-field">
+                    <label class="calc-label">Average Duration (seconds)</label>
+                    <input type="number" class="calc-input" id="soundDuration" value="5" min="1" placeholder="e.g. 10">
+                </div>
+            </div>
+        </div>
+
+        <div class="calc-actions">
+            <button class="btn-calculate" onclick="calculate()">Calculate</button>
+            <button class="btn-reset" onclick="resetCalc()">Reset</button>
+        </div>
+
+        <div class="results-panel" id="resultsPanel">
+            <div class="results-title">Estimated Memory Usage</div>
+            <div id="resultBars"></div>
+            <div class="result-total">
+                <span class="result-total-label">Total Estimated</span>
+                <span class="result-total-value" id="totalMemory">0 MB</span>
+            </div>
+            <div class="result-verdict" id="verdict"></div>
+        </div>
+
+        <div class="tips-section" id="tipsSection">
+            <div class="tips-title">Optimization Tips</div>
+            <div class="tips-grid" id="tipsGrid"></div>
+        </div>
+
+        <div class="limits-section">
+            <div class="limits-title">Roblox Performance Limits Reference</div>
+            <table class="limits-table">
+                <thead>
+                    <tr>
+                        <th>Resource</th>
+                        <th>Recommended Limit</th>
+                        <th>Hard Limit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Total Parts</td>
+                        <td>Under 20,000 for smooth gameplay</td>
+                        <td>~100,000</td>
+                    </tr>
+                    <tr>
+                        <td>Client Memory Budget</td>
+                        <td>Under 1.5 GB for mobile support</td>
+                        <td>~3.2 GB</td>
+                    </tr>
+                    <tr>
+                        <td>Mesh Triangles (scene)</td>
+                        <td>Under 200,000 total</td>
+                        <td>~500,000</td>
+                    </tr>
+                    <tr>
+                        <td>Texture Memory</td>
+                        <td>Under 512 MB</td>
+                        <td>~1 GB</td>
+                    </tr>
+                    <tr>
+                        <td>Draw Calls</td>
+                        <td>Under 500 per frame</td>
+                        <td>~2,000</td>
+                    </tr>
+                    <tr>
+                        <td>Sound Memory</td>
+                        <td>Under 100 MB</td>
+                        <td>~256 MB</td>
+                    </tr>
+                    <tr>
+                        <td>Script Memory</td>
+                        <td>Under 256 MB</td>
+                        <td>~512 MB</td>
+                    </tr>
+                    <tr>
+                        <td>DataStore Request Rate</td>
+                        <td>60 + 10 * players / min</td>
+                        <td>Throttled past limit</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="copy-toast" id="copyToast">Copied to clipboard</div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/palette.html">Palette Generator</a>
+                <a href="/api-explorer.html">API Explorer</a>
+                <a href="/cheatsheet.html">Cheat Sheet</a>
+                <a href="/learn.html">Learn</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    // Memory estimation constants (in MB)
+    var PART_MEMORY = 0.001;     // ~1 KB per part
+    var MESH_MEMORY = {
+        'low': 0.05,             // 50 KB
+        'medium': 0.25,          // 250 KB
+        'high': 1.0,             // 1 MB
+        'very-high': 4.0         // 4 MB
+    };
+    var TEXTURE_MEMORY = {
+        '256': 0.25,             // 0.25 MB
+        '512': 1.0,              // 1 MB
+        '1024': 4.0,             // 4 MB
+        '2048': 16.0,            // 16 MB
+        '4096': 64.0             // 64 MB
+    };
+    var SCRIPT_MEMORY = {
+        'small': 0.01,           // 10 KB
+        'medium': 0.05,          // 50 KB
+        'large': 0.2,            // 200 KB
+        'very-large': 0.5        // 500 KB
+    };
+    // Sound: ~1.5 MB per minute of OGG audio
+    var SOUND_RATE = 0.025;      // MB per second
+
+    var BUDGET_TOTAL = 1500;     // 1.5 GB target
+
+    function calculate() {
+        var numParts = parseInt(document.getElementById('numParts').value) || 0;
+        var numMeshes = parseInt(document.getElementById('numMeshes').value) || 0;
+        var meshComp = document.getElementById('meshComplexity').value;
+        var numTextures = parseInt(document.getElementById('numTextures').value) || 0;
+        var texRes = document.getElementById('textureRes').value;
+        var numScripts = parseInt(document.getElementById('numScripts').value) || 0;
+        var scriptSz = document.getElementById('scriptSize').value;
+        var numSounds = parseInt(document.getElementById('numSounds').value) || 0;
+        var soundDur = parseFloat(document.getElementById('soundDuration').value) || 5;
+
+        var partsMem = numParts * PART_MEMORY;
+        var meshesMem = numMeshes * MESH_MEMORY[meshComp];
+        var textureMem = numTextures * TEXTURE_MEMORY[texRes];
+        var scriptMem = numScripts * SCRIPT_MEMORY[scriptSz];
+        var soundMem = numSounds * soundDur * SOUND_RATE;
+
+        var geometryMem = partsMem + meshesMem;
+        var totalMem = geometryMem + textureMem + scriptMem + soundMem;
+
+        var categories = [
+            { label: 'Parts', value: partsMem, budget: 100 },
+            { label: 'Meshes', value: meshesMem, budget: 200 },
+            { label: 'Textures', value: textureMem, budget: 512 },
+            { label: 'Scripts', value: scriptMem, budget: 256 },
+            { label: 'Audio', value: soundMem, budget: 100 }
+        ];
+
+        var barsHTML = '';
+        var tips = [];
+
+        for (var i = 0; i < categories.length; i++) {
+            var cat = categories[i];
+            var pct = Math.min((cat.value / cat.budget) * 100, 100);
+            var level = 'level-green';
+            var valueColor = '#00b894';
+
+            if (pct > 70) { level = 'level-yellow'; valueColor = '#fdcb6e'; }
+            if (pct > 90) { level = 'level-red'; valueColor = '#d63031'; }
+
+            barsHTML += '<div class="result-bar">' +
+                '<div class="result-bar-header">' +
+                    '<span class="result-bar-label">' + cat.label + '</span>' +
+                    '<span class="result-bar-value" style="color:' + valueColor + ';">' +
+                        cat.value.toFixed(1) + ' MB / ' + cat.budget + ' MB' +
+                    '</span>' +
+                '</div>' +
+                '<div class="result-bar-track">' +
+                    '<div class="result-bar-fill ' + level + '" style="width:' + pct + '%;"></div>' +
+                '</div>' +
+            '</div>';
+
+            // Add tips for high categories
+            if (pct > 50) {
+                tips.push(getTips(cat.label));
+            }
+        }
+
+        document.getElementById('resultBars').innerHTML = barsHTML;
+
+        // Total
+        var totalStr = totalMem < 1024 ? totalMem.toFixed(1) + ' MB' : (totalMem / 1024).toFixed(2) + ' GB';
+        document.getElementById('totalMemory').textContent = totalStr;
+
+        var totalPct = (totalMem / BUDGET_TOTAL) * 100;
+        var verdict = document.getElementById('verdict');
+
+        if (totalPct < 50) {
+            verdict.className = 'result-verdict verdict-green';
+            verdict.textContent = 'Excellent! Your game is well within the recommended memory budget. Mobile devices should have no issues.';
+            document.getElementById('totalMemory').style.color = '#00b894';
+        } else if (totalPct < 80) {
+            verdict.className = 'result-verdict verdict-yellow';
+            verdict.textContent = 'Moderate usage. Your game should run on most devices, but older mobile devices may experience lag. Consider optimizing the largest categories.';
+            document.getElementById('totalMemory').style.color = '#fdcb6e';
+        } else {
+            verdict.className = 'result-verdict verdict-red';
+            verdict.textContent = 'High memory usage! Your game may crash on mobile devices and lag on lower-end PCs. Optimization is strongly recommended.';
+            document.getElementById('totalMemory').style.color = '#d63031';
+        }
+
+        document.getElementById('resultsPanel').style.display = 'block';
+
+        // Tips
+        if (tips.length > 0) {
+            var tipsHTML = '';
+            for (var t = 0; t < tips.length; t++) {
+                for (var j = 0; j < tips[t].length; j++) {
+                    tipsHTML += '<div class="tip-card">' +
+                        '<div class="tip-category">' + tips[t][j].cat + '</div>' +
+                        '<div class="tip-text">' + tips[t][j].text + '</div>' +
+                    '</div>';
+                }
+            }
+            document.getElementById('tipsGrid').innerHTML = tipsHTML;
+            document.getElementById('tipsSection').style.display = 'block';
+        } else {
+            document.getElementById('tipsSection').style.display = 'none';
+        }
+
+        document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function getTips(category) {
+        var tipsMap = {
+            'Parts': [
+                { cat: 'Parts', text: 'Use MeshParts or Unions to combine multiple parts into single objects, reducing the total part count.' },
+                { cat: 'Parts', text: 'Enable StreamingEnabled in Workspace properties to load parts only when players are nearby.' },
+                { cat: 'Parts', text: 'Group distant decorative parts and set their RenderFidelity to lower values.' }
+            ],
+            'Meshes': [
+                { cat: 'Meshes', text: 'Reduce polygon count in your 3D modeling software. Most Roblox meshes work well under 5,000 triangles.' },
+                { cat: 'Meshes', text: 'Use Level of Detail (LOD) by setting RenderFidelity on MeshParts to Automatic.' },
+                { cat: 'Meshes', text: 'Reuse the same MeshId across multiple MeshParts when possible; Roblox caches shared meshes.' }
+            ],
+            'Textures': [
+                { cat: 'Textures', text: 'Downscale textures to 512x512 or smaller. Most Roblox surfaces do not need 1024+ resolution.' },
+                { cat: 'Textures', text: 'Use texture atlases to combine multiple small textures into a single image.' },
+                { cat: 'Textures', text: 'Avoid adding decals to every surface. Use SurfaceAppearance only where detail matters.' }
+            ],
+            'Scripts': [
+                { cat: 'Scripts', text: 'Combine related scripts into ModuleScripts to reduce overhead and improve organization.' },
+                { cat: 'Scripts', text: 'Disconnect event connections when they are no longer needed to prevent memory leaks.' },
+                { cat: 'Scripts', text: 'Avoid creating closures inside loops. Pre-define callback functions outside the loop.' }
+            ],
+            'Audio': [
+                { cat: 'Audio', text: 'Compress audio files and use shorter loops instead of long tracks where possible.' },
+                { cat: 'Audio', text: 'Stream long background music instead of preloading it. Use SoundService for ambient audio.' },
+                { cat: 'Audio', text: 'Limit the number of simultaneously playing sounds. Destroy Sound objects when finished.' }
+            ]
+        };
+        return tipsMap[category] || [];
+    }
+
+    function resetCalc() {
+        document.getElementById('numParts').value = '0';
+        document.getElementById('numMeshes').value = '0';
+        document.getElementById('meshComplexity').value = 'medium';
+        document.getElementById('numTextures').value = '0';
+        document.getElementById('textureRes').value = '512';
+        document.getElementById('numScripts').value = '0';
+        document.getElementById('scriptSize').value = 'medium';
+        document.getElementById('numSounds').value = '0';
+        document.getElementById('soundDuration').value = '5';
+        document.getElementById('resultsPanel').style.display = 'none';
+        document.getElementById('tipsSection').style.display = 'none';
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free Roblox developer learning paths. Structured courses that take you from total beginner to publishing your first Lua-powered game.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Dev Learning Paths — Free Beginner-to-Pro Courses | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .learn-container { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .learn-header { text-align: center; margin-bottom: 2.5rem; }
+        .learn-header .section-title { margin-bottom: 0.5rem; }
+        .learn-subtitle { color: #888; font-size: 1.1rem; margin-bottom: 2rem; }
+
+        /* Overall progress */
+        .overall-progress { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }
+        .overall-progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+        .overall-progress-label span:first-child { color: #e0e0e0; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; }
+        .overall-progress-label span:last-child { color: #00cec9; font-size: 0.85rem; font-weight: 600; }
+        .progress-track { background: rgba(255,255,255,0.06); border-radius: 6px; height: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #6c5ce7, #00cec9); transition: width 0.5s ease; }
+
+        /* Path grid */
+        .paths-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .path-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.5rem; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .path-card:hover { border-color: rgba(108,92,231,0.4); transform: translateY(-2px); }
+        .path-card.active { border-color: rgba(108,92,231,0.5); }
+        .path-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+        .path-title { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; color: #fff; margin-bottom: 0.5rem; }
+        .path-info { color: #888; font-size: 0.8rem; margin-bottom: 0.75rem; }
+        .difficulty-badge { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .difficulty-badge.beginner { background: rgba(0,206,201,0.15); color: #00cec9; }
+        .difficulty-badge.intermediate { background: rgba(108,92,231,0.15); color: #a29bfe; }
+        .difficulty-badge.advanced { background: rgba(225,112,85,0.15); color: #e17055; }
+        .path-progress { margin-top: 0.75rem; }
+        .path-progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: #666; margin-bottom: 0.4rem; }
+        .path-progress-track { background: rgba(255,255,255,0.06); border-radius: 4px; height: 6px; overflow: hidden; }
+        .path-progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #6c5ce7, #00cec9); transition: width 0.5s ease; }
+
+        /* Lesson list inside path card */
+        .lesson-list { margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.75rem; display: none; }
+        .path-card.active .lesson-list { display: block; }
+        .lesson-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.5rem; border-radius: 8px; cursor: pointer; transition: background 0.2s; font-size: 0.85rem; color: #aaa; }
+        .lesson-item:hover { background: rgba(255,255,255,0.04); }
+        .lesson-item.completed { color: #00cec9; }
+        .lesson-check { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.65rem; }
+        .lesson-item.completed .lesson-check { border-color: #00cec9; background: rgba(0,206,201,0.15); color: #00cec9; }
+        .lesson-num { color: #555; font-size: 0.75rem; min-width: 18px; }
+
+        /* Lesson viewer overlay */
+        .lesson-viewer { display: none; position: fixed; inset: 0; z-index: 1000; background: #0a0a0f; overflow-y: auto; }
+        .lesson-viewer.open { display: block; }
+        .lesson-viewer-inner { max-width: 800px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+        .lesson-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .lesson-back { background: none; border: 1px solid rgba(255,255,255,0.1); color: #aaa; padding: 0.4rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+        .lesson-back:hover { border-color: rgba(108,92,231,0.4); color: #fff; }
+        .lesson-breadcrumb { color: #555; font-size: 0.8rem; }
+        .lesson-breadcrumb strong { color: #a29bfe; }
+        .lesson-view-title { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; color: #fff; margin-bottom: 0.4rem; }
+        .lesson-view-subtitle { color: #888; font-size: 0.95rem; margin-bottom: 2rem; }
+
+        /* Lesson content */
+        .lesson-content h3 { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: #fff; margin: 2rem 0 0.75rem; }
+        .lesson-content p { color: #aaa; line-height: 1.85; margin-bottom: 1rem; font-size: 0.95rem; }
+        .lesson-content ul { color: #aaa; line-height: 1.85; margin-bottom: 1rem; padding-left: 1.5rem; }
+        .lesson-content li { margin-bottom: 0.4rem; font-size: 0.95rem; }
+        .lesson-content strong { color: #e0e0e0; }
+        .lesson-content code { background: rgba(108,92,231,0.12); color: #a29bfe; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.85rem; font-family: 'Courier New', monospace; }
+
+        .code-block-wrapper { position: relative; margin: 1rem 0 1.5rem; }
+        .code-block { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1.2rem 1.4rem; font-family: 'Courier New', monospace; font-size: 0.84rem; color: #00cec9; overflow-x: auto; white-space: pre; line-height: 1.7; tab-size: 4; }
+        .code-copy-btn { position: absolute; top: 0.6rem; right: 0.6rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #666; font-size: 0.7rem; padding: 0.3rem 0.6rem; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; opacity: 0; }
+        .code-block-wrapper:hover .code-copy-btn { opacity: 1; }
+        .code-copy-btn:hover { background: rgba(108,92,231,0.2); color: #a29bfe; }
+        .code-copy-btn.copied { background: rgba(0,184,148,0.15); color: #00b894; border-color: rgba(0,184,148,0.3); }
+
+        .takeaways { background: rgba(108,92,231,0.08); border-left: 3px solid #6c5ce7; border-radius: 0 10px 10px 0; padding: 1.2rem 1.5rem; margin: 2rem 0; }
+        .takeaways-title { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #6c5ce7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.75rem; }
+        .takeaways ul { color: #bbb; line-height: 1.85; padding-left: 1.2rem; margin: 0; }
+        .takeaways li { margin-bottom: 0.35rem; font-size: 0.9rem; }
+
+        /* Lesson bottom nav */
+        .lesson-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.06); gap: 1rem; flex-wrap: wrap; }
+        .btn-mark-complete { background: linear-gradient(135deg, #6c5ce7, #00cec9); color: #fff; border: none; padding: 0.7rem 1.6rem; border-radius: 8px; cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.9rem; transition: opacity 0.2s; }
+        .btn-mark-complete:hover { opacity: 0.85; }
+        .btn-mark-complete.completed { background: rgba(0,206,201,0.15); color: #00cec9; border: 1px solid rgba(0,206,201,0.3); cursor: default; }
+        .lesson-nav-btns { display: flex; gap: 0.75rem; }
+        .btn-lesson-nav { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: #aaa; padding: 0.55rem 1.2rem; border-radius: 8px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.85rem; transition: all 0.2s; }
+        .btn-lesson-nav:hover { border-color: rgba(108,92,231,0.4); color: #fff; }
+        .btn-lesson-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* Expand icon on path card */
+        .path-expand { position: absolute; top: 1.5rem; right: 1.5rem; color: #555; font-size: 0.8rem; transition: transform 0.3s; }
+        .path-card.active .path-expand { transform: rotate(180deg); }
+
+        /* External path card (links out to other tutorials) */
+        .external-section-title { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: #a29bfe; margin: 3rem 0 1.2rem; text-transform: uppercase; letter-spacing: 1px; }
+        .external-section-desc { color: #888; font-size: 0.9rem; margin-bottom: 1.2rem; }
+        .external-path-card { display: block; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.5rem; text-decoration: none; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .external-path-card:hover { border-color: rgba(85,239,196,0.4); transform: translateY(-2px); }
+        .external-path-card .path-meta { margin-bottom: 0.75rem; }
+        .external-path-card .difficulty-badge.external { background: rgba(85,239,196,0.15); color: #55efc4; }
+        .external-path-card .path-title { color: #fff; }
+        .external-path-card .path-info { color: #888; }
+        .external-path-card .external-arrow { position: absolute; top: 1.5rem; right: 1.5rem; color: #55efc4; font-size: 0.9rem; }
+        [data-theme="light"] .external-path-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .external-path-card .path-title { color: #1a1a2e; }
+        [data-theme="light"] .external-path-card .path-info { color: #666; }
+        [data-theme="light"] .external-section-title { color: #6c5ce7; }
+        [data-theme="light"] .external-section-desc { color: #666; }
+
+        @media (max-width: 700px) {
+            .learn-container { padding: 5rem 1rem 2rem; }
+            .paths-grid { grid-template-columns: 1fr; }
+            .lesson-viewer-inner { padding: 1.2rem 1rem 3rem; }
+            .lesson-view-title { font-size: 1.2rem; }
+            .lesson-bottom { flex-direction: column; align-items: stretch; text-align: center; }
+            .lesson-nav-btns { justify-content: center; }
+        }
+        /* Light theme overrides */
+        [data-theme="light"] .learn-subtitle { color: #666; }
+        [data-theme="light"] .overall-progress { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .overall-progress-label span:first-child { color: #1a1a2e; }
+        [data-theme="light"] .progress-track { background: rgba(0,0,0,0.06); }
+        [data-theme="light"] .path-card { background: #fff; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .path-title { color: #1a1a2e; }
+        [data-theme="light"] .path-info { color: #666; }
+        [data-theme="light"] .path-progress-label { color: #777; }
+        [data-theme="light"] .path-progress-track { background: rgba(0,0,0,0.06); }
+        [data-theme="light"] .path-expand { color: #999; }
+        [data-theme="light"] .lesson-list { border-top-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .lesson-item { color: #555; }
+        [data-theme="light"] .lesson-item:hover { background: rgba(0,0,0,0.03); }
+        [data-theme="light"] .lesson-check { border-color: rgba(0,0,0,0.15); }
+        [data-theme="light"] .lesson-num { color: #999; }
+        [data-theme="light"] .lesson-viewer { background: #f5f5f8; }
+        [data-theme="light"] .lesson-topbar { border-bottom-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .lesson-back { border-color: rgba(0,0,0,0.12); color: #666; }
+        [data-theme="light"] .lesson-back:hover { color: #1a1a2e; }
+        [data-theme="light"] .lesson-breadcrumb { color: #888; }
+        [data-theme="light"] .lesson-view-title { color: #1a1a2e; }
+        [data-theme="light"] .lesson-view-subtitle { color: #666; }
+        [data-theme="light"] .lesson-content h3 { color: #1a1a2e; }
+        [data-theme="light"] .lesson-content p { color: #555; }
+        [data-theme="light"] .lesson-content ul { color: #555; }
+        [data-theme="light"] .lesson-content strong { color: #1a1a2e; }
+        [data-theme="light"] .code-block { background: #1e1e2e; color: #00cec9; border-color: rgba(255,255,255,0.08); }
+        [data-theme="light"] .takeaways ul { color: #555; }
+        [data-theme="light"] .lesson-bottom { border-top-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .btn-lesson-nav { background: #fff; border-color: rgba(0,0,0,0.1); color: #666; }
+        [data-theme="light"] .btn-lesson-nav:hover { color: #1a1a2e; }
+    </style>
+    <meta property="og:title" content="Roblox Dev Learning Paths — Free Beginner-to-Pro Courses | Game-Hub">
+    <meta property="og:description" content="Free Roblox developer learning paths. Structured courses that take you from total beginner to publishing your first Lua-powered game.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/courses.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Dev Learning Paths — Free Beginner-to-Pro Courses | Game-Hub">
+    <meta name="twitter:description" content="Free Roblox developer learning paths. Structured courses that take you from total beginner to publishing your first Lua-powered game.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+
+<div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link active">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+<div class="learn-container">
+    <div class="learn-header">
+        <h1 class="section-title">Learning Paths</h1>
+        <p class="learn-subtitle">Master Roblox development step by step — completely free</p>
+    </div>
+
+    <div class="overall-progress" id="overallProgress">
+        <div class="overall-progress-label">
+            <span>Overall Progress</span>
+            <span id="overallText">0 / 34 lessons</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="overallFill" style="width:0%"></div>
+        </div>
+    </div>
+
+    <div class="paths-grid" id="pathsGrid"></div>
+
+    <h3 class="external-section-title">External Advanced Paths</h3>
+    <p class="external-section-desc">Deeper learning hosted on other sites — opens in a new tab.</p>
+    <div class="paths-grid">
+        <a href="https://aitutorial.dev/" target="_blank" rel="noopener noreferrer" class="external-path-card">
+            <span class="external-arrow">↗</span>
+            <div class="path-meta">
+                <span class="difficulty-badge external">External</span>
+            </div>
+            <div class="path-title">AI Tutorial</div>
+            <div class="path-info">Interactive lessons · ~aitutorial.dev</div>
+            <div class="path-progress">
+                <div class="path-progress-label"><span>Context Engineering · RAG · AI Agents</span></div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="lesson-viewer" id="lessonViewer">
+    <div class="lesson-viewer-inner" id="lessonViewerInner"></div>
+</div>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <span>Game - Hub</span>
+        </div>
+        <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="/playground.html">Playground</a>
+            <a href="/snippets.html">Snippets</a>
+            <a href="/challenges.html">Challenges</a>
+        </div>
+        <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+    </div>
+</footer>
+
+<script>
+// ========== LESSON DATA ==========
+var PATHS = [
+{
+    id: "beginner-scripting",
+    title: "Beginner Scripting",
+    difficulty: "beginner",
+    time: "4 hours",
+    lessons: [
+    {
+        id: "bs-1",
+        title: "Your First Script",
+        subtitle: "print, comments, output window",
+        content: [
+            { type: "text", value: "Every Roblox game is powered by scripts written in Luau, a fast and friendly programming language based on Lua. Before you can build anything interactive, you need to understand how to write and run a basic script. This lesson walks you through your very first lines of code." },
+            { type: "text", value: "In Roblox Studio, scripts live inside the Explorer panel. The most common place to put a script when you are starting out is inside <strong>ServerScriptService</strong>. Right-click on ServerScriptService, choose Insert Object, and select <strong>Script</strong>. A new script will open in the built-in code editor with a single line: <code>print(\"Hello world!\")</code>." },
+            { type: "text", value: "The <code>print()</code> function sends text to the <strong>Output</strong> window. If you do not see the Output window, open it from the View tab at the top of Studio. When you press Play, your script runs and the message appears in the Output panel. This is the primary way you will debug and test your code throughout development." },
+            { type: "text", value: "Comments let you leave notes in your code that Luau ignores completely. A single-line comment starts with two dashes. A multi-line comment starts with <code>--[[</code> and ends with <code>]]</code>. Good comments explain <strong>why</strong> something is done, not what the code literally does. As your scripts grow, comments become essential for keeping track of your logic." },
+            { type: "code", value: "-- This is a single-line comment\n\n--[[\n    This is a multi-line comment.\n    Everything between the brackets is ignored by Luau.\n]]\n\nprint(\"Hello world!\")       -- prints to the Output window\nprint(\"Welcome to Luau.\")   -- you can print any string\nprint(100)                   -- you can also print numbers\nprint(true)                  -- and booleans\nprint(10 + 5)                -- expressions are evaluated first" },
+            { type: "text", value: "When you click Play in Studio, the server starts, all Script objects run, and their output appears in the Output panel. If you see a red error message instead, read it carefully — it tells you the line number and what went wrong. Learning to read errors is one of the most valuable skills in programming." }
+        ],
+        takeaways: [
+            "print() sends values to the Output window for debugging",
+            "Single-line comments use -- and multi-line comments use --[[ ]]",
+            "Scripts placed in ServerScriptService run on the server when the game starts",
+            "The Output window (View > Output) is your primary debugging tool",
+            "Errors in Output show the line number where the problem occurred"
+        ]
+    },
+    {
+        id: "bs-2",
+        title: "Variables & Types",
+        subtitle: "local, string, number, boolean, nil",
+        content: [
+            { type: "text", value: "Variables are named containers that store values. In Luau, you create a variable with the <code>local</code> keyword followed by a name and an optional assignment. Always use <code>local</code> — it keeps the variable scoped properly and is faster than global variables." },
+            { type: "text", value: "Luau has several basic data types. <strong>Strings</strong> are sequences of characters wrapped in quotes. <strong>Numbers</strong> can be integers or decimals. <strong>Booleans</strong> are either <code>true</code> or <code>false</code>. <strong>Nil</strong> represents the absence of a value — a variable that has not been assigned anything is nil by default." },
+            { type: "text", value: "Variable names must start with a letter or underscore. They are case-sensitive, so <code>score</code> and <code>Score</code> are different variables. Choose descriptive names that make your code readable — <code>playerHealth</code> is far better than <code>x</code>." },
+            { type: "code", value: "-- Declaring variables\nlocal playerName = \"Alex\"        -- string\nlocal score = 0                   -- number (integer)\nlocal speed = 16.5                -- number (decimal)\nlocal isAlive = true              -- boolean\nlocal inventory = nil             -- nil (no value)\n\nprint(playerName)                 -- Alex\nprint(type(playerName))           -- string\nprint(type(score))                -- number\nprint(type(isAlive))              -- boolean\nprint(type(inventory))            -- nil\n\n-- Reassigning variables\nscore = 10\nprint(score)                      -- 10\n\nscore = score + 5\nprint(score)                      -- 15\n\n-- String concatenation uses two dots\nlocal greeting = \"Hello, \" .. playerName .. \"!\"\nprint(greeting)                   -- Hello, Alex!" },
+            { type: "text", value: "The <code>type()</code> function returns a string describing what kind of value a variable holds. This is useful when debugging, especially when a value is not what you expected. You can also convert between types: <code>tostring()</code> converts a number to a string, and <code>tonumber()</code> converts a string to a number if possible." },
+            { type: "code", value: "local num = 42\nlocal str = tostring(num)\nprint(str, type(str))             -- 42  string\n\nlocal back = tonumber(\"100\")\nprint(back, type(back))           -- 100  number\n\nlocal fail = tonumber(\"hello\")\nprint(fail)                       -- nil (conversion failed)" }
+        ],
+        takeaways: [
+            "Always declare variables with the local keyword for proper scoping",
+            "Luau has five basic types: string, number, boolean, nil, and table",
+            "Use type() to check what kind of value a variable holds",
+            "Strings are concatenated with the .. operator, not +",
+            "tostring() and tonumber() convert between types"
+        ]
+    },
+    {
+        id: "bs-3",
+        title: "Operators",
+        subtitle: "math, comparison, logical operators",
+        content: [
+            { type: "text", value: "Operators let you perform calculations, compare values, and combine conditions. Luau supports the standard set of arithmetic, comparison, and logical operators that you will use constantly throughout your scripts." },
+            { type: "text", value: "<strong>Arithmetic operators</strong> work on numbers. Addition (<code>+</code>), subtraction (<code>-</code>), multiplication (<code>*</code>), division (<code>/</code>), modulus (<code>%</code> gives the remainder), and exponentiation (<code>^</code> raises to a power). These follow normal math order of operations, and you can use parentheses to control precedence." },
+            { type: "text", value: "<strong>Comparison operators</strong> return a boolean. Equal to (<code>==</code>), not equal to (<code>~=</code>), less than (<code><</code>), greater than (<code>></code>), less than or equal (<code><=</code>), and greater than or equal (<code>>=</code>). Note that Luau uses <code>~=</code> for not-equal, unlike most other languages that use <code>!=</code>." },
+            { type: "code", value: "-- Arithmetic operators\nprint(10 + 3)     -- 13\nprint(10 - 3)     -- 7\nprint(10 * 3)     -- 30\nprint(10 / 3)     -- 3.3333333333333\nprint(10 % 3)     -- 1  (remainder of 10 / 3)\nprint(2 ^ 10)     -- 1024  (2 to the power of 10)\nprint(-5)         -- -5  (unary negation)\n\n-- Comparison operators\nprint(10 == 10)   -- true\nprint(10 ~= 5)    -- true\nprint(10 > 5)     -- true\nprint(3 <= 3)     -- true\nprint(\"a\" == \"b\") -- false  (strings can be compared too)" },
+            { type: "text", value: "<strong>Logical operators</strong> combine boolean expressions. <code>and</code> returns true only if both sides are true. <code>or</code> returns true if at least one side is true. <code>not</code> flips a boolean. These are essential for building complex conditions in if-statements." },
+            { type: "code", value: "-- Logical operators\nlocal health = 50\nlocal hasShield = true\n\nprint(health > 0 and hasShield)       -- true\nprint(health > 100 or hasShield)      -- true (hasShield is true)\nprint(not hasShield)                   -- false\n\n-- Short-circuit evaluation\n-- 'and' returns the first falsy value, or the last value\n-- 'or' returns the first truthy value, or the last value\nlocal name = nil\nlocal displayName = name or \"Guest\"\nprint(displayName)                     -- Guest\n\nlocal setting = false\nlocal result = setting and \"on\" or \"off\"\nprint(result)                          -- off" },
+            { type: "text", value: "The short-circuit pattern <code>value or default</code> is extremely common in Luau. It provides a fallback when a value might be nil. You will see this pattern everywhere in Roblox development — for example, setting default configuration values or providing fallback player names." }
+        ],
+        takeaways: [
+            "Arithmetic: +  -  *  /  %  ^ follow standard math precedence",
+            "Not-equal in Luau is ~= (tilde-equals), not !=",
+            "Logical operators are the words: and, or, not",
+            "The pattern 'value or default' provides a fallback for nil values",
+            "Short-circuit evaluation means Luau stops evaluating as soon as the result is determined"
+        ]
+    },
+    {
+        id: "bs-4",
+        title: "If/Else Statements",
+        subtitle: "conditionals, elseif, nested ifs",
+        content: [
+            { type: "text", value: "Conditional statements let your code make decisions. The <code>if</code> statement checks whether a condition is true and runs a block of code only when it is. This is one of the most fundamental building blocks of any program — without conditionals, every script would do exactly the same thing every time." },
+            { type: "text", value: "The basic structure is <code>if condition then ... end</code>. You can add <code>else</code> for an alternative path, or chain multiple checks with <code>elseif</code>. Luau considers <code>false</code> and <code>nil</code> to be falsy; everything else (including 0 and empty strings) is truthy." },
+            { type: "code", value: "local score = 85\n\n-- Simple if\nif score >= 90 then\n    print(\"Grade: A\")\nend\n\n-- if / else\nif score >= 60 then\n    print(\"You passed!\")\nelse\n    print(\"You failed.\")\nend\n\n-- if / elseif / else chain\nif score >= 90 then\n    print(\"Grade: A\")\nelseif score >= 80 then\n    print(\"Grade: B\")\nelseif score >= 70 then\n    print(\"Grade: C\")\nelseif score >= 60 then\n    print(\"Grade: D\")\nelse\n    print(\"Grade: F\")\nend\n-- Output: Grade: B" },
+            { type: "text", value: "You can nest if-statements inside each other to check combinations of conditions. However, deeply nested ifs become hard to read. In most cases, you can flatten them using <code>and</code> / <code>or</code> operators or by returning early from functions." },
+            { type: "code", value: "local player = { level = 10, hasKey = true, coins = 50 }\n\n-- Nested approach (harder to read)\nif player.level >= 5 then\n    if player.hasKey then\n        if player.coins >= 25 then\n            print(\"Door opens!\")\n        else\n            print(\"Not enough coins.\")\n        end\n    else\n        print(\"You need a key.\")\n    end\nelse\n    print(\"Level too low.\")\nend\n\n-- Flattened approach using 'and' (cleaner)\nif player.level >= 5 and player.hasKey and player.coins >= 25 then\n    print(\"Door opens!\")\nelse\n    print(\"Requirements not met.\")\nend" },
+            { type: "text", value: "A common beginner mistake is writing <code>if value == true then</code> when the value is already a boolean. Since Luau treats any truthy value as passing the condition, you can simply write <code>if value then</code>. Another common mistake is using a single <code>=</code> (assignment) instead of <code>==</code> (comparison) inside a condition, which will cause an error." }
+        ],
+        takeaways: [
+            "if/elseif/else lets your code branch based on conditions",
+            "Only false and nil are falsy in Luau; 0, \"\", and all other values are truthy",
+            "Combine conditions with and/or instead of deeply nesting ifs",
+            "Use == for comparison, not = (which is assignment)",
+            "A boolean variable can be checked directly: if isAlive then (no need for == true)"
+        ]
+    },
+    {
+        id: "bs-5",
+        title: "Loops",
+        subtitle: "for, while, repeat until, break",
+        content: [
+            { type: "text", value: "Loops let you run a block of code multiple times. Luau has three kinds of loops: <strong>for</strong> (numeric and generic), <strong>while</strong>, and <strong>repeat...until</strong>. Choosing the right loop depends on whether you know how many iterations you need upfront." },
+            { type: "text", value: "The <strong>numeric for loop</strong> counts from a start value to an end value with an optional step. The loop variable is automatically local to the loop. The <strong>while loop</strong> checks its condition before each iteration and runs as long as the condition is true. The <strong>repeat...until loop</strong> runs at least once and checks the condition after each iteration." },
+            { type: "code", value: "-- Numeric for loop: for variable = start, stop, step\nfor i = 1, 5 do\n    print(i)  -- prints 1, 2, 3, 4, 5\nend\n\n-- Counting by 2\nfor i = 0, 10, 2 do\n    print(i)  -- prints 0, 2, 4, 6, 8, 10\nend\n\n-- Counting down\nfor i = 5, 1, -1 do\n    print(i)  -- prints 5, 4, 3, 2, 1\nend\n\n-- While loop\nlocal count = 0\nwhile count < 3 do\n    count = count + 1\n    print(\"Count: \" .. count)\nend\n-- prints Count: 1, Count: 2, Count: 3\n\n-- Repeat...until (runs at least once)\nlocal n = 1\nrepeat\n    print(n)\n    n = n * 2\nuntil n > 50\n-- prints 1, 2, 4, 8, 16, 32" },
+            { type: "text", value: "The <code>break</code> keyword immediately exits the innermost loop. This is useful when you are searching for something and want to stop as soon as you find it. The <code>continue</code> keyword skips the rest of the current iteration and jumps to the next one — this is a Luau-specific feature not available in standard Lua." },
+            { type: "code", value: "-- break: stop the loop early\nfor i = 1, 100 do\n    if i == 5 then\n        break  -- exits the loop\n    end\n    print(i)\nend\n-- prints 1, 2, 3, 4\n\n-- continue: skip to next iteration\nfor i = 1, 10 do\n    if i % 3 == 0 then\n        continue  -- skip multiples of 3\n    end\n    print(i)\nend\n-- prints 1, 2, 4, 5, 7, 8, 10\n\n-- Practical example: find a part by name\nlocal parts = workspace:GetChildren()\nlocal target = nil\nfor _, child in parts do\n    if child.Name == \"TreasureChest\" then\n        target = child\n        break\n    end\nend\n\nif target then\n    print(\"Found it at\", target.Position)\nend" },
+            { type: "text", value: "Be careful with while loops — if the condition never becomes false, the loop runs forever and freezes your game. Always make sure something inside the loop changes so that the condition will eventually fail. A common pattern is adding <code>task.wait()</code> inside game loops to prevent the script from hanging." }
+        ],
+        takeaways: [
+            "Numeric for loops count from start to stop with an optional step",
+            "While loops check the condition before each iteration",
+            "Repeat...until loops always run at least once",
+            "break exits the loop immediately; continue skips to the next iteration",
+            "Always ensure while loops have a condition that eventually becomes false"
+        ]
+    },
+    {
+        id: "bs-6",
+        title: "Functions",
+        subtitle: "defining, calling, parameters, return",
+        content: [
+            { type: "text", value: "Functions are reusable blocks of code that you can call by name. They are the primary way you organize your scripts and avoid repeating yourself. A well-written function does one thing, has a clear name, and can be understood without reading its implementation." },
+            { type: "text", value: "You define a function with the <code>local function</code> syntax, give it a name, list its parameters in parentheses, write the body, and close it with <code>end</code>. Parameters are variables that receive values when the function is called. If you call a function with fewer arguments than it has parameters, the extra parameters are nil." },
+            { type: "code", value: "-- Defining and calling a function\nlocal function greet(name)\n    print(\"Hello, \" .. name .. \"!\")\nend\n\ngreet(\"Alex\")   -- Hello, Alex!\ngreet(\"Sam\")    -- Hello, Sam!\n\n-- Function with multiple parameters\nlocal function add(a, b)\n    return a + b\nend\n\nlocal sum = add(10, 20)\nprint(sum)  -- 30\n\n-- Returning multiple values\nlocal function getMinMax(a, b)\n    if a < b then\n        return a, b\n    else\n        return b, a\n    end\nend\n\nlocal min, max = getMinMax(15, 7)\nprint(\"Min:\", min, \"Max:\", max)  -- Min: 7  Max: 15" },
+            { type: "text", value: "Functions can have <strong>default parameter patterns</strong> using the <code>or</code> operator. Since Luau does not have built-in default parameters, the common pattern is to assign <code>param = param or defaultValue</code> at the start of the function body." },
+            { type: "code", value: "-- Default parameter pattern\nlocal function createEnemy(name, health, speed)\n    name = name or \"Zombie\"\n    health = health or 100\n    speed = speed or 16\n\n    print(name .. \" spawned with \" .. health .. \" HP\")\n    return { name = name, health = health, speed = speed }\nend\n\ncreateEnemy()                    -- Zombie spawned with 100 HP\ncreateEnemy(\"Skeleton\", 75)      -- Skeleton spawned with 75 HP\ncreateEnemy(\"Boss\", 500, 8)      -- Boss spawned with 500 HP\n\n-- Functions as values (first-class functions)\nlocal operations = {\n    add = function(a, b) return a + b end,\n    sub = function(a, b) return a - b end,\n    mul = function(a, b) return a * b end,\n}\n\nprint(operations.add(5, 3))  -- 8\nprint(operations.mul(4, 7))  -- 28" },
+            { type: "text", value: "Functions in Luau are first-class values, meaning you can store them in variables, pass them as arguments, and return them from other functions. This is especially useful for event callbacks in Roblox, where you connect a function to an event like PlayerAdded or Touched." }
+        ],
+        takeaways: [
+            "Define functions with local function name(params) ... end",
+            "return sends a value back to the caller and exits the function",
+            "Luau functions can return multiple values separated by commas",
+            "Use param = param or default for optional parameters",
+            "Functions are first-class values and can be stored in variables or passed as arguments"
+        ]
+    },
+    {
+        id: "bs-7",
+        title: "Tables",
+        subtitle: "arrays, dictionaries, ipairs, pairs",
+        content: [
+            { type: "text", value: "Tables are the only data structure in Luau, but they are incredibly flexible. A table can act as an array (ordered list), a dictionary (key-value pairs), or a mix of both. Nearly everything in Roblox scripting involves tables — player inventories, configuration data, leaderboards, and more." },
+            { type: "text", value: "An <strong>array</strong> is a table with numeric keys starting at 1 (not 0 like most other languages). You create one by listing values in curly braces. A <strong>dictionary</strong> uses named keys. You can access values with dot notation or bracket notation." },
+            { type: "code", value: "-- Array (ordered list)\nlocal fruits = { \"Apple\", \"Banana\", \"Cherry\" }\nprint(fruits[1])   -- Apple  (Luau arrays start at 1)\nprint(fruits[3])   -- Cherry\nprint(#fruits)     -- 3  (# gives the length)\n\n-- Add to end\ntable.insert(fruits, \"Date\")\nprint(#fruits)     -- 4\n\n-- Remove by index\ntable.remove(fruits, 2)  -- removes \"Banana\"\nprint(fruits[2])         -- Cherry (shifted down)\n\n-- Dictionary (key-value pairs)\nlocal player = {\n    name = \"Alex\",\n    level = 15,\n    coins = 250,\n    vip = true,\n}\n\nprint(player.name)         -- Alex\nprint(player[\"level\"])     -- 15  (bracket notation)\n\n-- Add or update a key\nplayer.coins = player.coins + 100\nplayer.guild = \"Warriors\"  -- new key\nprint(player.coins)        -- 350\nprint(player.guild)        -- Warriors" },
+            { type: "text", value: "To iterate over tables, Luau provides two functions. <code>ipairs()</code> iterates over array elements in order (stops at the first nil gap). The generalized <code>for...in</code> loop (or <code>pairs()</code>) iterates over all keys, but in no guaranteed order. In modern Luau, you can also iterate directly: <code>for i, v in array do</code>." },
+            { type: "code", value: "local weapons = { \"Sword\", \"Bow\", \"Staff\", \"Dagger\" }\n\n-- ipairs: iterate array in order\nfor index, weapon in ipairs(weapons) do\n    print(index, weapon)\nend\n-- 1 Sword, 2 Bow, 3 Staff, 4 Dagger\n\n-- Generalized iteration (modern Luau)\nfor i, weapon in weapons do\n    print(i, weapon)\nend\n\n-- pairs: iterate dictionary\nlocal stats = { health = 100, speed = 16, damage = 25 }\nfor key, value in pairs(stats) do\n    print(key .. \" = \" .. value)\nend\n\n-- Nested tables\nlocal inventory = {\n    { name = \"Health Potion\", quantity = 5 },\n    { name = \"Mana Potion\", quantity = 3 },\n    { name = \"Gold Key\", quantity = 1 },\n}\n\nfor _, item in inventory do\n    print(item.name .. \" x\" .. item.quantity)\nend\n-- Health Potion x5, Mana Potion x3, Gold Key x1\n\n-- table.find (Luau-specific)\nlocal index = table.find(weapons, \"Bow\")\nprint(index)  -- 2" },
+            { type: "text", value: "Useful table functions include <code>table.insert()</code>, <code>table.remove()</code>, <code>table.find()</code>, <code>table.sort()</code>, and <code>table.clone()</code> (Luau-specific). Remember that tables are passed by reference, so if you assign a table to a new variable, both variables point to the same data. Use <code>table.clone()</code> if you need an independent copy." }
+        ],
+        takeaways: [
+            "Tables are the only data structure in Luau, used as both arrays and dictionaries",
+            "Array indices start at 1, not 0",
+            "Use # to get array length, table.insert() to add, table.remove() to delete",
+            "ipairs iterates arrays in order; pairs iterates all keys in no guaranteed order",
+            "Tables are passed by reference; use table.clone() for a shallow copy"
+        ]
+    },
+    {
+        id: "bs-8",
+        title: "String Manipulation",
+        subtitle: "string.len, string.sub, string.find, string.format",
+        content: [
+            { type: "text", value: "Strings are everywhere in game development — player names, chat messages, item descriptions, formatted numbers. Luau provides a rich set of string functions that let you measure, search, extract, and format text. Mastering these will save you from writing tedious manual logic." },
+            { type: "text", value: "The <code>string</code> library contains all string manipulation functions. You can call them in two ways: <code>string.len(s)</code> or the shorthand method syntax <code>s:len()</code>. Both are equivalent, but the colon syntax is more common in modern Luau code." },
+            { type: "code", value: "local msg = \"Hello, World!\"\n\n-- Length\nprint(string.len(msg))       -- 13\nprint(#msg)                  -- 13  (# also works on strings)\n\n-- Case conversion\nprint(string.upper(msg))     -- HELLO, WORLD!\nprint(string.lower(msg))     -- hello, world!\n\n-- Substrings: string.sub(s, start, end)\nprint(string.sub(msg, 1, 5))   -- Hello\nprint(string.sub(msg, 8))      -- World!\nprint(string.sub(msg, -6))     -- orld!  (negative = from end)\n\n-- Repetition\nprint(string.rep(\"=-\", 10))    -- =-=-=-=-=-=-=-=-=-=-\n\n-- Reverse\nprint(string.reverse(msg))     -- !dlroW ,olleH" },
+            { type: "text", value: "<code>string.find()</code> searches for a pattern and returns the start and end positions. <code>string.match()</code> returns the matched text itself. <code>string.gmatch()</code> returns an iterator for finding all matches. <code>string.gsub()</code> replaces occurrences of a pattern." },
+            { type: "code", value: "local text = \"The player scored 150 points in 60 seconds\"\n\n-- Find: returns start, end positions\nlocal s, e = string.find(text, \"scored\")\nprint(s, e)                      -- 12  17\n\n-- Find with plain flag (no pattern matching)\nlocal pos = string.find(text, \"150\", 1, true)\nprint(pos)                       -- 19\n\n-- Match: returns captured text\nlocal num = string.match(text, \"%d+\")  -- %d+ matches one or more digits\nprint(num)                       -- 150\n\n-- gmatch: iterate all matches\nfor word in string.gmatch(text, \"%a+\") do\n    -- %a+ matches one or more letters\n    print(word)\nend\n-- The, player, scored, points, in, seconds\n\n-- gsub: replace occurrences\nlocal result = string.gsub(text, \"%d+\", \"[NUM]\")\nprint(result)\n-- The player scored [NUM] points in [NUM] seconds" },
+            { type: "text", value: "<code>string.format()</code> is the most powerful string function. It works like printf in C — you provide a template with format specifiers and pass values to fill them in. <code>%s</code> is for strings, <code>%d</code> for integers, <code>%f</code> for decimals, and <code>%02d</code> for zero-padded integers. This is much cleaner than concatenation for complex strings." },
+            { type: "code", value: "-- string.format examples\nlocal name = \"Alex\"\nlocal score = 1500\nlocal ratio = 0.756\n\nprint(string.format(\"Player: %s\", name))\n-- Player: Alex\n\nprint(string.format(\"Score: %d\", score))\n-- Score: 1500\n\nprint(string.format(\"Score: %08d\", score))\n-- Score: 00001500  (zero-padded to 8 digits)\n\nprint(string.format(\"Win rate: %.1f%%\", ratio * 100))\n-- Win rate: 75.6%  (%% prints a literal percent sign)\n\n-- Timer formatting\nlocal totalSeconds = 185\nlocal minutes = math.floor(totalSeconds / 60)\nlocal seconds = totalSeconds % 60\nprint(string.format(\"%02d:%02d\", minutes, seconds))\n-- 03:05\n\n-- Currency formatting\nlocal coins = 1500\nprint(string.format(\"$%d\", coins))\n-- $1500" }
+        ],
+        takeaways: [
+            "Use # or string.len() to get string length",
+            "string.sub(s, start, end) extracts a substring; negative indices count from the end",
+            "string.find() returns positions; string.match() returns captured text",
+            "string.gsub() replaces pattern matches in a string",
+            "string.format() is the cleanest way to build complex strings with embedded values"
+        ]
+    }
+    ]
+},
+{
+    id: "roblox-basics",
+    title: "Roblox Basics",
+    difficulty: "beginner",
+    time: "3.5 hours",
+    lessons: [
+    {
+        id: "rb-1",
+        title: "The Explorer & Properties",
+        subtitle: "understanding the hierarchy",
+        content: [
+            { type: "text", value: "Every Roblox game is made up of a tree of objects called <strong>Instances</strong>. The <strong>Explorer</strong> panel on the right side of Studio shows this tree. At the top level, you will see services like Workspace, Players, Lighting, ReplicatedStorage, and ServerScriptService. Every part, script, GUI element, and sound in your game is an Instance somewhere in this tree." },
+            { type: "text", value: "Each Instance has <strong>Properties</strong> — settings that control its appearance and behavior. When you select an object in the Explorer, its properties appear in the Properties panel. A Part, for example, has properties like Position, Size, Color, Anchored, CanCollide, and Transparency. Learning to read and modify properties is how you control everything in your game." },
+            { type: "text", value: "The hierarchy matters because of how scripts find objects. A child is an object inside another object. The Workspace contains all the 3D objects that players can see. You navigate the hierarchy in code using the dot operator or <code>:FindFirstChild()</code>." },
+            { type: "code", value: "-- Accessing objects in the hierarchy\nlocal workspace = game:GetService(\"Workspace\")\n\n-- Dot notation (errors if object does not exist)\nlocal part = workspace.SpawnLocation\nprint(part.Name)         -- SpawnLocation\nprint(part.Position)     -- vector value\nprint(part.BrickColor)   -- color value\n\n-- FindFirstChild (returns nil if not found, safer)\nlocal door = workspace:FindFirstChild(\"Door\")\nif door then\n    print(\"Door found at\", door.Position)\nelse\n    print(\"Door does not exist\")\nend\n\n-- WaitForChild (yields until found, use for replicated objects)\nlocal gui = game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\n\n-- Getting all children\nfor _, child in workspace:GetChildren() do\n    print(child.Name, child.ClassName)\nend\n\n-- Checking class type\nfor _, obj in workspace:GetDescendants() do\n    if obj:IsA(\"BasePart\") then\n        print(obj.Name, \"is a part\")\n    end\nend" },
+            { type: "text", value: "Use <code>:FindFirstChild()</code> when an object might not exist — it returns nil instead of throwing an error. Use <code>:WaitForChild()</code> in LocalScripts when you need an object that might not have replicated yet. Use <code>:GetChildren()</code> for direct children and <code>:GetDescendants()</code> for all nested objects. The <code>:IsA()</code> method checks if an object is a specific class or inherits from it." }
+        ],
+        takeaways: [
+            "The Explorer shows the full Instance hierarchy of your game",
+            "Properties control every aspect of an object's appearance and behavior",
+            "Use FindFirstChild() for safe access that returns nil instead of erroring",
+            "Use WaitForChild() in client scripts to wait for objects that may not have loaded yet",
+            "GetDescendants() finds all nested objects; IsA() checks class type including inheritance"
+        ]
+    },
+    {
+        id: "rb-2",
+        title: "Parts & CFrames",
+        subtitle: "creating, moving, rotating parts",
+        content: [
+            { type: "text", value: "Parts are the fundamental 3D building blocks in Roblox. Every wall, floor, platform, and projectile is a Part (or MeshPart). You can create and manipulate parts entirely through scripts, which is how you build dynamic game elements like spawning platforms, moving obstacles, or projectile systems." },
+            { type: "text", value: "A Part's <strong>Position</strong> is a <code>Vector3</code> representing its center in 3D world space. Its <strong>Size</strong> is also a Vector3 representing width, height, and depth. The <strong>CFrame</strong> (Coordinate Frame) combines position and rotation into a single value. CFrame is the most powerful way to position and orient objects in Roblox." },
+            { type: "code", value: "-- Creating a part from script\nlocal part = Instance.new(\"Part\")\npart.Name = \"MyPart\"\npart.Size = Vector3.new(4, 1, 4)\npart.Position = Vector3.new(0, 10, 0)\npart.Anchored = true\npart.BrickColor = BrickColor.new(\"Bright blue\")\npart.Material = Enum.Material.Neon\npart.Parent = workspace  -- always set Parent last\n\n-- Vector3 math\nlocal v1 = Vector3.new(10, 0, 5)\nlocal v2 = Vector3.new(3, 0, 3)\nprint(v1 + v2)           -- 13, 0, 8\nprint(v1 - v2)           -- 7, 0, 2\nprint(v1 * 2)            -- 20, 0, 10\nprint(v1.Magnitude)      -- distance from origin\nprint(v1.Unit)           -- normalized direction" },
+            { type: "text", value: "<strong>CFrame</strong> is what experienced developers use instead of setting Position directly. A CFrame encodes both where an object is and which direction it faces. You can multiply CFrames together to combine transformations, which is essential for relative positioning — for example, placing a hat on a character's head or a turret barrel relative to its base." },
+            { type: "code", value: "-- CFrame basics\nlocal cf = CFrame.new(10, 5, 0)  -- position only\npart.CFrame = cf\n\n-- CFrame with look-at target\nlocal origin = Vector3.new(0, 5, 0)\nlocal target = Vector3.new(10, 5, 10)\npart.CFrame = CFrame.lookAt(origin, target)\n-- part now faces toward (10, 5, 10)\n\n-- Rotation with CFrame.Angles (radians)\nlocal rotated = CFrame.new(0, 5, 0) * CFrame.Angles(0, math.rad(45), 0)\npart.CFrame = rotated\n-- part at (0,5,0) rotated 45 degrees on Y axis\n\n-- Relative offset: move 5 studs forward from current facing\npart.CFrame = part.CFrame * CFrame.new(0, 0, -5)\n-- In CFrame space, -Z is forward\n\n-- Smoothly moving a part\nlocal start = part.CFrame\nlocal goal = CFrame.new(20, 5, 0)\nfor i = 0, 1, 0.02 do\n    part.CFrame = start:Lerp(goal, i)\n    task.wait()\nend" },
+            { type: "text", value: "Always set <code>Parent</code> last when creating Instances in code. Setting the parent triggers replication and rendering — if you set properties after parenting, the object briefly appears with default values. The <code>Anchored</code> property determines whether physics affects the part. Anchored parts stay in place; unanchored parts fall and can be pushed." }
+        ],
+        takeaways: [
+            "Parts are the core 3D objects; create them with Instance.new(\"Part\")",
+            "Always set Parent last after configuring all other properties",
+            "CFrame combines position and rotation; use it instead of Position for precise control",
+            "CFrame.lookAt() points an object toward a target; CFrame.Angles() applies rotation",
+            "CFrame:Lerp() smoothly interpolates between two CFrame values"
+        ]
+    },
+    {
+        id: "rb-3",
+        title: "Events",
+        subtitle: "Touched, ClickDetector, PlayerAdded, CharacterAdded",
+        content: [
+            { type: "text", value: "Events are how Roblox tells your scripts that something happened. A player joined, a part was touched, a button was clicked — each of these fires an event. Your scripts <strong>connect</strong> a function to an event, and that function runs automatically every time the event fires. This is the core of making your game interactive." },
+            { type: "text", value: "You connect to an event using the <code>:Connect()</code> method, passing in a function. The connection stays active until you disconnect it or the object is destroyed. Events pass relevant arguments to your function — for example, Touched passes the part that touched it, and PlayerAdded passes the player who joined." },
+            { type: "code", value: "-- Touched event: fires when a part touches this part\nlocal lava = workspace:WaitForChild(\"LavaPart\")\n\nlava.Touched:Connect(function(hit)\n    -- 'hit' is the part that touched the lava\n    local character = hit.Parent\n    local humanoid = character:FindFirstChild(\"Humanoid\")\n    if humanoid then\n        humanoid.Health = 0\n    end\nend)\n\n-- ClickDetector: fires when a player clicks a part\nlocal button = workspace:WaitForChild(\"ButtonPart\")\nlocal clickDetector = Instance.new(\"ClickDetector\")\nclickDetector.Parent = button\n\nclickDetector.MouseClick:Connect(function(player)\n    print(player.Name .. \" clicked the button\")\nend)" },
+            { type: "code", value: "-- PlayerAdded: fires when a player joins the server\nlocal Players = game:GetService(\"Players\")\n\nPlayers.PlayerAdded:Connect(function(player)\n    print(player.Name .. \" joined the game\")\n\n    -- CharacterAdded: fires when their character spawns\n    player.CharacterAdded:Connect(function(character)\n        print(player.Name .. \" spawned\")\n\n        local humanoid = character:WaitForChild(\"Humanoid\")\n        humanoid.Died:Connect(function()\n            print(player.Name .. \" died\")\n        end)\n    end)\nend)\n\n-- PlayerRemoving: fires when a player leaves\nPlayers.PlayerRemoving:Connect(function(player)\n    print(player.Name .. \" left the game\")\nend)" },
+            { type: "text", value: "Events can also be disconnected. <code>:Connect()</code> returns a <strong>RBXScriptConnection</strong> object. Call <code>:Disconnect()</code> on it to stop listening. There is also <code>:Once()</code>, which connects a function that automatically disconnects after firing one time." },
+            { type: "code", value: "-- Disconnecting an event\nlocal connection = part.Touched:Connect(function(hit)\n    print(\"Touched by\", hit.Name)\nend)\n\n-- Later, stop listening\nconnection:Disconnect()\n\n-- :Once() fires only the first time\npart.Touched:Once(function(hit)\n    print(\"First touch only:\", hit.Name)\nend)\n\n-- :Wait() yields the current thread until the event fires\nprint(\"Waiting for a player...\")\nlocal player = Players.PlayerAdded:Wait()\nprint(player.Name .. \" was the first to join\")" }
+        ],
+        takeaways: [
+            "Events notify your code when something happens in the game",
+            ":Connect(function) attaches a handler that runs each time the event fires",
+            "Touched passes the other part; PlayerAdded passes the player object",
+            ":Disconnect() stops listening; :Once() auto-disconnects after one fire",
+            ":Wait() pauses the script until the event fires and returns the arguments"
+        ]
+    },
+    {
+        id: "rb-4",
+        title: "Services",
+        subtitle: "Players, Workspace, ReplicatedStorage, ServerScriptService",
+        content: [
+            { type: "text", value: "Services are singleton objects provided by the Roblox engine that manage different aspects of your game. You access them using <code>game:GetService(\"ServiceName\")</code>. While you can sometimes access services directly (like <code>game.Workspace</code>), using GetService is the recommended practice because it always works, even if the service is not visible in the Explorer." },
+            { type: "text", value: "<strong>Workspace</strong> contains all 3D objects visible in the game world. <strong>Players</strong> manages connected players. <strong>ReplicatedStorage</strong> is shared between server and client — put assets, modules, and RemoteEvents here. <strong>ServerScriptService</strong> holds server-side scripts that clients cannot access. <strong>ServerStorage</strong> holds assets only the server can see." },
+            { type: "code", value: "-- Accessing services\nlocal Players = game:GetService(\"Players\")\nlocal Workspace = game:GetService(\"Workspace\")\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal ServerScriptService = game:GetService(\"ServerScriptService\")\nlocal ServerStorage = game:GetService(\"ServerStorage\")\nlocal Lighting = game:GetService(\"Lighting\")\nlocal TweenService = game:GetService(\"TweenService\")\nlocal RunService = game:GetService(\"RunService\")\nlocal UserInputService = game:GetService(\"UserInputService\")\n\n-- Players: get a list of all connected players\nlocal allPlayers = Players:GetPlayers()\nfor _, player in allPlayers do\n    print(player.Name, \"- Level\", player.leaderstats.Level.Value)\nend\n\n-- ReplicatedStorage: store shared assets\nlocal swordTemplate = ReplicatedStorage:WaitForChild(\"SwordTool\")\nlocal swordClone = swordTemplate:Clone()\nswordClone.Parent = player.Backpack\n\n-- ServerStorage: server-only assets\nlocal mapTemplate = ServerStorage:WaitForChild(\"Map_Volcano\")\nlocal map = mapTemplate:Clone()\nmap.Parent = Workspace" },
+            { type: "text", value: "Key utility services include <strong>TweenService</strong> for smooth animations, <strong>RunService</strong> for per-frame updates, <strong>UserInputService</strong> for keyboard and mouse input (client only), <strong>Debris</strong> for automatic cleanup, and <strong>HttpService</strong> for JSON encoding and external HTTP requests." },
+            { type: "code", value: "-- TweenService: smooth animations\nlocal TweenService = game:GetService(\"TweenService\")\nlocal part = workspace:WaitForChild(\"Door\")\n\nlocal tweenInfo = TweenInfo.new(\n    1,                           -- duration in seconds\n    Enum.EasingStyle.Quad,       -- easing style\n    Enum.EasingDirection.Out     -- easing direction\n)\nlocal tween = TweenService:Create(part, tweenInfo, {\n    Position = part.Position + Vector3.new(0, 10, 0)\n})\ntween:Play()\n\n-- Debris: auto-destroy after delay\nlocal Debris = game:GetService(\"Debris\")\nlocal explosion = Instance.new(\"Part\")\nexplosion.Parent = workspace\nDebris:AddItem(explosion, 3)  -- destroyed after 3 seconds\n\n-- RunService: per-frame updates (client example)\nlocal RunService = game:GetService(\"RunService\")\nRunService.Heartbeat:Connect(function(deltaTime)\n    -- runs every frame, deltaTime is seconds since last frame\nend)" }
+        ],
+        takeaways: [
+            "Use game:GetService() to access any Roblox service reliably",
+            "Workspace holds 3D objects; ReplicatedStorage is shared between server and client",
+            "ServerScriptService and ServerStorage are server-only and invisible to clients",
+            "TweenService animates properties smoothly; Debris auto-cleans temporary objects",
+            "RunService.Heartbeat fires every frame for real-time updates"
+        ]
+    },
+    {
+        id: "rb-5",
+        title: "Client vs Server",
+        subtitle: "LocalScript vs Script, security model",
+        content: [
+            { type: "text", value: "Roblox uses a <strong>client-server architecture</strong>. The server is the authoritative source of truth — it manages game state, data, and physics. Each player's device runs a client that renders the world and handles input. Understanding the boundary between client and server is essential for writing secure, functional games." },
+            { type: "text", value: "A <strong>Script</strong> runs on the server. It can access ServerStorage, ServerScriptService, and all game data. A <strong>LocalScript</strong> runs on the client. It can access the player's camera, input, GUI, and local state, but cannot directly touch server-only containers. LocalScripts must be placed in specific locations: StarterPlayerScripts, StarterCharacterScripts, StarterGui, or a player's Backpack." },
+            { type: "text", value: "The most critical rule: <strong>never trust the client</strong>. Anything a LocalScript sends to the server could be manipulated by an exploiter. The server must always validate data it receives. If a client says \"give me 1000 coins,\" the server must check whether that is legitimate." },
+            { type: "code", value: "-- SERVER SCRIPT (in ServerScriptService)\n-- This code only runs on the server. Clients cannot see it.\nlocal Players = game:GetService(\"Players\")\nlocal ServerStorage = game:GetService(\"ServerStorage\")\n\nPlayers.PlayerAdded:Connect(function(player)\n    -- Server controls the actual game state\n    local leaderstats = Instance.new(\"Folder\")\n    leaderstats.Name = \"leaderstats\"\n    leaderstats.Parent = player\n\n    local coins = Instance.new(\"IntValue\")\n    coins.Name = \"Coins\"\n    coins.Value = 0\n    coins.Parent = leaderstats\nend)" },
+            { type: "code", value: "-- LOCAL SCRIPT (in StarterPlayerScripts)\n-- This code runs on the player's device.\nlocal Players = game:GetService(\"Players\")\nlocal UserInputService = game:GetService(\"UserInputService\")\nlocal player = Players.LocalPlayer\n\n-- Client handles input and UI\nUserInputService.InputBegan:Connect(function(input, processed)\n    if processed then return end  -- ignore if typing in chat\n\n    if input.KeyCode == Enum.KeyCode.E then\n        print(\"E key pressed\")\n        -- To affect game state, the client must send a request\n        -- to the server via a RemoteEvent or RemoteFunction\n    end\nend)\n\n-- Client can read replicated values\nlocal leaderstats = player:WaitForChild(\"leaderstats\")\nlocal coins = leaderstats:WaitForChild(\"Coins\")\nprint(\"You have \" .. coins.Value .. \" coins\")" },
+            { type: "text", value: "Objects in Workspace and ReplicatedStorage are visible to both server and client. Objects in ServerStorage and ServerScriptService are server-only. Changes made on the server replicate to all clients automatically. Changes made on the client only exist locally — other players cannot see them, and the server does not know about them." }
+        ],
+        takeaways: [
+            "Scripts run on the server; LocalScripts run on the client",
+            "The server is the authority; never trust data sent from the client",
+            "LocalScripts must be in StarterPlayerScripts, StarterCharacterScripts, StarterGui, or Backpack",
+            "Server changes replicate to all clients; client changes are local only",
+            "Use RemoteEvents to communicate between client and server (covered next lesson)"
+        ]
+    },
+    {
+        id: "rb-6",
+        title: "RemoteEvents",
+        subtitle: "client-server communication",
+        content: [
+            { type: "text", value: "Since Scripts and LocalScripts run in separate environments, they cannot call each other's functions directly. <strong>RemoteEvents</strong> bridge this gap. They allow the client to send messages to the server and vice versa. This is how you handle player actions: the client detects input, fires a RemoteEvent, and the server processes the request." },
+            { type: "text", value: "A RemoteEvent is an Instance you create (usually in ReplicatedStorage so both sides can access it). The client calls <code>:FireServer()</code> to send data to the server. The server listens with <code>.OnServerEvent</code>. Going the other direction, the server calls <code>:FireClient(player)</code> or <code>:FireAllClients()</code>, and the client listens with <code>.OnClientEvent</code>." },
+            { type: "code", value: "-- SETUP: Create a RemoteEvent in ReplicatedStorage\n-- (You can do this manually in Studio or via script)\n\n-- SERVER SCRIPT (ServerScriptService)\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal Players = game:GetService(\"Players\")\n\nlocal buyRemote = ReplicatedStorage:WaitForChild(\"BuyItemEvent\")\n\nbuyRemote.OnServerEvent:Connect(function(player, itemName)\n    -- 'player' is always the first argument (added automatically)\n    -- VALIDATE everything the client sends\n    if typeof(itemName) ~= \"string\" then return end\n    if #itemName > 50 then return end\n\n    local coins = player.leaderstats.Coins\n    local prices = { Sword = 100, Shield = 75, Potion = 25 }\n\n    local price = prices[itemName]\n    if not price then\n        warn(player.Name .. \" tried to buy invalid item: \" .. itemName)\n        return\n    end\n\n    if coins.Value >= price then\n        coins.Value = coins.Value - price\n        print(player.Name .. \" bought \" .. itemName)\n        -- Give the item to the player here\n        buyRemote:FireClient(player, true, itemName)\n    else\n        buyRemote:FireClient(player, false, \"Not enough coins\")\n    end\nend)" },
+            { type: "code", value: "-- LOCAL SCRIPT (StarterPlayerScripts)\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal buyRemote = ReplicatedStorage:WaitForChild(\"BuyItemEvent\")\n\n-- Send a purchase request to the server\nlocal function buyItem(itemName)\n    buyRemote:FireServer(itemName)\nend\n\n-- Listen for server response\nbuyRemote.OnClientEvent:Connect(function(success, message)\n    if success then\n        print(\"Purchase successful: \" .. message)\n    else\n        print(\"Purchase failed: \" .. message)\n    end\nend)\n\n-- Example: buy a sword when pressing B\nlocal UserInputService = game:GetService(\"UserInputService\")\nUserInputService.InputBegan:Connect(function(input, processed)\n    if processed then return end\n    if input.KeyCode == Enum.KeyCode.B then\n        buyItem(\"Sword\")\n    end\nend)" },
+            { type: "text", value: "<strong>RemoteFunctions</strong> are similar but support return values — the client calls <code>:InvokeServer()</code> and the server's <code>.OnServerInvoke</code> callback returns a result. However, RemoteFunctions can be risky: if the client invokes and the server callback errors, the client hangs indefinitely. Many developers prefer using RemoteEvents for all communication and sending responses as separate FireClient calls." }
+        ],
+        takeaways: [
+            "RemoteEvents let clients and servers send messages to each other",
+            "Client uses :FireServer(); server listens with .OnServerEvent",
+            "Server uses :FireClient(player) or :FireAllClients(); client listens with .OnClientEvent",
+            "The server must validate all data received from clients to prevent exploits",
+            "Prefer RemoteEvents over RemoteFunctions to avoid hanging if callbacks error"
+        ]
+    },
+    {
+        id: "rb-7",
+        title: "User Interface",
+        subtitle: "ScreenGui, TextLabel, TextButton, UIListLayout",
+        content: [
+            { type: "text", value: "User interfaces in Roblox are built with <strong>GUI objects</strong> that display 2D elements on the player's screen. Everything starts with a <strong>ScreenGui</strong> placed inside StarterGui. When a player joins, Roblox clones the contents of StarterGui into the player's PlayerGui. GUI elements are controlled by LocalScripts since they are client-side." },
+            { type: "text", value: "The most common GUI elements are <strong>Frame</strong> (a container), <strong>TextLabel</strong> (displays text), <strong>TextButton</strong> (clickable text), <strong>ImageLabel</strong> (displays an image), and <strong>ImageButton</strong> (clickable image). Position and size use the <strong>UDim2</strong> type, which combines a scale component (percentage of parent) and an offset component (pixels)." },
+            { type: "code", value: "-- Creating a simple HUD from a LocalScript\nlocal Players = game:GetService(\"Players\")\nlocal player = Players.LocalPlayer\nlocal playerGui = player:WaitForChild(\"PlayerGui\")\n\n-- Create the ScreenGui\nlocal screenGui = Instance.new(\"ScreenGui\")\nscreenGui.Name = \"HUD\"\nscreenGui.ResetOnSpawn = false  -- persists when character respawns\nscreenGui.Parent = playerGui\n\n-- Create a Frame as a container\nlocal frame = Instance.new(\"Frame\")\nframe.Name = \"CoinDisplay\"\nframe.Size = UDim2.new(0, 200, 0, 50)\n-- UDim2.new(scaleX, offsetX, scaleY, offsetY)\nframe.Position = UDim2.new(0.5, -100, 0, 10)\n-- centered: 50% across, then offset -100px (half the width)\nframe.BackgroundColor3 = Color3.fromRGB(30, 30, 40)\nframe.BorderSizePixel = 0\nframe.Parent = screenGui\n\n-- Add rounded corners\nlocal corner = Instance.new(\"UICorner\")\ncorner.CornerRadius = UDim.new(0, 8)\ncorner.Parent = frame\n\n-- Add a text label\nlocal label = Instance.new(\"TextLabel\")\nlabel.Size = UDim2.new(1, 0, 1, 0)  -- fill the frame\nlabel.BackgroundTransparency = 1\nlabel.Text = \"Coins: 0\"\nlabel.TextColor3 = Color3.fromRGB(255, 215, 0)\nlabel.Font = Enum.Font.GothamBold\nlabel.TextSize = 22\nlabel.Parent = frame" },
+            { type: "text", value: "Layout objects like <strong>UIListLayout</strong>, <strong>UIGridLayout</strong>, and <strong>UIPadding</strong> automatically arrange children inside a Frame. UIListLayout stacks elements vertically or horizontally with configurable spacing. This is much easier than positioning each element manually." },
+            { type: "code", value: "-- UIListLayout: auto-arrange children in a list\nlocal menuFrame = Instance.new(\"Frame\")\nmenuFrame.Size = UDim2.new(0, 250, 0, 300)\nmenuFrame.Position = UDim2.new(0.5, -125, 0.5, -150)\nmenuFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)\nmenuFrame.Parent = screenGui\n\nlocal layout = Instance.new(\"UIListLayout\")\nlayout.Padding = UDim.new(0, 8)       -- 8px gap between items\nlayout.HorizontalAlignment = Enum.HorizontalAlignment.Center\nlayout.Parent = menuFrame\n\nlocal padding = Instance.new(\"UIPadding\")\npadding.PaddingAll = UDim.new(0, 12)\npadding.Parent = menuFrame\n\n-- Create buttons\nlocal buttonNames = { \"Play\", \"Shop\", \"Settings\", \"Quit\" }\nfor _, name in buttonNames do\n    local btn = Instance.new(\"TextButton\")\n    btn.Size = UDim2.new(1, 0, 0, 40)\n    btn.BackgroundColor3 = Color3.fromRGB(108, 92, 231)\n    btn.TextColor3 = Color3.new(1, 1, 1)\n    btn.Font = Enum.Font.GothamBold\n    btn.TextSize = 16\n    btn.Text = name\n    btn.Parent = menuFrame\n\n    local corner = Instance.new(\"UICorner\")\n    corner.CornerRadius = UDim.new(0, 6)\n    corner.Parent = btn\n\n    btn.MouseButton1Click:Connect(function()\n        print(name .. \" button clicked\")\n    end)\nend" },
+            { type: "text", value: "For polished UIs, use <strong>UICorner</strong> for rounded corners, <strong>UIStroke</strong> for borders, <strong>UIGradient</strong> for color gradients, and <strong>UIAspectRatioConstraint</strong> to maintain aspect ratios on different screen sizes. Combine scale-based sizing with offset-based minimums to make your UI responsive across devices." }
+        ],
+        takeaways: [
+            "ScreenGui in StarterGui is the root for all 2D interface elements",
+            "UDim2.new(scaleX, offsetX, scaleY, offsetY) controls size and position",
+            "Use Frames as containers and UIListLayout to auto-arrange children",
+            "TextButton.MouseButton1Click fires when the player clicks the button",
+            "Set ResetOnSpawn = false to keep a GUI alive when the character respawns"
+        ]
+    }
+    ]
+},
+{
+    id: "game-systems",
+    title: "Game Systems",
+    difficulty: "intermediate",
+    time: "4 hours",
+    lessons: [
+    {
+        id: "gs-1",
+        title: "Leaderstats",
+        subtitle: "creating player stats, displaying on leaderboard",
+        content: [
+            { type: "text", value: "Leaderstats are the player statistics that appear on the in-game leaderboard (the tab menu). Roblox automatically displays any IntValue or StringValue inside a folder named exactly <code>leaderstats</code> (lowercase) parented to the Player object. This is the standard way to show scores, coins, levels, or any other stat." },
+            { type: "text", value: "You create leaderstats in a server Script inside PlayerAdded. Each stat is an IntValue (for numbers) or StringValue (for text). The name of the value object is the column header on the leaderboard. Players see all other players' stats in the tab menu, making this a quick way to add competition to your game." },
+            { type: "code", value: "-- Server Script in ServerScriptService\nlocal Players = game:GetService(\"Players\")\n\nPlayers.PlayerAdded:Connect(function(player)\n    -- Create the leaderstats folder\n    local leaderstats = Instance.new(\"Folder\")\n    leaderstats.Name = \"leaderstats\"  -- must be exactly this name\n    leaderstats.Parent = player\n\n    -- Create individual stats\n    local coins = Instance.new(\"IntValue\")\n    coins.Name = \"Coins\"\n    coins.Value = 0\n    coins.Parent = leaderstats\n\n    local level = Instance.new(\"IntValue\")\n    level.Name = \"Level\"\n    level.Value = 1\n    level.Parent = leaderstats\n\n    local kills = Instance.new(\"IntValue\")\n    kills.Name = \"Kills\"\n    kills.Value = 0\n    kills.Parent = leaderstats\nend)" },
+            { type: "text", value: "Once leaderstats are set up, any script can read or modify them by navigating to the player's leaderstats folder. Here is how you might award coins when a player picks up a collectible, or increment kills when they defeat another player." },
+            { type: "code", value: "-- Awarding coins when touching a collectible (Server Script)\nlocal function setupCoin(coinPart)\n    local debounce = false\n    coinPart.Touched:Connect(function(hit)\n        if debounce then return end\n        local character = hit.Parent\n        local player = Players:GetPlayerFromCharacter(character)\n        if not player then return end\n\n        debounce = true\n        local coins = player.leaderstats.Coins\n        coins.Value = coins.Value + 10\n\n        -- Visual feedback\n        coinPart.Transparency = 1\n        coinPart.CanCollide = false\n\n        -- Respawn after 30 seconds\n        task.delay(30, function()\n            coinPart.Transparency = 0\n            coinPart.CanCollide = true\n            debounce = false\n        end)\n    end)\nend\n\n-- Set up all coin parts in the workspace\nfor _, obj in workspace:WaitForChild(\"Coins\"):GetChildren() do\n    setupCoin(obj)\nend\n\n-- Reading stats from a LocalScript\nlocal player = Players.LocalPlayer\nlocal leaderstats = player:WaitForChild(\"leaderstats\")\nlocal coins = leaderstats:WaitForChild(\"Coins\")\n\ncoins.Changed:Connect(function(newValue)\n    print(\"Coins updated to: \" .. newValue)\n    -- Update your custom UI here\nend)" }
+        ],
+        takeaways: [
+            "A folder named exactly 'leaderstats' under the Player auto-populates the leaderboard",
+            "Use IntValue for numbers and StringValue for text stats",
+            "Create leaderstats inside Players.PlayerAdded on the server",
+            "Use the .Changed event to react when a stat value updates",
+            "Debounce patterns prevent Touched events from firing multiple times"
+        ]
+    },
+    {
+        id: "gs-2",
+        title: "DataStores",
+        subtitle: "saving and loading player data",
+        content: [
+            { type: "text", value: "DataStores let you save player data persistently so it survives between game sessions. Without DataStores, everything resets when a player leaves. The <strong>DataStoreService</strong> provides key-value storage where you associate data with a key (usually the player's UserId). DataStores only work on the server and require the game to be published." },
+            { type: "text", value: "The basic flow is: when a player joins, <strong>load</strong> their data with <code>:GetAsync()</code>. While they play, keep their data in memory (in leaderstats or a table). When they leave, <strong>save</strong> their data with <code>:SetAsync()</code>. Always wrap DataStore calls in <code>pcall()</code> because they can fail due to network issues or rate limits." },
+            { type: "code", value: "-- Server Script in ServerScriptService\nlocal Players = game:GetService(\"Players\")\nlocal DataStoreService = game:GetService(\"DataStoreService\")\n\nlocal playerStore = DataStoreService:GetDataStore(\"PlayerData_v1\")\n\nlocal DEFAULT_DATA = {\n    Coins = 0,\n    Level = 1,\n    Kills = 0,\n}\n\n-- Load data when player joins\nPlayers.PlayerAdded:Connect(function(player)\n    local key = \"Player_\" .. player.UserId\n\n    -- Create leaderstats\n    local leaderstats = Instance.new(\"Folder\")\n    leaderstats.Name = \"leaderstats\"\n    leaderstats.Parent = player\n\n    -- Load saved data\n    local success, data = pcall(function()\n        return playerStore:GetAsync(key)\n    end)\n\n    if not success then\n        warn(\"Failed to load data for \" .. player.Name)\n        data = nil\n    end\n\n    -- Use saved data or defaults\n    data = data or DEFAULT_DATA\n\n    for statName, defaultValue in DEFAULT_DATA do\n        local stat = Instance.new(\"IntValue\")\n        stat.Name = statName\n        stat.Value = data[statName] or defaultValue\n        stat.Parent = leaderstats\n    end\nend)" },
+            { type: "code", value: "-- Save data when player leaves\nlocal function savePlayerData(player)\n    local key = \"Player_\" .. player.UserId\n    local leaderstats = player:FindFirstChild(\"leaderstats\")\n    if not leaderstats then return end\n\n    local data = {}\n    for _, stat in leaderstats:GetChildren() do\n        data[stat.Name] = stat.Value\n    end\n\n    local success, err = pcall(function()\n        playerStore:SetAsync(key, data)\n    end)\n\n    if success then\n        print(\"Saved data for \" .. player.Name)\n    else\n        warn(\"Failed to save data for \" .. player.Name .. \": \" .. err)\n    end\nend\n\nPlayers.PlayerRemoving:Connect(savePlayerData)\n\n-- Also save on server shutdown (important!)\ngame:BindToClose(function()\n    for _, player in Players:GetPlayers() do\n        savePlayerData(player)\n    end\nend)" },
+            { type: "text", value: "Key points about DataStores: they have rate limits (roughly 60 requests per minute per key), so do not save on every coin pickup. Save when the player leaves and on server shutdown via <code>game:BindToClose()</code>. Version your DataStore name (e.g., \"PlayerData_v1\") so you can migrate data later. For production games, consider using <code>:UpdateAsync()</code> instead of <code>:SetAsync()</code> to avoid overwriting newer saves." }
+        ],
+        takeaways: [
+            "DataStoreService persists player data between game sessions",
+            "Always wrap DataStore calls in pcall() because they can fail",
+            "Load on PlayerAdded, save on PlayerRemoving and game:BindToClose()",
+            "Use UpdateAsync() in production to safely handle concurrent writes",
+            "Version your DataStore names so you can migrate data formats later"
+        ]
+    },
+    {
+        id: "gs-3",
+        title: "Inventory System",
+        subtitle: "storing items, equipping, using",
+        content: [
+            { type: "text", value: "An inventory system tracks which items a player owns. At its core, it is a table on the server mapping item names to quantities or item data. The tricky part is keeping the server authoritative while displaying the inventory to the client via GUI and handling equip/use actions through RemoteEvents." },
+            { type: "text", value: "There are two common patterns: a <strong>simple array</strong> of item names (good for games where items are unique), or a <strong>dictionary with quantities</strong> (good for stackable items like potions). For this lesson, we will build a quantity-based inventory with add, remove, and equip functionality." },
+            { type: "code", value: "-- Server Script: Inventory Manager\nlocal Players = game:GetService(\"Players\")\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\n\n-- Item definitions\nlocal ITEMS = {\n    Sword = { category = \"weapon\", damage = 25, maxStack = 1 },\n    Shield = { category = \"armor\", defense = 15, maxStack = 1 },\n    HealthPotion = { category = \"consumable\", heal = 50, maxStack = 10 },\n    SpeedBoost = { category = \"consumable\", speedMult = 1.5, maxStack = 5 },\n}\n\n-- In-memory inventory per player\nlocal inventories = {}\n\nlocal function getInventory(player)\n    return inventories[player.UserId] or {}\nend\n\nlocal function addItem(player, itemName, quantity)\n    quantity = quantity or 1\n    local itemDef = ITEMS[itemName]\n    if not itemDef then return false, \"Item does not exist\" end\n\n    local inv = getInventory(player)\n    local current = inv[itemName] or 0\n    local maxStack = itemDef.maxStack or 99\n\n    if current + quantity > maxStack then\n        return false, \"Inventory full for this item\"\n    end\n\n    inv[itemName] = current + quantity\n    inventories[player.UserId] = inv\n    return true, inv[itemName]\nend\n\nlocal function removeItem(player, itemName, quantity)\n    quantity = quantity or 1\n    local inv = getInventory(player)\n    local current = inv[itemName] or 0\n\n    if current < quantity then\n        return false, \"Not enough items\"\n    end\n\n    inv[itemName] = current - quantity\n    if inv[itemName] <= 0 then\n        inv[itemName] = nil\n    end\n    return true\nend" },
+            { type: "code", value: "-- Remote events for client communication\nlocal invRemote = Instance.new(\"RemoteEvent\")\ninvRemote.Name = \"InventoryEvent\"\ninvRemote.Parent = ReplicatedStorage\n\ninvRemote.OnServerEvent:Connect(function(player, action, itemName)\n    if typeof(action) ~= \"string\" then return end\n    if typeof(itemName) ~= \"string\" then return end\n\n    if action == \"use\" then\n        local itemDef = ITEMS[itemName]\n        if not itemDef then return end\n\n        local success = removeItem(player, itemName, 1)\n        if not success then return end\n\n        local character = player.Character\n        if not character then return end\n        local humanoid = character:FindFirstChild(\"Humanoid\")\n        if not humanoid then return end\n\n        -- Apply consumable effects\n        if itemName == \"HealthPotion\" then\n            humanoid.Health = math.min(\n                humanoid.Health + itemDef.heal,\n                humanoid.MaxHealth\n            )\n        elseif itemName == \"SpeedBoost\" then\n            humanoid.WalkSpeed = 16 * itemDef.speedMult\n            task.delay(10, function()\n                if humanoid then\n                    humanoid.WalkSpeed = 16\n                end\n            end)\n        end\n\n        -- Notify client of updated inventory\n        invRemote:FireClient(player, \"update\", getInventory(player))\n\n    elseif action == \"getAll\" then\n        invRemote:FireClient(player, \"update\", getInventory(player))\n    end\nend)\n\n-- Initialize inventory on join\nPlayers.PlayerAdded:Connect(function(player)\n    inventories[player.UserId] = {}\n    -- Give starter items\n    addItem(player, \"Sword\", 1)\n    addItem(player, \"HealthPotion\", 3)\nend)\n\nPlayers.PlayerRemoving:Connect(function(player)\n    -- Save inventories[player.UserId] to DataStore here\n    inventories[player.UserId] = nil\nend)" }
+        ],
+        takeaways: [
+            "Keep the authoritative inventory on the server; the client only displays it",
+            "Define item data in a central table so all logic references one source",
+            "Validate all client requests: check item exists, player has it, and action is valid",
+            "Use RemoteEvents to sync inventory state from server to client",
+            "Clean up player data in PlayerRemoving to prevent memory leaks"
+        ]
+    },
+    {
+        id: "gs-4",
+        title: "Shop System",
+        subtitle: "buying items, currency management",
+        content: [
+            { type: "text", value: "A shop system lets players spend in-game currency to buy items. It connects your currency system (leaderstats) with your inventory system. The server must handle all transactions to prevent cheating — a client should only be able to request a purchase, never grant itself items or currency." },
+            { type: "text", value: "The shop needs three things: a <strong>catalog</strong> of items with prices, a <strong>buy handler</strong> on the server that validates and processes purchases, and a <strong>client UI</strong> that displays available items and sends buy requests. We will focus on the logic here." },
+            { type: "code", value: "-- Server Script: Shop System\nlocal Players = game:GetService(\"Players\")\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\n\nlocal SHOP_ITEMS = {\n    {\n        id = \"iron_sword\",\n        name = \"Iron Sword\",\n        price = 100,\n        category = \"weapons\",\n        description = \"A sturdy blade.\",\n    },\n    {\n        id = \"steel_shield\",\n        name = \"Steel Shield\",\n        price = 150,\n        category = \"armor\",\n        description = \"Blocks incoming attacks.\",\n    },\n    {\n        id = \"health_potion\",\n        name = \"Health Potion\",\n        price = 25,\n        category = \"consumables\",\n        description = \"Restores 50 health.\",\n    },\n    {\n        id = \"speed_boots\",\n        name = \"Speed Boots\",\n        price = 200,\n        category = \"armor\",\n        description = \"Increases movement speed.\",\n    },\n}\n\n-- Build a lookup table for quick access\nlocal shopLookup = {}\nfor _, item in SHOP_ITEMS do\n    shopLookup[item.id] = item\nend\n\nlocal shopRemote = Instance.new(\"RemoteEvent\")\nshopRemote.Name = \"ShopEvent\"\nshopRemote.Parent = ReplicatedStorage" },
+            { type: "code", value: "shopRemote.OnServerEvent:Connect(function(player, action, itemId)\n    if typeof(action) ~= \"string\" then return end\n\n    if action == \"getCatalog\" then\n        shopRemote:FireClient(player, \"catalog\", SHOP_ITEMS)\n        return\n    end\n\n    if action == \"buy\" then\n        if typeof(itemId) ~= \"string\" then return end\n\n        local item = shopLookup[itemId]\n        if not item then\n            shopRemote:FireClient(player, \"error\", \"Item not found.\")\n            return\n        end\n\n        local leaderstats = player:FindFirstChild(\"leaderstats\")\n        if not leaderstats then return end\n        local coins = leaderstats:FindFirstChild(\"Coins\")\n        if not coins then return end\n\n        -- Check if player can afford it\n        if coins.Value < item.price then\n            shopRemote:FireClient(player, \"error\", \"Not enough coins.\")\n            return\n        end\n\n        -- Deduct currency\n        coins.Value = coins.Value - item.price\n\n        -- Add item to inventory (call your inventory system)\n        -- addItem(player, itemId, 1)\n\n        print(player.Name .. \" purchased \" .. item.name\n            .. \" for \" .. item.price .. \" coins\")\n\n        shopRemote:FireClient(player, \"purchased\", item)\n    end\nend)\n\n-- Client would fire: shopRemote:FireServer(\"buy\", \"iron_sword\")\n-- Client would fire: shopRemote:FireServer(\"getCatalog\")" },
+            { type: "text", value: "For a polished shop, consider adding features like purchase confirmations, item previews, category filters, a \"sold out\" state for limited items, and bundle deals. You can also add a sell-back feature that refunds a percentage of the item's price. Always log purchases on the server for debugging." }
+        ],
+        takeaways: [
+            "Define shop catalog on the server with prices — never let clients set prices",
+            "Validate currency balance on the server before deducting",
+            "Use a lookup table for O(1) item lookups instead of looping through the catalog",
+            "Send the full catalog to the client on request so the UI can render it",
+            "Fire response events back to the client for success/error feedback"
+        ]
+    },
+    {
+        id: "gs-5",
+        title: "Combat System",
+        subtitle: "health, damage, cooldowns, hitboxes",
+        content: [
+            { type: "text", value: "A combat system handles how players deal damage to each other or to NPCs. The core components are: <strong>health management</strong> (tracking HP), <strong>damage dealing</strong> (reducing HP), <strong>cooldowns</strong> (preventing spam), and <strong>hitboxes</strong> (detecting what you hit). All damage calculations must happen on the server." },
+            { type: "text", value: "Roblox characters come with a Humanoid that has Health and MaxHealth properties. You can deal damage by reducing Health. The challenge is detecting hits accurately. There are three main approaches: <strong>Touched events</strong> (simple but unreliable), <strong>raycasting</strong> (precise, good for ranged), and <strong>spatial queries</strong> (GetPartBoundsInBox, good for area attacks)." },
+            { type: "code", value: "-- Server Script: Combat Module\nlocal Players = game:GetService(\"Players\")\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\n\nlocal attackRemote = Instance.new(\"RemoteEvent\")\nattackRemote.Name = \"AttackEvent\"\nattackRemote.Parent = ReplicatedStorage\n\n-- Cooldown tracking\nlocal cooldowns = {}\nlocal ATTACK_COOLDOWN = 0.8  -- seconds between attacks\nlocal ATTACK_DAMAGE = 25\nlocal ATTACK_RANGE = 8\n\nlocal function isOnCooldown(player)\n    local lastAttack = cooldowns[player.UserId]\n    if not lastAttack then return false end\n    return (os.clock() - lastAttack) < ATTACK_COOLDOWN\nend\n\nlocal function dealDamage(attacker, target, amount)\n    local targetHumanoid = target:FindFirstChild(\"Humanoid\")\n    if not targetHumanoid then return end\n    if targetHumanoid.Health <= 0 then return end\n\n    targetHumanoid:TakeDamage(amount)\n\n    if targetHumanoid.Health <= 0 then\n        -- Award kill credit\n        local attackerPlayer = Players:GetPlayerFromCharacter(attacker)\n        if attackerPlayer then\n            local kills = attackerPlayer.leaderstats:FindFirstChild(\"Kills\")\n            if kills then\n                kills.Value = kills.Value + 1\n            end\n        end\n    end\nend" },
+            { type: "code", value: "attackRemote.OnServerEvent:Connect(function(player)\n    -- Validate cooldown\n    if isOnCooldown(player) then return end\n    cooldowns[player.UserId] = os.clock()\n\n    local character = player.Character\n    if not character then return end\n    local rootPart = character:FindFirstChild(\"HumanoidRootPart\")\n    if not rootPart then return end\n    local humanoid = character:FindFirstChild(\"Humanoid\")\n    if not humanoid or humanoid.Health <= 0 then return end\n\n    -- Hitbox: find all characters in range\n    local attackPos = rootPart.Position + rootPart.CFrame.LookVector * 4\n    local hitboxSize = Vector3.new(ATTACK_RANGE, 6, ATTACK_RANGE)\n\n    local params = OverlapParams.new()\n    params.FilterType = Enum.RaycastFilterType.Exclude\n    params.FilterDescendantsInstances = { character }\n\n    local parts = workspace:GetPartBoundsInBox(\n        CFrame.new(attackPos), hitboxSize, params\n    )\n\n    -- Track which characters we already damaged\n    local damaged = {}\n    for _, part in parts do\n        local hitCharacter = part.Parent\n        if damaged[hitCharacter] then continue end\n\n        local hitHumanoid = hitCharacter:FindFirstChild(\"Humanoid\")\n        if hitHumanoid and hitHumanoid.Health > 0 then\n            damaged[hitCharacter] = true\n            dealDamage(character, hitCharacter, ATTACK_DAMAGE)\n        end\n    end\nend)\n\n-- Clean up on leave\nPlayers.PlayerRemoving:Connect(function(player)\n    cooldowns[player.UserId] = nil\nend)" },
+            { type: "text", value: "For ranged weapons, use <code>workspace:Raycast()</code> instead of spatial queries. Cast a ray from the weapon in the look direction and check if it hits a character. Always validate on the server that the attacker is alive, not on cooldown, and within reasonable range of the target." }
+        ],
+        takeaways: [
+            "All damage must be calculated on the server to prevent exploits",
+            "Use os.clock() to track cooldowns per player",
+            "GetPartBoundsInBox is ideal for melee hitboxes; Raycast is ideal for ranged",
+            "Always filter out the attacker's own character from hit detection",
+            "Track damaged characters to avoid hitting the same target multiple times per swing"
+        ]
+    },
+    {
+        id: "gs-6",
+        title: "Round System",
+        subtitle: "intermission, gameplay, winner detection",
+        content: [
+            { type: "text", value: "Many Roblox games follow a round-based structure: an <strong>intermission</strong> (lobby waiting period), a <strong>gameplay phase</strong> (the actual round), and a <strong>results phase</strong> (announcing winners). This pattern works for obby races, fighting games, minigame collections, and more. The server controls the round state, and clients display timers and status." },
+            { type: "text", value: "The round loop runs on the server as a continuous cycle. During intermission, players wait in a lobby. When the round starts, the server teleports players to the arena. During gameplay, the server monitors for win conditions. When the round ends, the server announces results and resets." },
+            { type: "code", value: "-- Server Script: Round System\nlocal Players = game:GetService(\"Players\")\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\n\n-- Configuration\nlocal INTERMISSION_TIME = 15\nlocal ROUND_TIME = 120\nlocal MIN_PLAYERS = 2\n\n-- Create a status value that clients can read\nlocal statusValue = Instance.new(\"StringValue\")\nstatusValue.Name = \"GameStatus\"\nstatusValue.Parent = ReplicatedStorage\n\nlocal spawnLocation = workspace:WaitForChild(\"Lobby\"):WaitForChild(\"LobbySpawn\")\nlocal arenaSpawns = workspace:WaitForChild(\"Arena\"):WaitForChild(\"Spawns\")\n\nlocal function teleportToLobby(player)\n    local character = player.Character\n    if character then\n        local root = character:FindFirstChild(\"HumanoidRootPart\")\n        if root then\n            root.CFrame = spawnLocation.CFrame + Vector3.new(0, 3, 0)\n        end\n    end\nend\n\nlocal function teleportToArena(players)\n    local spawns = arenaSpawns:GetChildren()\n    for i, player in players do\n        local character = player.Character\n        if character then\n            local root = character:FindFirstChild(\"HumanoidRootPart\")\n            local spawn = spawns[((i - 1) % #spawns) + 1]\n            if root and spawn then\n                root.CFrame = spawn.CFrame + Vector3.new(0, 3, 0)\n            end\n        end\n    end\nend" },
+            { type: "code", value: "local function roundLoop()\n    while true do\n        -- INTERMISSION PHASE\n        statusValue.Value = \"Waiting for players...\"\n\n        while #Players:GetPlayers() < MIN_PLAYERS do\n            statusValue.Value = string.format(\n                \"Need %d players (%d/%d)\",\n                MIN_PLAYERS, #Players:GetPlayers(), MIN_PLAYERS\n            )\n            task.wait(1)\n        end\n\n        for countdown = INTERMISSION_TIME, 1, -1 do\n            statusValue.Value = \"Round starts in \" .. countdown\n            task.wait(1)\n        end\n\n        -- GAMEPLAY PHASE\n        local activePlayers = Players:GetPlayers()\n        local alivePlayers = {}\n\n        for _, player in activePlayers do\n            table.insert(alivePlayers, player)\n        end\n\n        teleportToArena(alivePlayers)\n        statusValue.Value = \"Round in progress!\"\n\n        -- Monitor alive players\n        local connections = {}\n        for _, player in alivePlayers do\n            local character = player.Character\n            if character then\n                local humanoid = character:FindFirstChild(\"Humanoid\")\n                if humanoid then\n                    local conn = humanoid.Died:Connect(function()\n                        table.remove(alivePlayers,\n                            table.find(alivePlayers, player))\n                        teleportToLobby(player)\n                    end)\n                    table.insert(connections, conn)\n                end\n            end\n        end\n\n        -- Wait for round to end (time runs out or one player left)\n        local elapsed = 0\n        while elapsed < ROUND_TIME and #alivePlayers > 1 do\n            local remaining = ROUND_TIME - elapsed\n            local mins = math.floor(remaining / 60)\n            local secs = remaining % 60\n            statusValue.Value = string.format(\n                \"Time: %02d:%02d | Alive: %d\",\n                mins, secs, #alivePlayers\n            )\n            task.wait(1)\n            elapsed = elapsed + 1\n        end\n\n        -- Clean up connections\n        for _, conn in connections do\n            conn:Disconnect()\n        end\n\n        -- RESULTS PHASE\n        if #alivePlayers == 1 then\n            local winner = alivePlayers[1]\n            statusValue.Value = winner.Name .. \" wins!\"\n            local coins = winner.leaderstats:FindFirstChild(\"Coins\")\n            if coins then coins.Value = coins.Value + 50 end\n        else\n            statusValue.Value = \"Round over - Draw!\"\n        end\n\n        task.wait(5)\n\n        -- Send everyone back to lobby\n        for _, player in Players:GetPlayers() do\n            teleportToLobby(player)\n            player:LoadCharacter()  -- respawn\n        end\n\n        task.wait(2)\n    end\nend\n\ntask.spawn(roundLoop)" },
+            { type: "text", value: "Clients can display the current status by reading the StringValue. This keeps the UI logic simple: just listen for changes to GameStatus and update a TextLabel. More complex games might use RemoteEvents to send structured round data, but a StringValue works well for basic status text." }
+        ],
+        takeaways: [
+            "Round systems cycle through intermission, gameplay, and results phases",
+            "The server controls all round state; clients just display status",
+            "Use a StringValue in ReplicatedStorage for simple status broadcasting",
+            "Track alive players by connecting to Humanoid.Died and removing from the list",
+            "Always clean up event connections when the round ends to prevent memory leaks"
+        ]
+    }
+    ]
+},
+{
+    id: "advanced-topics",
+    title: "Advanced Topics",
+    difficulty: "advanced",
+    time: "3 hours",
+    lessons: [
+    {
+        id: "at-1",
+        title: "Module Scripts",
+        subtitle: "code organization, require",
+        content: [
+            { type: "text", value: "As your game grows, putting everything in one script becomes unmanageable. <strong>ModuleScripts</strong> solve this by letting you split code into reusable modules. A ModuleScript returns a table of functions and values that other scripts can import with <code>require()</code>. This is how professional Roblox developers organize their codebases." },
+            { type: "text", value: "A ModuleScript always ends with <code>return module</code>, where module is typically a table containing functions. Place shared modules in ReplicatedStorage (accessible by both client and server) or ServerScriptService (server-only). When you <code>require()</code> a ModuleScript, it runs once and the result is cached — subsequent require calls return the same table." },
+            { type: "code", value: "-- ModuleScript: ReplicatedStorage > Modules > MathUtils\nlocal MathUtils = {}\n\nfunction MathUtils.clamp(value, min, max)\n    return math.max(min, math.min(max, value))\nend\n\nfunction MathUtils.lerp(a, b, t)\n    return a + (b - a) * t\nend\n\nfunction MathUtils.roundToDecimal(value, places)\n    local mult = 10 ^ places\n    return math.floor(value * mult + 0.5) / mult\nend\n\nfunction MathUtils.formatNumber(n)\n    -- Adds commas: 1000000 -> 1,000,000\n    local formatted = tostring(math.floor(n))\n    local k\n    repeat\n        formatted, k = string.gsub(formatted, \"^(-?%d+)(%d%d%d)\", \"%1,%2\")\n    until k == 0\n    return formatted\nend\n\nreturn MathUtils" },
+            { type: "code", value: "-- ModuleScript: ServerScriptService > Modules > PlayerDataManager\nlocal DataStoreService = game:GetService(\"DataStoreService\")\nlocal store = DataStoreService:GetDataStore(\"PlayerData_v2\")\n\nlocal PlayerDataManager = {}\nlocal cache = {}  -- in-memory data cache\n\nfunction PlayerDataManager.load(player)\n    local key = \"Player_\" .. player.UserId\n    local success, data = pcall(store.GetAsync, store, key)\n    if success and data then\n        cache[player.UserId] = data\n    else\n        cache[player.UserId] = { Coins = 0, Level = 1, Items = {} }\n    end\n    return cache[player.UserId]\nend\n\nfunction PlayerDataManager.save(player)\n    local data = cache[player.UserId]\n    if not data then return end\n    local key = \"Player_\" .. player.UserId\n    local success, err = pcall(store.SetAsync, store, key, data)\n    if not success then\n        warn(\"Save failed for \" .. player.Name .. \": \" .. err)\n    end\nend\n\nfunction PlayerDataManager.get(player)\n    return cache[player.UserId]\nend\n\nfunction PlayerDataManager.cleanup(player)\n    cache[player.UserId] = nil\nend\n\nreturn PlayerDataManager" },
+            { type: "code", value: "-- Using modules in a Server Script\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal ServerScriptService = game:GetService(\"ServerScriptService\")\n\nlocal MathUtils = require(ReplicatedStorage.Modules.MathUtils)\nlocal PlayerData = require(ServerScriptService.Modules.PlayerDataManager)\n\nprint(MathUtils.formatNumber(1500000))  -- 1,500,000\nprint(MathUtils.clamp(150, 0, 100))     -- 100\n\n-- In PlayerAdded:\nlocal data = PlayerData.load(player)\nprint(data.Coins)" },
+            { type: "text", value: "A good project structure groups modules by purpose: a Modules folder in ReplicatedStorage for shared utilities, and a Modules folder in ServerScriptService for server logic. Keep modules focused — one module per system (combat, inventory, data). This makes code easier to test, debug, and reuse across projects." }
+        ],
+        takeaways: [
+            "ModuleScripts return a table of functions/values and are imported with require()",
+            "require() runs the module once and caches the result for subsequent calls",
+            "Place shared modules in ReplicatedStorage; server-only modules in ServerScriptService",
+            "Each module should handle one responsibility (data, combat, inventory, etc.)",
+            "Modules enable code reuse and keep individual scripts small and readable"
+        ]
+    },
+    {
+        id: "at-2",
+        title: "OOP in Luau",
+        subtitle: "metatables, __index, class pattern",
+        content: [
+            { type: "text", value: "Object-Oriented Programming (OOP) in Luau is built on <strong>metatables</strong>. A metatable is a regular table that you attach to another table to change its behavior. The most important metamethod is <code>__index</code>, which is called when you try to access a key that does not exist in the table. By pointing __index at a class table, you create inheritance." },
+            { type: "text", value: "The standard Luau class pattern uses a table as the class, sets its __index to itself, and provides a constructor function (usually called <code>.new()</code>) that creates instances using <code>setmetatable()</code>. This gives you classes with methods, constructors, and inheritance — everything you need for clean game architecture." },
+            { type: "code", value: "-- Basic class pattern\nlocal Enemy = {}\nEnemy.__index = Enemy\n\nfunction Enemy.new(name, health, damage)\n    local self = setmetatable({}, Enemy)\n    self.Name = name\n    self.MaxHealth = health\n    self.Health = health\n    self.Damage = damage\n    self.IsAlive = true\n    return self\nend\n\nfunction Enemy:takeDamage(amount)\n    self.Health = math.max(0, self.Health - amount)\n    if self.Health <= 0 then\n        self.IsAlive = false\n        self:onDeath()\n    end\nend\n\nfunction Enemy:heal(amount)\n    if not self.IsAlive then return end\n    self.Health = math.min(self.MaxHealth, self.Health + amount)\nend\n\nfunction Enemy:onDeath()\n    print(self.Name .. \" has been defeated!\")\nend\n\nfunction Enemy:getInfo()\n    return string.format(\"%s [%d/%d HP]\", self.Name, self.Health, self.MaxHealth)\nend\n\n-- Usage\nlocal zombie = Enemy.new(\"Zombie\", 100, 15)\nprint(zombie:getInfo())    -- Zombie [100/100 HP]\nzombie:takeDamage(40)\nprint(zombie:getInfo())    -- Zombie [60/100 HP]\nzombie:takeDamage(80)      -- Zombie has been defeated!" },
+            { type: "text", value: "Inheritance lets you create specialized classes that share behavior with a base class. A subclass sets its __index to itself and also sets the base class as <strong>its</strong> metatable's __index. This creates a chain: when a method is not found on the instance, Luau checks the subclass, then the base class." },
+            { type: "code", value: "-- Inheritance: Boss extends Enemy\nlocal Boss = setmetatable({}, { __index = Enemy })\nBoss.__index = Boss\n\nfunction Boss.new(name, health, damage, specialAttack)\n    -- Call the parent constructor\n    local self = Enemy.new(name, health, damage)\n    setmetatable(self, Boss)\n    self.SpecialAttack = specialAttack\n    self.Enraged = false\n    return self\nend\n\n-- Override parent method\nfunction Boss:takeDamage(amount)\n    Enemy.takeDamage(self, amount)  -- call parent version\n\n    -- Enrage at 30% health\n    if self.IsAlive and self.Health < self.MaxHealth * 0.3 then\n        if not self.Enraged then\n            self.Enraged = true\n            self.Damage = self.Damage * 2\n            print(self.Name .. \" becomes enraged!\")\n        end\n    end\nend\n\nfunction Boss:useSpecial()\n    print(self.Name .. \" uses \" .. self.SpecialAttack .. \"!\")\n    return self.Damage * 3\nend\n\n-- Usage\nlocal dragon = Boss.new(\"Dragon\", 500, 50, \"Fire Breath\")\nprint(dragon:getInfo())       -- Dragon [500/500 HP]  (inherited method)\ndragon:takeDamage(400)        -- Dragon becomes enraged!\nprint(dragon.Damage)          -- 100  (doubled)\ndragon:useSpecial()           -- Dragon uses Fire Breath!" },
+            { type: "text", value: "The colon syntax <code>Enemy:takeDamage(amount)</code> is syntactic sugar for <code>Enemy.takeDamage(self, amount)</code>. The colon automatically passes the table as the first argument (<code>self</code>). Use colon for method definitions and calls, and dot for the constructor (<code>.new</code>) since the instance does not exist yet." }
+        ],
+        takeaways: [
+            "setmetatable() attaches a metatable; __index controls property lookup",
+            "The class pattern: create a table, set __index to itself, use .new() as constructor",
+            "Colon syntax (:) auto-passes self; dot syntax (.) does not",
+            "Inheritance: setmetatable(Subclass, { __index = BaseClass })",
+            "Call parent methods explicitly: BaseClass.method(self, args) inside overrides"
+        ]
+    },
+    {
+        id: "at-3",
+        title: "Promises & Async",
+        subtitle: "handling async operations safely",
+        content: [
+            { type: "text", value: "Many Roblox operations are asynchronous — DataStore calls, HTTP requests, asset loading, and remote invocations can all take time or fail. Handling these safely is critical. The basic tool is <code>pcall()</code>, which catches errors. For more complex async workflows, the community-standard <strong>Promise</strong> library provides a structured pattern." },
+            { type: "text", value: "<code>pcall()</code> (protected call) runs a function and catches any error it throws, returning a success boolean and the result or error message. <code>xpcall()</code> is similar but lets you provide a custom error handler. You should wrap every DataStore call, HTTP request, and any other operation that can fail in pcall." },
+            { type: "code", value: "-- Basic pcall usage\nlocal success, result = pcall(function()\n    return game:GetService(\"DataStoreService\")\n        :GetDataStore(\"Test\")\n        :GetAsync(\"key123\")\nend)\n\nif success then\n    print(\"Data loaded:\", result)\nelse\n    warn(\"Failed to load:\", result)  -- result is the error message\nend\n\n-- Retry pattern for unreliable operations\nlocal function retryAsync(func, maxRetries, delayBetween)\n    maxRetries = maxRetries or 3\n    delayBetween = delayBetween or 1\n\n    for attempt = 1, maxRetries do\n        local success, result = pcall(func)\n        if success then\n            return true, result\n        end\n        warn(string.format(\n            \"Attempt %d/%d failed: %s\",\n            attempt, maxRetries, tostring(result)\n        ))\n        if attempt < maxRetries then\n            task.wait(delayBetween * attempt)  -- exponential-ish backoff\n        end\n    end\n    return false, \"All retry attempts failed\"\nend\n\n-- Usage\nlocal success, data = retryAsync(function()\n    return playerStore:GetAsync(\"Player_12345\")\nend, 3, 2)" },
+            { type: "text", value: "The <code>task</code> library provides modern async utilities. <code>task.spawn()</code> runs a function in a new thread immediately. <code>task.delay()</code> runs a function after a delay. <code>task.defer()</code> runs a function at the end of the current resumption cycle. These replace the older <code>spawn()</code>, <code>delay()</code>, and <code>wait()</code> functions." },
+            { type: "code", value: "-- task library\nprint(\"Start\")\n\ntask.spawn(function()\n    print(\"Spawned immediately\")\n    task.wait(2)\n    print(\"After 2 seconds\")\nend)\n\ntask.delay(1, function()\n    print(\"After 1 second delay\")\nend)\n\ntask.defer(function()\n    print(\"Deferred to end of cycle\")\nend)\n\nprint(\"End of main thread\")\n-- Output order:\n-- Start\n-- Spawned immediately\n-- End of main thread\n-- Deferred to end of cycle\n-- After 1 second delay\n-- After 2 seconds\n\n-- Cancellable delayed operations\nlocal thread = task.delay(10, function()\n    print(\"This might get cancelled\")\nend)\n\n-- Cancel it before it fires\ntask.cancel(thread)\n\n-- Parallel processing with task.spawn\nlocal results = {}\nlocal completed = 0\nlocal total = 5\n\nfor i = 1, total do\n    task.spawn(function()\n        local success, data = pcall(function()\n            return someStore:GetAsync(\"key_\" .. i)\n        end)\n        results[i] = success and data or nil\n        completed = completed + 1\n    end)\nend\n\n-- Wait for all to finish\nwhile completed < total do\n    task.wait()\nend\nprint(\"All loaded\")" },
+            { type: "text", value: "When building robust systems, combine pcall with retries, timeouts, and fallback values. Never assume an async operation will succeed. Always have a plan for what happens when it fails — show an error message, use cached data, or retry after a delay." }
+        ],
+        takeaways: [
+            "pcall() catches errors and returns (success, result) — use it for all fallible operations",
+            "Implement retry logic with exponential backoff for DataStore and HTTP calls",
+            "task.spawn() replaces spawn(); task.delay() replaces delay(); task.wait() replaces wait()",
+            "task.cancel() can stop a delayed thread before it executes",
+            "Always plan for failure: use fallback values, retries, or error messages"
+        ]
+    },
+    {
+        id: "at-4",
+        title: "Optimization",
+        subtitle: "reducing lag, efficient loops, caching",
+        content: [
+            { type: "text", value: "Performance matters in Roblox because games run on many different devices, including low-end phones. Optimization is about writing code that does less unnecessary work. The three biggest sources of lag are: <strong>expensive operations in loops</strong>, <strong>too many Instance operations</strong>, and <strong>memory leaks</strong> from undisconnected events." },
+            { type: "text", value: "The first rule: do not optimize prematurely. Write clean code first, then profile to find actual bottlenecks. Roblox Studio has a built-in <strong>MicroProfiler</strong> (Ctrl+F6) that shows exactly what is taking time each frame. The <strong>Script Performance</strong> panel shows which scripts consume the most time." },
+            { type: "code", value: "-- BAD: Calling GetService and FindFirstChild repeatedly in a loop\nfor i = 1, 100 do\n    local player = game:GetService(\"Players\"):GetPlayers()[1]\n    local char = player.Character\n    local root = char:FindFirstChild(\"HumanoidRootPart\")\n    -- process root...\nend\n\n-- GOOD: Cache references outside the loop\nlocal Players = game:GetService(\"Players\")\nlocal player = Players:GetPlayers()[1]\nlocal character = player.Character\nlocal rootPart = character and character:FindFirstChild(\"HumanoidRootPart\")\n\nif rootPart then\n    for i = 1, 100 do\n        -- use rootPart directly\n    end\nend" },
+            { type: "code", value: "-- BAD: Creating new instances every frame\nRunService.Heartbeat:Connect(function()\n    local part = Instance.new(\"Part\")  -- extremely expensive\n    part.Position = Vector3.new(0, 0, 0)\n    part.Parent = workspace\n    part:Destroy()\nend)\n\n-- GOOD: Reuse objects with object pooling\nlocal pool = {}\nlocal POOL_SIZE = 20\n\nfor i = 1, POOL_SIZE do\n    local part = Instance.new(\"Part\")\n    part.Anchored = true\n    part.CanCollide = false\n    part.Parent = workspace\n    part.CFrame = CFrame.new(0, -100, 0)  -- hide below map\n    table.insert(pool, part)\nend\n\nlocal function getPart()\n    return table.remove(pool)\nend\n\nlocal function returnPart(part)\n    part.CFrame = CFrame.new(0, -100, 0)\n    table.insert(pool, part)\nend\n\n-- BAD: String concatenation in hot loops (creates garbage)\nlocal result = \"\"\nfor i = 1, 1000 do\n    result = result .. \"item \" .. i .. \", \"  -- slow, O(n^2)\nend\n\n-- GOOD: Use table.concat\nlocal parts = {}\nfor i = 1, 1000 do\n    parts[i] = \"item \" .. i\nend\nlocal result = table.concat(parts, \", \")  -- fast, O(n)" },
+            { type: "text", value: "Memory leaks are a silent killer. Every <code>:Connect()</code> that is never disconnected keeps the callback function (and everything it references) alive in memory. Always disconnect event connections when they are no longer needed. Use <code>:Once()</code> for one-time events. Clean up connections in PlayerRemoving." },
+            { type: "code", value: "-- BAD: Leaking connections\nPlayers.PlayerAdded:Connect(function(player)\n    player.CharacterAdded:Connect(function(character)\n        local humanoid = character:WaitForChild(\"Humanoid\")\n        -- This connection lives forever, even after character dies\n        RunService.Heartbeat:Connect(function()\n            -- expensive per-frame work per character\n        end)\n    end)\nend)\n\n-- GOOD: Track and clean up connections\nPlayers.PlayerAdded:Connect(function(player)\n    local connections = {}\n\n    player.CharacterAdded:Connect(function(character)\n        -- Clean up old connections\n        for _, conn in connections do\n            conn:Disconnect()\n        end\n        table.clear(connections)\n\n        local humanoid = character:WaitForChild(\"Humanoid\")\n        local heartbeat = RunService.Heartbeat:Connect(function()\n            -- per-frame work\n        end)\n        table.insert(connections, heartbeat)\n\n        humanoid.Died:Once(function()\n            for _, conn in connections do\n                conn:Disconnect()\n            end\n            table.clear(connections)\n        end)\n    end)\nend)" }
+        ],
+        takeaways: [
+            "Cache service references and frequently accessed objects outside loops",
+            "Use object pooling instead of creating/destroying Instances at runtime",
+            "Use table.concat() instead of repeated string concatenation in loops",
+            "Always disconnect event connections when they are no longer needed",
+            "Profile first with MicroProfiler (Ctrl+F6) before optimizing — find real bottlenecks"
+        ]
+    },
+    {
+        id: "at-5",
+        title: "Publishing & Monetization",
+        subtitle: "game settings, passes, DevEx",
+        content: [
+            { type: "text", value: "Once your game is built, you need to publish it and optionally set up monetization. Roblox offers several ways to earn from your game: <strong>Game Passes</strong> (one-time purchases), <strong>Developer Products</strong> (repeatable purchases), and <strong>paid access</strong>. If you earn enough Robux, the <strong>Developer Exchange (DevEx)</strong> program lets you convert Robux to real currency." },
+            { type: "text", value: "Before publishing, configure your game settings in Studio: File > Game Settings. Set the name, description, genre, thumbnail, and permissions. Under Security, enable <strong>Allow HTTP Requests</strong> if your game uses HttpService and <strong>Enable Studio Access to API Services</strong> for DataStore testing. Under Monetization, you can create Game Passes and Developer Products." },
+            { type: "text", value: "A <strong>Game Pass</strong> is a one-time purchase that grants permanent benefits — like VIP perks, double coins, or exclusive items. You create Game Passes on the Roblox website under your game's settings, then check in your scripts whether a player owns the pass." },
+            { type: "code", value: "-- Server Script: Checking Game Pass ownership\nlocal Players = game:GetService(\"Players\")\nlocal MarketplaceService = game:GetService(\"MarketplaceService\")\n\nlocal VIP_PASS_ID = 123456789  -- Replace with your actual Game Pass ID\nlocal DOUBLE_COINS_PASS_ID = 987654321\n\nPlayers.PlayerAdded:Connect(function(player)\n    -- Check if the player owns the VIP pass\n    local ownsVIP = false\n    local success, result = pcall(function()\n        return MarketplaceService:UserOwnsGamePassAsync(\n            player.UserId, VIP_PASS_ID\n        )\n    end)\n\n    if success then\n        ownsVIP = result\n    end\n\n    if ownsVIP then\n        print(player.Name .. \" is a VIP!\")\n        -- Grant VIP perks: name tag, extra speed, etc.\n    end\n\n    -- Store pass ownership for later use\n    local passFolder = Instance.new(\"Folder\")\n    passFolder.Name = \"OwnedPasses\"\n    passFolder.Parent = player\n\n    local vipVal = Instance.new(\"BoolValue\")\n    vipVal.Name = \"VIP\"\n    vipVal.Value = ownsVIP\n    vipVal.Parent = passFolder\nend)\n\n-- Handle pass purchases during gameplay\nMarketplaceService.PromptGamePassPurchaseFinished:Connect(\n    function(player, passId, wasPurchased)\n        if wasPurchased and passId == VIP_PASS_ID then\n            print(player.Name .. \" just bought VIP!\")\n            -- Grant perks immediately\n        end\n    end\n)" },
+            { type: "text", value: "A <strong>Developer Product</strong> is a repeatable purchase — things like coin packs, revives, or loot crates. You process them with <code>ProcessReceipt</code>, which must return <code>Enum.ProductPurchaseDecision.PurchaseGranted</code> to confirm the purchase." },
+            { type: "code", value: "-- Server Script: Developer Products\nlocal MarketplaceService = game:GetService(\"MarketplaceService\")\nlocal Players = game:GetService(\"Players\")\n\nlocal PRODUCTS = {\n    [111111111] = {\n        name = \"100 Coins\",\n        handler = function(player)\n            local coins = player.leaderstats:FindFirstChild(\"Coins\")\n            if coins then\n                coins.Value = coins.Value + 100\n            end\n            return true\n        end\n    },\n    [222222222] = {\n        name = \"Extra Life\",\n        handler = function(player)\n            local character = player.Character\n            local humanoid = character\n                and character:FindFirstChild(\"Humanoid\")\n            if humanoid then\n                humanoid.Health = humanoid.MaxHealth\n            end\n            return true\n        end\n    },\n}\n\nMarketplaceService.ProcessReceipt = function(receiptInfo)\n    local player = Players:GetPlayerByUserId(receiptInfo.PlayerId)\n    if not player then\n        return Enum.ProductPurchaseDecision.NotProcessedYet\n    end\n\n    local product = PRODUCTS[receiptInfo.ProductId]\n    if not product then\n        warn(\"Unknown product: \" .. receiptInfo.ProductId)\n        return Enum.ProductPurchaseDecision.NotProcessedYet\n    end\n\n    local success = pcall(product.handler, player)\n    if success then\n        print(player.Name .. \" bought \" .. product.name)\n        return Enum.ProductPurchaseDecision.PurchaseGranted\n    else\n        return Enum.ProductPurchaseDecision.NotProcessedYet\n    end\nend\n\n-- Prompting a purchase from a LocalScript:\n-- MarketplaceService:PromptProductPurchase(player, productId)" },
+            { type: "text", value: "For DevEx eligibility, you need at least 30,000 earned Robux (from game revenue, not purchased), a verified email, a Roblox Premium subscription, and compliance with Roblox Terms of Use. Focus on building a great game first — monetization works best when players genuinely enjoy the experience and want to support it." }
+        ],
+        takeaways: [
+            "Game Passes are one-time purchases; Developer Products are repeatable",
+            "Use MarketplaceService:UserOwnsGamePassAsync() to check pass ownership",
+            "ProcessReceipt must return PurchaseGranted to confirm a Developer Product purchase",
+            "Always wrap MarketplaceService calls in pcall() as they can fail",
+            "DevEx requires 30,000+ earned Robux and a Premium subscription"
+        ]
+    }
+    ]
+},
+{
+    id: "coding-with-claude",
+    title: "Coding with Claude AI",
+    difficulty: "intermediate",
+    time: "4.5 hours",
+    lessons: [
+    {
+        id: "cc-1",
+        title: "Introduction to Claude",
+        subtitle: "what Claude is, how it helps you code",
+        content: [
+            { type: "text", value: "<strong>Claude</strong> is an AI assistant made by Anthropic that can help you write, debug, and understand code. For Roblox developers, Claude is like having a knowledgeable coding partner available 24/7. Whether you are stuck on a tricky algorithm, need help designing a game system, or want to learn a new concept, Claude can assist." },
+            { type: "text", value: "You can interact with Claude through the web at <strong>claude.ai</strong>, through the API, or through <strong>Claude Code</strong> — a command-line tool that works directly in your development environment. Claude understands Luau and Roblox APIs, so you can ask it about game development directly." },
+            { type: "text", value: "The key to getting great results from Claude is writing clear <strong>prompts</strong>. A prompt is simply the message you send to Claude. The more specific and detailed your prompt, the better Claude's response will be. Think of it like explaining a task to a teammate — the clearer you are, the better they can help." },
+            { type: "text", value: "Here is a simple example. Instead of asking something vague, give Claude context about what you are building and what you need help with:" },
+            { type: "code", value: "-- Bad prompt:\n-- \"How do I make a door?\"\n\n-- Good prompt:\n-- \"I'm building an obby in Roblox. I need a script for a door\n-- that opens when the player touches a button part. The door\n-- should slide upward with a tween animation and close after\n-- 3 seconds. The door is anchored and named 'SlideDoor'\n-- in Workspace. Can you write a server script for this?\"" },
+            { type: "text", value: "Claude excels at generating Luau scripts, explaining Roblox API methods, debugging error messages, suggesting game design patterns, and helping you learn new programming concepts. Throughout this path, you will learn how to use Claude effectively for every stage of Roblox development." }
+        ],
+        takeaways: [
+            "Claude is an AI assistant by Anthropic that understands Luau and Roblox APIs",
+            "You can use Claude via claude.ai, the API, or Claude Code in your terminal",
+            "Clear, specific prompts produce much better results than vague questions",
+            "Always provide context: what you're building, what you need, and any constraints",
+            "Claude can write scripts, debug errors, explain code, and teach concepts"
+        ]
+    },
+    {
+        id: "cc-2",
+        title: "Prompt Engineering for Luau",
+        subtitle: "writing effective prompts for Roblox scripts",
+        content: [
+            { type: "text", value: "<strong>Prompt engineering</strong> is the skill of writing instructions that get Claude to produce exactly the code you need. For Roblox development, this means learning how to describe your game systems, constraints, and requirements in a way Claude can act on immediately." },
+            { type: "text", value: "Start every prompt with <strong>context</strong>. Tell Claude what kind of game you are making, what the script should do, and where it will run. Specify whether you need a <strong>Script</strong> (server), <strong>LocalScript</strong> (client), or <strong>ModuleScript</strong>. Mention relevant services like DataStoreService, TweenService, or ReplicatedStorage." },
+            { type: "text", value: "Use <strong>structured prompts</strong> with clear sections. Here is a template that works well for Roblox scripting requests:" },
+            { type: "code", value: "-- Prompt template for Roblox scripts:\n--\n-- GOAL: [What the script should accomplish]\n-- TYPE: [Script / LocalScript / ModuleScript]\n-- LOCATION: [Where it will be placed in Explorer]\n-- DETAILS:\n--   - [Specific behavior 1]\n--   - [Specific behavior 2]\n--   - [Edge cases to handle]\n-- STYLE: [Any code style preferences]\n\n-- Example prompt:\n-- GOAL: A coin collection system where coins\n--       respawn after being collected\n-- TYPE: Script (ServerScriptService)\n-- DETAILS:\n--   - Coins are parts in Workspace.Coins folder\n--   - Each coin adds 10 to the player's \"Coins\" leaderstat\n--   - Coins disappear on touch and respawn after 5 seconds\n--   - Play a \"bling\" sound when collected\n--   - Use a debounce so one coin can't be collected twice\n-- STYLE: Use clear variable names and add comments" },
+            { type: "text", value: "Another powerful technique is <strong>few-shot prompting</strong> — showing Claude an example of what you want before asking for the new thing. If you have an existing script that follows your style, paste it and say \"Write a similar script that does X instead.\" Claude will match your patterns, naming conventions, and code structure." },
+            { type: "text", value: "You can also ask Claude to think step-by-step. For complex systems, say something like: \"Before writing the code, outline the steps you would take to build this system.\" This produces a plan you can review before Claude writes a single line of code, catching design issues early." },
+            { type: "code", value: "-- Step-by-step prompt example:\n--\n-- \"I need a round-based game system. Before writing code,\n-- outline the high-level steps for:\n-- 1. Waiting in a lobby until enough players join\n-- 2. Teleporting players to the arena\n-- 3. Running a 60-second timer\n-- 4. Determining a winner based on kills\n-- 5. Returning everyone to the lobby\n-- Then write the full server script.\"\n\n-- Claude will first outline the logic, then produce\n-- a complete, well-structured script you can review." },
+            { type: "text", value: "Finally, <strong>iterate</strong>. If Claude's first response is not quite right, do not start over. Say \"Change the respawn time to 10 seconds\" or \"Add error handling with pcall around the DataStore calls.\" Claude remembers the conversation context and can refine its output based on your feedback." }
+        ],
+        takeaways: [
+            "Always provide context: game type, script type, location, and specific requirements",
+            "Use structured prompt templates with GOAL, TYPE, LOCATION, and DETAILS sections",
+            "Few-shot prompting — showing examples of your style — helps Claude match your patterns",
+            "Ask Claude to outline a plan before writing complex systems",
+            "Iterate on responses rather than starting over — refine with follow-up messages"
+        ]
+    },
+    {
+        id: "cc-3",
+        title: "Generating Game Scripts",
+        subtitle: "using Claude to write complete Roblox systems",
+        content: [
+            { type: "text", value: "One of the most powerful uses of Claude is generating <strong>complete, working game scripts</strong>. Instead of writing every line by hand, you can describe what you need and let Claude produce a solid first draft that you then review and customize." },
+            { type: "text", value: "Let's walk through a real example. Say you want a <strong>kill-based leaderboard system</strong>. Here is how you might prompt Claude and what kind of output you would get:" },
+            { type: "code", value: "-- Prompt to Claude:\n-- \"Write a server script for a Roblox game that:\n-- 1. Creates leaderstats with Kills and Deaths for each player\n-- 2. Increments Kills when a player's weapon tags someone\n-- 3. Increments Deaths when a player's character dies\n-- 4. Saves stats with DataStoreService using pcall\n-- 5. Auto-saves every 60 seconds and on player leaving\n-- Place in ServerScriptService.\"\n\n-- Claude would generate something like:\nlocal Players = game:GetService(\"Players\")\nlocal DataStoreService = game:GetService(\"DataStoreService\")\nlocal statsStore = DataStoreService:GetDataStore(\"PlayerStats_v1\")\n\nlocal function loadStats(player)\n    local leaderstats = Instance.new(\"Folder\")\n    leaderstats.Name = \"leaderstats\"\n    leaderstats.Parent = player\n\n    local kills = Instance.new(\"IntValue\")\n    kills.Name = \"Kills\"\n    kills.Parent = leaderstats\n\n    local deaths = Instance.new(\"IntValue\")\n    deaths.Name = \"Deaths\"\n    deaths.Parent = leaderstats\n\n    local success, data = pcall(function()\n        return statsStore:GetAsync(\"stats_\" .. player.UserId)\n    end)\n\n    if success and data then\n        kills.Value = data.kills or 0\n        deaths.Value = data.deaths or 0\n    end\nend\n\nlocal function saveStats(player)\n    local leaderstats = player:FindFirstChild(\"leaderstats\")\n    if not leaderstats then return end\n\n    pcall(function()\n        statsStore:SetAsync(\"stats_\" .. player.UserId, {\n            kills = leaderstats.Kills.Value,\n            deaths = leaderstats.Deaths.Value\n        })\n    end)\nend\n\nPlayers.PlayerAdded:Connect(loadStats)\nPlayers.PlayerRemoving:Connect(saveStats)" },
+            { type: "text", value: "Notice how Claude produces clean, well-organized code with proper error handling using <code>pcall</code>. However, you should <strong>always review generated code</strong> before using it. Check that service names are correct, API methods exist, and the logic matches your game's specific needs." },
+            { type: "text", value: "For larger systems, break your request into parts. Ask Claude to generate the <strong>data module</strong> first, then the <strong>server logic</strong>, then the <strong>client UI</strong>. This produces cleaner, more modular code than asking for everything at once." },
+            { type: "text", value: "You can also ask Claude to generate variations: \"Now write a version that uses UpdateAsync instead of SetAsync for race-condition safety\" or \"Add a KillStreak tracker that resets on death.\" Building on previous output is faster than prompting from scratch every time." }
+        ],
+        takeaways: [
+            "Claude can generate complete, working game scripts from detailed descriptions",
+            "Always review generated code — check service names, API methods, and game-specific logic",
+            "Break large systems into parts: data module, server logic, then client UI",
+            "Build on previous Claude output with follow-up requests for variations",
+            "Generated code typically includes proper patterns like pcall error handling"
+        ]
+    },
+    {
+        id: "cc-4",
+        title: "Debugging with Claude",
+        subtitle: "fixing errors and understanding stack traces",
+        content: [
+            { type: "text", value: "Every developer encounters bugs. Claude is exceptionally good at helping you <strong>diagnose and fix errors</strong> in your Roblox scripts. The key is giving Claude the right information: the error message, the relevant code, and what you expected to happen." },
+            { type: "text", value: "When you see an error in the Roblox Output window, copy the <strong>full error message</strong> including the line number. Then share the code around that line with Claude. Here is an effective debugging prompt:" },
+            { type: "code", value: "-- Debugging prompt example:\n--\n-- \"I'm getting this error in my Roblox game:\n--\n-- ServerScriptService.CoinSystem:15: attempt to index nil\n-- with 'FindFirstChild'\n--\n-- Here is the code around line 15:\n\nlocal Players = game:GetService(\"Players\")\n\nPlayers.PlayerAdded:Connect(function(player)\n    local coins = player.leaderstats:FindFirstChild(\"Coins\") -- line 15\n    coins.Value = coins.Value + 10\nend)\n\n-- What is causing the error and how do I fix it?\"\n\n-- Claude would explain:\n-- The error occurs because 'leaderstats' doesn't exist yet\n-- when PlayerAdded fires. The fix is to either:\n-- 1. Create leaderstats before accessing them, or\n-- 2. Wait for them: player:WaitForChild(\"leaderstats\")" },
+            { type: "text", value: "Claude can also help with <strong>logic bugs</strong> — where the code runs without errors but does not behave correctly. Describe what you expected versus what actually happens. For example: \"My door script runs but the door doesn't move. The tween completes instantly. Here is my code...\"" },
+            { type: "text", value: "For hard-to-reproduce bugs, ask Claude to help you add <strong>diagnostic prints</strong>. Claude can suggest strategic <code>print()</code> statements that help you trace the flow of your code and find where things go wrong:" },
+            { type: "code", value: "-- Ask Claude: \"Add debug prints to help me figure out\n-- why players sometimes don't get their coins saved.\"\n\n-- Claude might suggest:\nlocal function saveCoins(player)\n    print(\"[SAVE] Attempting save for\", player.Name)\n\n    local leaderstats = player:FindFirstChild(\"leaderstats\")\n    if not leaderstats then\n        warn(\"[SAVE] No leaderstats for\", player.Name)\n        return\n    end\n\n    local coins = leaderstats:FindFirstChild(\"Coins\")\n    print(\"[SAVE] Coins value:\", coins and coins.Value or \"NIL\")\n\n    local success, err = pcall(function()\n        dataStore:SetAsync(\"coins_\" .. player.UserId, coins.Value)\n    end)\n\n    if success then\n        print(\"[SAVE] Success for\", player.Name)\n    else\n        warn(\"[SAVE] FAILED for\", player.Name, err)\n    end\nend" },
+            { type: "text", value: "Remember: Claude does not have access to your live game. Always provide the actual code and error messages rather than describing them from memory. The more precise you are, the faster Claude can pinpoint the issue." }
+        ],
+        takeaways: [
+            "Always share the full error message, line number, and surrounding code with Claude",
+            "For logic bugs, describe expected behavior versus actual behavior",
+            "Claude can suggest strategic print() and warn() statements for diagnosis",
+            "Provide actual code and errors, not descriptions from memory",
+            "Wrap external API calls in pcall() — many Roblox bugs come from unhandled failures"
+        ]
+    },
+    {
+        id: "cc-5",
+        title: "Claude Code in Your Workflow",
+        subtitle: "terminal-based AI coding assistant",
+        content: [
+            { type: "text", value: "<strong>Claude Code</strong> is a command-line tool that brings Claude directly into your development workflow. Instead of switching between your editor and a browser, you can ask Claude questions, generate code, and edit files right from the terminal. It is available as a CLI, a desktop app, and inside VS Code and JetBrains IDEs." },
+            { type: "text", value: "To install Claude Code, run <code>npm install -g @anthropic-ai/claude-code</code> in your terminal. Once installed, navigate to your Roblox project folder and type <code>claude</code> to start a session. Claude Code automatically reads your project files, so it understands your codebase context." },
+            { type: "text", value: "Here are some practical ways to use Claude Code for Roblox development:" },
+            { type: "code", value: "-- In your terminal, inside your Roblox project:\n\n-- Ask Claude Code to write a new script:\n-- > Write a ModuleScript for an inventory system\n--   that supports stacking items and a max of 20 slots.\n\n-- Ask it to explain existing code:\n-- > Explain what the CombatHandler module does\n--   and how damage calculation works.\n\n-- Ask it to refactor:\n-- > Refactor the DataManager module to use\n--   UpdateAsync instead of SetAsync for safety.\n\n-- Ask it to find bugs:\n-- > Look at the coin collection script and tell me\n--   why coins sometimes give double rewards.\n\n-- Ask it to add features:\n-- > Add a cooldown system to the ability handler\n--   so each ability has an independent cooldown timer." },
+            { type: "text", value: "Claude Code can also read and edit files directly. If you say \"Add error handling to the save function in DataManager.lua,\" Claude Code will read the file, make the changes, and show you a diff of what it modified. You review and accept or reject the changes." },
+            { type: "text", value: "A powerful workflow is to use Claude Code alongside <strong>Rojo</strong> or another sync tool. You edit your Luau files locally with Claude Code's help, and Rojo syncs them into Roblox Studio. This gives you the full power of AI-assisted coding while keeping your Studio project up to date." },
+            { type: "text", value: "You can also create a <strong>CLAUDE.md</strong> file in your project root to give Claude Code persistent instructions about your project — coding style, architecture decisions, naming conventions, and which services you use. Claude Code reads this file automatically in every session." }
+        ],
+        takeaways: [
+            "Claude Code runs in the terminal and integrates with VS Code and JetBrains IDEs",
+            "Install with: npm install -g @anthropic-ai/claude-code",
+            "Claude Code reads your project files for full codebase context",
+            "Use it to write, explain, refactor, debug, and extend your Roblox scripts",
+            "Pair Claude Code with Rojo for a seamless local-to-Studio workflow"
+        ]
+    },
+    {
+        id: "cc-6",
+        title: "Code Review with Claude",
+        subtitle: "improving code quality and catching issues",
+        content: [
+            { type: "text", value: "Beyond writing and debugging code, Claude is an excellent <strong>code reviewer</strong>. You can paste any script and ask Claude to review it for bugs, performance issues, security concerns, and code quality. This is especially valuable if you are working solo and do not have a teammate to review your code." },
+            { type: "text", value: "When asking Claude to review code, be specific about what you want checked. Here are some effective review prompts:" },
+            { type: "code", value: "-- Review prompt examples:\n\n-- General review:\n-- \"Review this DataStore save system for bugs,\n-- race conditions, and data loss risks.\"\n\n-- Performance review:\n-- \"Is this NPC pathfinding script efficient enough\n-- for 50 NPCs running at once? Suggest optimizations.\"\n\n-- Security review:\n-- \"Check this RemoteEvent handler for exploits.\n-- Can a client send malicious data to break it?\"\n\n-- Example of a script with a security vulnerability:\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal remote = ReplicatedStorage:WaitForChild(\"GiveCoins\")\n\n-- BAD: Trusting client-sent amount\nremote.OnServerEvent:Connect(function(player, amount)\n    player.leaderstats.Coins.Value += amount  -- exploitable!\nend)\n\n-- Claude would flag this and suggest:\nremote.OnServerEvent:Connect(function(player)\n    -- Server decides the amount, never trust client\n    local REWARD = 10\n    player.leaderstats.Coins.Value += REWARD\nend)" },
+            { type: "text", value: "Claude is particularly good at catching <strong>Roblox-specific security issues</strong>. A common mistake is trusting data sent from the client via RemoteEvents. Claude will flag these patterns and show you the secure alternative where the server controls all important values." },
+            { type: "text", value: "You can also ask Claude to review your code against <strong>best practices</strong>: proper use of pcall, avoiding memory leaks by disconnecting events, using task.spawn instead of coroutines, and cleaning up instances properly when players leave." },
+            { type: "code", value: "-- Ask Claude: \"Review this for memory leaks\"\n\n-- Problematic code:\nPlayers.PlayerAdded:Connect(function(player)\n    local connection\n    connection = RunService.Heartbeat:Connect(function()\n        -- Update something for this player every frame\n        updatePlayerUI(player)\n    end)\n    -- BUG: connection is never disconnected!\nend)\n\n-- Claude would suggest:\nPlayers.PlayerAdded:Connect(function(player)\n    local connection\n    connection = RunService.Heartbeat:Connect(function()\n        updatePlayerUI(player)\n    end)\n\n    -- Clean up when the player leaves\n    player.AncestryChanged:Connect(function()\n        if not player:IsDescendantOf(game) then\n            connection:Disconnect()\n        end\n    end)\nend)" },
+            { type: "text", value: "Make code review a regular habit. Every time you finish a new system, paste it into Claude and ask for a review before shipping. This catches bugs early and helps you learn better coding patterns over time." }
+        ],
+        takeaways: [
+            "Ask Claude to review code for bugs, performance, security, and best practices",
+            "Be specific about what to check: general, performance, security, or style review",
+            "Never trust client-sent data via RemoteEvents — Claude catches these exploits",
+            "Watch for memory leaks: always disconnect event connections when no longer needed",
+            "Regular code review with Claude helps you catch bugs early and learn better patterns"
+        ]
+    },
+    {
+        id: "cc-7",
+        title: "Learning New Concepts with Claude",
+        subtitle: "using AI as a personalized tutor",
+        content: [
+            { type: "text", value: "Claude is not just a code generator — it is an <strong>incredible learning tool</strong>. You can ask it to explain any programming concept, Roblox API, or game design pattern at whatever level of detail you need. Unlike tutorials that follow a fixed path, Claude adapts its explanations to your current knowledge level." },
+            { type: "text", value: "Here are effective ways to learn with Claude:" },
+            { type: "code", value: "-- Learning prompts that work well:\n\n-- Concept explanation:\n-- \"Explain metatables in Luau like I'm a beginner.\n-- Use a simple Roblox example, not abstract theory.\"\n\n-- API deep-dive:\n-- \"Explain every parameter of TweenService:Create()\n-- with examples of each EasingStyle.\"\n\n-- Compare and contrast:\n-- \"What is the difference between task.wait() and\n-- wait()? When should I use each one?\"\n\n-- Build understanding:\n-- \"Walk me through how Client-Server communication\n-- works in Roblox step by step. Start with what\n-- happens when a player clicks a button.\"\n\n-- Challenge yourself:\n-- \"Give me 5 Luau coding challenges that practice\n-- working with tables and string manipulation.\n-- Start easy and increase difficulty.\"" },
+            { type: "text", value: "A powerful learning technique is to ask Claude to <strong>explain code you do not understand</strong>. If you find a script in a free model or tutorial and cannot follow the logic, paste it into Claude and ask for a line-by-line explanation. Claude will break down every function call, variable, and pattern." },
+            { type: "text", value: "You can also ask Claude to <strong>teach through building</strong>. Instead of asking for a finished script, say: \"Teach me how to build a basic pathfinding system step by step. Explain each step before showing the code, and wait for me to say I understand before moving on.\" This turns Claude into an interactive tutor." },
+            { type: "text", value: "When learning a new topic, ask Claude for the <strong>mental model</strong>: \"What is the mental model for understanding how Roblox replication works?\" This gives you the conceptual framework, not just code snippets. Understanding the \"why\" behind patterns makes you a better developer than memorizing solutions." },
+            { type: "code", value: "-- Example: Learning OOP in Luau with Claude\n\n-- Prompt: \"Teach me OOP in Luau. Start with why\n-- I would use it in a Roblox game, then show me\n-- a simple class for an 'Enemy' with health and\n-- a takeDamage method.\"\n\n-- Claude would explain the concept, then show:\nlocal Enemy = {}\nEnemy.__index = Enemy\n\nfunction Enemy.new(name, maxHealth)\n    local self = setmetatable({}, Enemy)\n    self.name = name\n    self.maxHealth = maxHealth\n    self.health = maxHealth\n    self.alive = true\n    return self\nend\n\nfunction Enemy:takeDamage(amount)\n    if not self.alive then return end\n    self.health = math.max(0, self.health - amount)\n    print(self.name .. \" took \" .. amount .. \" damage!\")\n    if self.health <= 0 then\n        self.alive = false\n        print(self.name .. \" was defeated!\")\n    end\nend\n\n-- Usage:\nlocal zombie = Enemy.new(\"Zombie\", 100)\nzombie:takeDamage(30)   -- Zombie took 30 damage!\nzombie:takeDamage(80)   -- Zombie took 80 damage! Zombie was defeated!" }
+        ],
+        takeaways: [
+            "Claude adapts explanations to your knowledge level — just tell it where you are",
+            "Ask for line-by-line code explanations when you encounter unfamiliar scripts",
+            "Use 'teach me step by step' prompts for interactive learning sessions",
+            "Ask for mental models and concepts, not just code — understand the 'why'",
+            "Challenge yourself by asking Claude for progressively harder coding exercises"
+        ]
+    },
+    {
+        id: "cc-8",
+        title: "Building Full Games with Claude",
+        subtitle: "end-to-end development workflow",
+        content: [
+            { type: "text", value: "Now that you know how to prompt, generate, debug, and review code with Claude, let's put it all together into a <strong>full game development workflow</strong>. This lesson shows you how to use Claude at every stage — from initial design through testing and polish." },
+            { type: "text", value: "<strong>Stage 1: Game Design.</strong> Start by discussing your game idea with Claude. Describe the genre, core mechanics, and target audience. Ask Claude to help you break the game into systems: \"I want to build a tower defense game. What are the main systems I need to code?\" Claude will outline things like tower placement, enemy waves, pathfinding, economy, and UI — giving you a development roadmap." },
+            { type: "text", value: "<strong>Stage 2: Architecture.</strong> Before writing any code, ask Claude to help you plan the technical architecture. \"What ModuleScripts do I need? What should be on the server vs client? How should data flow between them?\" This prevents messy spaghetti code and saves hours of refactoring later." },
+            { type: "code", value: "-- Example architecture prompt and Claude's response:\n-- \"Plan the module structure for a tower defense game.\"\n\n-- Claude might suggest:\n--\n-- ServerScriptService/\n--   GameManager.server.lua     (round logic, wave spawning)\n--   TowerManager.server.lua    (placement validation, upgrades)\n--   EconomyManager.server.lua  (coins, tower costs)\n--   DataManager.server.lua     (saving/loading player data)\n--\n-- ReplicatedStorage/\n--   TowerConfig.module.lua     (tower stats, shared data)\n--   GameConfig.module.lua      (wave data, map settings)\n--   Shared/\n--     Signal.module.lua        (custom event system)\n--\n-- StarterPlayerScripts/\n--   TowerPlacer.client.lua     (placement preview, input)\n--   GameUI.client.lua          (HUD, wave info, shop)" },
+            { type: "text", value: "<strong>Stage 3: Iterative Building.</strong> Build one system at a time. For each system: (1) Ask Claude to generate the initial code, (2) Review and test it in Studio, (3) Debug any issues with Claude's help, (4) Ask Claude to review the final version. Repeat for each system." },
+            { type: "text", value: "<strong>Stage 4: Integration & Testing.</strong> Once individual systems work, ask Claude to help you connect them. \"The TowerManager and EconomyManager need to communicate — when a tower is placed, deduct the cost. How should I wire this up?\" Claude will suggest patterns like module references, BindableEvents, or a shared event system." },
+            { type: "text", value: "<strong>Stage 5: Polish & Optimization.</strong> Before publishing, ask Claude for a final review: \"Review my entire game codebase for performance issues, memory leaks, and security vulnerabilities.\" Then ask for polish suggestions: \"What juice and polish effects would make the tower placement feel better?\"" },
+            { type: "code", value: "-- Full workflow summary:\n--\n-- 1. DESIGN:   \"Help me plan a [genre] game with [mechanics]\"\n-- 2. ARCHITECT: \"Plan the module structure and data flow\"\n-- 3. BUILD:     \"Write the [System] module\" (one at a time)\n-- 4. DEBUG:     \"I'm getting [error] in [script] at line [N]\"\n-- 5. REVIEW:    \"Review [script] for bugs and security\"\n-- 6. CONNECT:   \"How should [System A] and [System B] communicate?\"\n-- 7. OPTIMIZE:  \"Check for performance issues and memory leaks\"\n-- 8. POLISH:    \"Suggest UX improvements and juice effects\"\n--\n-- Each step builds on the last. Claude remembers context\n-- within a conversation, so keep related work in one session." },
+            { type: "text", value: "The developers who get the most out of Claude are the ones who <strong>stay in the driver's seat</strong>. Use Claude to accelerate your workflow, but always understand the code it generates. Review every script, test every system, and make design decisions yourself. Claude is your copilot, not your autopilot." }
+        ],
+        takeaways: [
+            "Use Claude at every stage: design, architecture, building, debugging, review, and polish",
+            "Plan your architecture with Claude before writing any code",
+            "Build one system at a time — generate, test, debug, review, then move on",
+            "Keep related work in one Claude conversation to maintain context",
+            "Stay in the driver's seat — understand all generated code and make your own design decisions"
+        ]
+    }
+    ]
+}
+];
+
+// ========== PROGRESS MANAGEMENT ==========
+var STORAGE_KEY = "gh_learn_progress";
+
+function getProgress() {
+    try {
+        var data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function saveProgress(progress) {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch (e) {}
+}
+
+function isLessonComplete(lessonId) {
+    return !!getProgress()[lessonId];
+}
+
+function toggleLessonComplete(lessonId) {
+    var progress = getProgress();
+    if (progress[lessonId]) {
+        delete progress[lessonId];
+    } else {
+        progress[lessonId] = true;
+    }
+    saveProgress(progress);
+    renderAll();
+}
+
+function getTotalLessons() {
+    var count = 0;
+    PATHS.forEach(function(p) { count += p.lessons.length; });
+    return count;
+}
+
+function getCompletedCount() {
+    var progress = getProgress();
+    var count = 0;
+    PATHS.forEach(function(p) {
+        p.lessons.forEach(function(l) {
+            if (progress[l.id]) count++;
+        });
+    });
+    return count;
+}
+
+function getPathCompletedCount(path) {
+    var progress = getProgress();
+    var count = 0;
+    path.lessons.forEach(function(l) {
+        if (progress[l.id]) count++;
+    });
+    return count;
+}
+
+// ========== RENDERING ==========
+var activePath = null;
+
+function renderAll() {
+    renderOverallProgress();
+    renderPaths();
+    // If lesson viewer is open, re-render the mark complete button state
+    var viewer = document.getElementById("lessonViewer");
+    if (viewer.classList.contains("open")) {
+        var btn = viewer.querySelector(".btn-mark-complete");
+        if (btn && btn.dataset.lessonId) {
+            var complete = isLessonComplete(btn.dataset.lessonId);
+            btn.textContent = complete ? "Completed" : "Mark Complete";
+            btn.className = "btn-mark-complete" + (complete ? " completed" : "");
+        }
+    }
+}
+
+function renderOverallProgress() {
+    var total = getTotalLessons();
+    var done = getCompletedCount();
+    var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    document.getElementById("overallText").textContent = done + " / " + total + " lessons";
+    document.getElementById("overallFill").style.width = pct + "%";
+}
+
+function renderPaths() {
+    var grid = document.getElementById("pathsGrid");
+    grid.innerHTML = "";
+    PATHS.forEach(function(path) {
+        var done = getPathCompletedCount(path);
+        var total = path.lessons.length;
+        var pct = Math.round((done / total) * 100);
+        var isActive = activePath === path.id;
+
+        var card = document.createElement("div");
+        card.className = "path-card" + (isActive ? " active" : "");
+        card.innerHTML =
+            '<div class="path-expand">&#9660;</div>' +
+            '<div class="path-meta">' +
+                '<span class="difficulty-badge ' + path.difficulty + '">' + path.difficulty + '</span>' +
+            '</div>' +
+            '<div class="path-title">' + path.title + '</div>' +
+            '<div class="path-info">' + total + ' lessons &middot; ~' + path.time + '</div>' +
+            '<div class="path-progress">' +
+                '<div class="path-progress-label"><span>' + done + '/' + total + ' complete</span><span>' + pct + '%</span></div>' +
+                '<div class="path-progress-track"><div class="path-progress-fill" style="width:' + pct + '%"></div></div>' +
+            '</div>' +
+            '<div class="lesson-list"></div>';
+
+        // Toggle expand on card header click
+        card.addEventListener("click", function(e) {
+            if (e.target.closest(".lesson-item")) return; // let lesson clicks pass
+            activePath = isActive ? null : path.id;
+            renderPaths();
+        });
+
+        // Build lesson list
+        var list = card.querySelector(".lesson-list");
+        path.lessons.forEach(function(lesson, idx) {
+            var complete = isLessonComplete(lesson.id);
+            var item = document.createElement("div");
+            item.className = "lesson-item" + (complete ? " completed" : "");
+            item.innerHTML =
+                '<div class="lesson-check">' + (complete ? "&#10003;" : "") + '</div>' +
+                '<span class="lesson-num">' + (idx + 1) + '.</span>' +
+                '<span>' + lesson.title + '</span>';
+            item.addEventListener("click", function(e) {
+                e.stopPropagation();
+                openLesson(path.id, lesson.id);
+            });
+            list.appendChild(item);
+        });
+
+        grid.appendChild(card);
+    });
+}
+
+// ========== LESSON VIEWER ==========
+function findLesson(pathId, lessonId) {
+    for (var p = 0; p < PATHS.length; p++) {
+        if (PATHS[p].id === pathId) {
+            for (var l = 0; l < PATHS[p].lessons.length; l++) {
+                if (PATHS[p].lessons[l].id === lessonId) {
+                    return { path: PATHS[p], lessonIndex: l, lesson: PATHS[p].lessons[l] };
+                }
+            }
+        }
+    }
+    return null;
+}
+
+function findLessonGlobal(lessonId) {
+    for (var p = 0; p < PATHS.length; p++) {
+        for (var l = 0; l < PATHS[p].lessons.length; l++) {
+            if (PATHS[p].lessons[l].id === lessonId) {
+                return { path: PATHS[p], lessonIndex: l, lesson: PATHS[p].lessons[l] };
+            }
+        }
+    }
+    return null;
+}
+
+function openLesson(pathId, lessonId) {
+    var info = findLesson(pathId, lessonId);
+    if (!info) return;
+
+    var viewer = document.getElementById("lessonViewer");
+    var inner = document.getElementById("lessonViewerInner");
+    var path = info.path;
+    var lesson = info.lesson;
+    var idx = info.lessonIndex;
+    var complete = isLessonComplete(lessonId);
+
+    // Build lesson content HTML
+    var html = '';
+    html += '<div class="lesson-topbar">';
+    html += '<button class="lesson-back" onclick="closeLesson()">&#8592; Back to Paths</button>';
+    html += '<div class="lesson-breadcrumb">' + path.title + ' &rsaquo; <strong>Lesson ' + (idx + 1) + '</strong></div>';
+    html += '</div>';
+    html += '<h1 class="lesson-view-title">' + lesson.title + '</h1>';
+    html += '<p class="lesson-view-subtitle">' + lesson.subtitle + '</p>';
+    html += '<div class="lesson-content">';
+
+    lesson.content.forEach(function(block) {
+        if (block.type === "text") {
+            html += '<p>' + block.value + '</p>';
+        } else if (block.type === "code") {
+            html += '<div class="code-block-wrapper">';
+            html += '<button class="code-copy-btn" onclick="copyCode(this)">Copy</button>';
+            html += '<pre class="code-block">' + escapeHtml(block.value) + '</pre>';
+            html += '</div>';
+        }
+    });
+
+    // Takeaways
+    if (lesson.takeaways && lesson.takeaways.length) {
+        html += '<div class="takeaways">';
+        html += '<div class="takeaways-title">Key Takeaways</div>';
+        html += '<ul>';
+        lesson.takeaways.forEach(function(t) {
+            html += '<li>' + t + '</li>';
+        });
+        html += '</ul></div>';
+    }
+
+    html += '</div>';
+
+    // Bottom nav
+    html += '<div class="lesson-bottom">';
+    html += '<button class="btn-mark-complete' + (complete ? ' completed' : '') + '" data-lesson-id="' + lessonId + '" onclick="toggleLessonComplete(\'' + lessonId + '\')">' + (complete ? 'Completed' : 'Mark Complete') + '</button>';
+    html += '<div class="lesson-nav-btns">';
+
+    // Previous button
+    if (idx > 0) {
+        var prevLesson = path.lessons[idx - 1];
+        html += '<button class="btn-lesson-nav" onclick="openLesson(\'' + pathId + '\',\'' + prevLesson.id + '\')">&#8592; Previous</button>';
+    } else {
+        html += '<button class="btn-lesson-nav" disabled>&#8592; Previous</button>';
+    }
+
+    // Next button
+    if (idx < path.lessons.length - 1) {
+        var nextLesson = path.lessons[idx + 1];
+        html += '<button class="btn-lesson-nav" onclick="openLesson(\'' + pathId + '\',\'' + nextLesson.id + '\')">Next &#8594;</button>';
+    } else {
+        html += '<button class="btn-lesson-nav" disabled>Next &#8594;</button>';
+    }
+
+    html += '</div></div>';
+
+    inner.innerHTML = html;
+    viewer.classList.add("open");
+    viewer.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+}
+
+function closeLesson() {
+    var viewer = document.getElementById("lessonViewer");
+    viewer.classList.remove("open");
+    document.body.style.overflow = "";
+    renderAll();
+}
+
+function escapeHtml(text) {
+    var div = document.createElement("div");
+    div.appendChild(document.createTextNode(text));
+    return div.innerHTML;
+}
+
+function copyCode(btn) {
+    var codeBlock = btn.parentElement.querySelector(".code-block");
+    var text = codeBlock.textContent;
+    copyText(text).then(function() {
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(function() {
+            btn.textContent = "Copy";
+            btn.classList.remove("copied");
+        }, 2000);
+    });
+}
+
+// Close lesson viewer with Escape key
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        var viewer = document.getElementById("lessonViewer");
+        if (viewer.classList.contains("open")) {
+            closeLesson();
+        }
+    }
+});
+
+// Initial render
+renderAll();
+</script>
+<script src="script.js"></script>
+</body>
+</html>

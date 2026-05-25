@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Vercel
+.vercel/
+
+# Build outputs
+voice-app/dist/
+voice-app/out/
+unity-mcp-server/dist/
+public/downloads/*.exe
+public/downloads/*.zip
+public/downloads/*.dmg
+public/downloads/*.AppImage
+
+# Helper scripts (transient)
+_*.py
+_*.txt
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

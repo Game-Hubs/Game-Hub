@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Plain-English Roblox glossary: every Luau, Studio and Roblox term explained for new developers. Free Roblox Lua dictionary.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Luau Glossary — Terms Every Lua Developer Should Know | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .glossary-container { max-width: 900px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .glossary-header { text-align: center; margin-bottom: 2rem; }
+        .glossary-title { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; background: linear-gradient(135deg, #6c5ce7, #00cec9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.5rem; }
+        .glossary-subtitle { color: #888; font-size: 1rem; }
+        .glossary-count { color: #555; font-size: 0.85rem; margin-top: 0.3rem; }
+
+        .glossary-search { width: 100%; padding: 0.7rem 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-size: 0.9rem; font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box; margin-bottom: 1rem; }
+        .glossary-search:focus { border-color: rgba(108,92,231,0.5); }
+        .glossary-search::placeholder { color: #555; }
+
+        .glossary-az { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
+        .glossary-letter { padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: #888; cursor: pointer; font-size: 0.8rem; font-family: 'Inter', sans-serif; transition: all 0.2s; min-width: 28px; text-align: center; }
+        .glossary-letter.active { background: rgba(108,92,231,0.2); border-color: rgba(108,92,231,0.4); color: #fff; }
+        .glossary-letter:hover { border-color: rgba(108,92,231,0.3); color: #ccc; }
+        .glossary-letter.disabled { opacity: 0.3; cursor: default; }
+
+        .glossary-group-label { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; color: #a29bfe; margin: 1.5rem 0 0.8rem; padding-bottom: 0.3rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+        .glossary-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 1rem 1.3rem; margin-bottom: 0.6rem; transition: border-color 0.3s; }
+        .glossary-card:hover { border-color: rgba(108,92,231,0.25); }
+        .glossary-term { font-family: 'Orbitron', sans-serif; font-size: 0.95rem; color: #fff; margin-bottom: 0.3rem; }
+        .glossary-def { color: #888; font-size: 0.85rem; line-height: 1.5; margin-bottom: 0.5rem; }
+        .glossary-code { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 0.5rem 0.8rem; color: #00cec9; font-family: 'Courier New', monospace; font-size: 0.8rem; overflow-x: auto; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+        .glossary-code code { flex: 1; white-space: pre; }
+        .glossary-copy-btn { background: none; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #666; font-size: 0.7rem; padding: 0.2rem 0.5rem; cursor: pointer; transition: all 0.2s; flex-shrink: 0; font-family: 'Inter', sans-serif; }
+        .glossary-copy-btn:hover { border-color: rgba(108,92,231,0.4); color: #a29bfe; }
+
+        .glossary-empty { text-align: center; padding: 2rem; color: #555; font-size: 0.9rem; }
+
+        [data-theme="light"] .glossary-subtitle { color: #666 !important; }
+        [data-theme="light"] .glossary-count { color: #999 !important; }
+        [data-theme="light"] .glossary-search { background: #f8f8fa !important; border-color: rgba(0,0,0,0.12) !important; color: #1a1a2e !important; }
+        [data-theme="light"] .glossary-search::placeholder { color: #aaa !important; }
+        [data-theme="light"] .glossary-letter { background: #f0f0f5 !important; border-color: rgba(0,0,0,0.08) !important; color: #666 !important; }
+        [data-theme="light"] .glossary-letter.active { background: rgba(108,92,231,0.15) !important; color: #6c5ce7 !important; }
+        [data-theme="light"] .glossary-group-label { color: #6c5ce7 !important; border-bottom-color: rgba(0,0,0,0.06) !important; }
+        [data-theme="light"] .glossary-card { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        [data-theme="light"] .glossary-card:hover { border-color: rgba(108,92,231,0.25) !important; }
+        [data-theme="light"] .glossary-term { color: #1a1a2e !important; }
+        [data-theme="light"] .glossary-def { color: #555 !important; }
+        [data-theme="light"] .glossary-code { background: #1e1e2e !important; border-color: rgba(0,0,0,0.1) !important; }
+
+        @media (max-width: 768px) {
+            .glossary-container { padding: 5rem 1rem 2rem; }
+            .glossary-az { gap: 0.2rem; }
+            .glossary-letter { min-width: 24px; font-size: 0.75rem; padding: 0.25rem 0.4rem; }
+        }
+    </style>
+    <meta property="og:title" content="Roblox Luau Glossary — Terms Every Lua Developer Should Know | Game-Hub">
+    <meta property="og:description" content="Plain-English Roblox glossary: every Luau, Studio and Roblox term explained for new developers. Free Roblox Lua dictionary.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/glossary.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Luau Glossary — Terms Every Lua Developer Should Know | Game-Hub">
+    <meta name="twitter:description" content="Plain-English Roblox glossary: every Luau, Studio and Roblox term explained for new developers. Free Roblox Lua dictionary.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="glossary-container">
+        <div class="glossary-header">
+            <h1 class="glossary-title">Luau Glossary</h1>
+            <p class="glossary-subtitle">Dictionary of Roblox and Luau terms</p>
+            <p class="glossary-count" id="glossaryCount"></p>
+        </div>
+
+        <input type="text" class="glossary-search" id="glossarySearch" placeholder="Search terms..." oninput="filterGlossary()">
+
+        <div class="glossary-az" id="glossaryAZ"></div>
+
+        <div id="glossaryList"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/learn.html">Learn</a>
+                <a href="/courses.html">Courses</a>
+                <a href="/snippets.html">Snippets</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        var glossaryTerms = [
+            { term: 'Instance', def: 'The base class for all objects in the Roblox data model hierarchy.', code: 'local part = Instance.new("Part")' },
+            { term: 'Service', def: 'A singleton object accessed via game:GetService() that provides core engine functionality.', code: 'local rs = game:GetService("ReplicatedStorage")' },
+            { term: 'Script', def: 'A server-side Luau script that runs on the Roblox server.', code: 'print("Hello from server Script!")' },
+            { term: 'LocalScript', def: 'A client-side script that runs on the player\'s device for UI and input handling.', code: 'local player = game.Players.LocalPlayer' },
+            { term: 'ModuleScript', def: 'A reusable script that returns a value when required by other scripts.', code: 'local module = require(script.Parent.MyModule)' },
+            { term: 'RemoteEvent', def: 'Enables one-way communication between server and client scripts.', code: 'remoteEvent:FireServer("action", data)' },
+            { term: 'RemoteFunction', def: 'Enables two-way communication between server and client with a return value.', code: 'local result = remoteFunc:InvokeServer("query")' },
+            { term: 'BindableEvent', def: 'Enables communication between scripts on the same side (server-server or client-client).', code: 'bindableEvent:Fire("hello")' },
+            { term: 'DataStore', def: 'Persistent key-value storage for saving player data between sessions.', code: 'local ds = game:GetService("DataStoreService"):GetDataStore("PlayerData")' },
+            { term: 'Workspace', def: 'The container for all 3D objects visible in the game world.', code: 'local parts = workspace:GetChildren()' },
+            { term: 'Part', def: 'A basic 3D primitive (block, sphere, cylinder, wedge) used for building.', code: 'local p = Instance.new("Part"); p.Parent = workspace' },
+            { term: 'MeshPart', def: 'A part that uses a custom 3D mesh for complex shapes.', code: 'local mesh = Instance.new("MeshPart")' },
+            { term: 'Humanoid', def: 'Controls character behavior like health, walking speed, and animations.', code: 'character.Humanoid.WalkSpeed = 24' },
+            { term: 'Character', def: 'The in-game model representing a player, containing body parts and a Humanoid.', code: 'local char = player.Character or player.CharacterAdded:Wait()' },
+            { term: 'Player', def: 'Represents a connected user with properties like UserId, Name, and Team.', code: 'game.Players.PlayerAdded:Connect(function(plr) print(plr.Name) end)' },
+            { term: 'CFrame', def: 'A coordinate frame representing position and rotation in 3D space.', code: 'part.CFrame = CFrame.new(0, 10, 0) * CFrame.Angles(0, math.rad(45), 0)' },
+            { term: 'Vector3', def: 'A 3D vector with x, y, z components used for positions and directions.', code: 'local pos = Vector3.new(10, 5, -3)' },
+            { term: 'Color3', def: 'Represents a color using RGB values from 0 to 1 or from 0 to 255.', code: 'part.Color = Color3.fromRGB(108, 92, 231)' },
+            { term: 'UDim2', def: 'A 2D value combining scale and offset, used for GUI sizing and positioning.', code: 'frame.Size = UDim2.new(0.5, 0, 0.3, 0)' },
+            { term: 'TweenInfo', def: 'Configuration for a tween animation including duration, easing, and repeat.', code: 'local info = TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)' },
+            { term: 'Enum', def: 'A collection of named constants used throughout the Roblox API.', code: 'part.Material = Enum.Material.Neon' },
+            { term: 'table', def: 'Luau\'s primary data structure, functioning as both arrays and dictionaries.', code: 'local t = {1, 2, 3}; t["key"] = "value"' },
+            { term: 'nil', def: 'Represents the absence of a value; variables default to nil if unassigned.', code: 'local x = nil; if x == nil then print("no value") end' },
+            { term: 'pcall', def: 'Protected call that catches errors without stopping script execution.', code: 'local ok, err = pcall(function() riskyFunction() end)' },
+            { term: 'spawn', def: 'Legacy function to run a function in a new thread (prefer task.spawn).', code: 'spawn(function() print("running async") end)' },
+            { term: 'task.wait', def: 'Yields the current thread for a specified number of seconds (replaces wait()).', code: 'task.wait(2) -- waits 2 seconds' },
+            { term: 'task.spawn', def: 'Runs a function immediately in a new thread without yielding.', code: 'task.spawn(function() print("new thread") end)' },
+            { term: 'task.defer', def: 'Schedules a function to run at the end of the current resumption cycle.', code: 'task.defer(function() print("deferred") end)' },
+            { term: 'task.delay', def: 'Schedules a function to run after a specified delay in seconds.', code: 'task.delay(3, function() print("after 3s") end)' },
+            { term: 'require', def: 'Loads and executes a ModuleScript, returning its result. Cached after first call.', code: 'local Utils = require(game.ReplicatedStorage.Utils)' },
+            { term: 'game:GetService', def: 'Returns the singleton service instance by name from the data model.', code: 'local uis = game:GetService("UserInputService")' },
+            { term: 'FindFirstChild', def: 'Searches for a direct child by name. Returns nil if not found.', code: 'local tool = player.Backpack:FindFirstChild("Sword")' },
+            { term: 'WaitForChild', def: 'Yields until a child with the given name exists, then returns it.', code: 'local gui = playerGui:WaitForChild("MainGui")' },
+            { term: 'Clone', def: 'Creates a deep copy of an Instance and all its descendants.', code: 'local copy = template:Clone(); copy.Parent = workspace' },
+            { term: 'Destroy', def: 'Removes an Instance and all its descendants, disconnecting all connections.', code: 'part:Destroy()' },
+            { term: 'Parent', def: 'The property that determines where an Instance sits in the hierarchy.', code: 'newPart.Parent = workspace' },
+            { term: 'GetChildren', def: 'Returns an array of all direct children of an Instance.', code: 'for _, child in ipairs(folder:GetChildren()) do print(child.Name) end' },
+            { term: 'GetDescendants', def: 'Returns an array of all descendants (children, grandchildren, etc.).', code: 'for _, desc in ipairs(model:GetDescendants()) do print(desc.Name) end' },
+            { term: 'Touched', def: 'An event fired when a BasePart comes into contact with another BasePart.', code: 'part.Touched:Connect(function(hit) print(hit.Name) end)' },
+            { term: 'ClickDetector', def: 'Detects mouse clicks on a part in the 3D world.', code: 'clickDetector.MouseClick:Connect(function(plr) print(plr.Name) end)' },
+            { term: 'ProximityPrompt', def: 'Shows an interaction prompt when a player is near an object.', code: 'prompt.Triggered:Connect(function(plr) print("Interacted") end)' },
+            { term: 'UserInputService', def: 'Handles keyboard, mouse, touch, and gamepad input on the client.', code: 'uis.InputBegan:Connect(function(input) print(input.KeyCode) end)' },
+            { term: 'RunService', def: 'Provides per-frame callbacks like Heartbeat and RenderStepped.', code: 'runService.Heartbeat:Connect(function(dt) updateGame(dt) end)' },
+            { term: 'Debris', def: 'Schedules Instances for automatic destruction after a delay.', code: 'game:GetService("Debris"):AddItem(part, 5)' },
+            { term: 'HttpService', def: 'Provides HTTP request functionality and JSON encoding/decoding.', code: 'local data = httpService:JSONDecode(jsonString)' },
+            { term: 'MarketplaceService', def: 'Handles developer product purchases, game passes, and asset info.', code: 'mps:PromptProductPurchase(player, productId)' },
+            { term: 'TweenService', def: 'Creates smooth animations by interpolating Instance properties over time.', code: 'tweenService:Create(part, info, {Position = Vector3.new(0,10,0)}):Play()' },
+            { term: 'SoundService', def: 'Manages game audio settings and ambient sound properties.', code: 'local ss = game:GetService("SoundService")' },
+            { term: 'Lighting', def: 'Controls global lighting, atmosphere, time of day, and post-processing.', code: 'game.Lighting.ClockTime = 14' },
+            { term: 'ReplicatedStorage', def: 'A container for objects that replicate to both server and all clients.', code: 'local remote = game.ReplicatedStorage:WaitForChild("MyRemote")' },
+            { term: 'ServerStorage', def: 'Server-only container for assets that should not be visible to clients.', code: 'local template = game.ServerStorage.Templates.Weapon' },
+            { term: 'StarterGui', def: 'Contains GUI objects that are cloned into each player\'s PlayerGui on join.', code: 'game.StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)' },
+            { term: 'StarterPack', def: 'Contains tools that are given to every player when they spawn.', code: 'local sword = game.StarterPack.Sword' },
+            { term: 'Teams', def: 'Service that manages team objects for organizing players into groups.', code: 'local blueTeam = game:GetService("Teams")["Blue"]' },
+            { term: 'Raycast', def: 'Casts a ray in a direction to detect parts and terrain intersections.', code: 'local result = workspace:Raycast(origin, direction, params)' },
+            { term: 'CollectionService', def: 'Tags Instances with string labels for grouping and batch operations.', code: 'collectionService:AddTag(part, "Lava")' },
+            { term: 'Attribute', def: 'Custom key-value data attached directly to any Instance.', code: 'part:SetAttribute("Health", 100)' },
+            { term: 'Signal', def: 'An event pattern using RBXScriptSignal for connecting callback functions.', code: 'local conn = event:Connect(function() end); conn:Disconnect()' },
+            { term: 'typeof', def: 'Returns the type name of a value as a string, works with Roblox types.', code: 'print(typeof(Vector3.new())) -- "Vector3"' },
+            { term: 'string.format', def: 'Formats a string using C-style format specifiers.', code: 'local msg = string.format("Score: %d / %d", score, total)' },
+            { term: 'math.clamp', def: 'Constrains a number between a minimum and maximum value.', code: 'local hp = math.clamp(health, 0, 100)' }
+        ];
+
+        var activeLetter = 'ALL';
+
+        function buildAZ() {
+            var az = document.getElementById('glossaryAZ');
+            var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+            var usedLetters = {};
+            glossaryTerms.forEach(function(t) {
+                var first = t.term[0].toUpperCase();
+                usedLetters[first] = true;
+            });
+
+            var html = '<span class="glossary-letter active" onclick="setLetter(\'ALL\')">All</span>';
+            letters.forEach(function(l) {
+                var cls = 'glossary-letter' + (usedLetters[l] ? '' : ' disabled');
+                html += '<span class="' + cls + '" onclick="setLetter(\'' + l + '\')">' + l + '</span>';
+            });
+            az.innerHTML = html;
+        }
+
+        function setLetter(letter) {
+            activeLetter = letter;
+            document.getElementById('glossarySearch').value = '';
+            document.querySelectorAll('.glossary-letter').forEach(function(el) { el.classList.remove('active'); });
+            if (letter === 'ALL') {
+                document.querySelector('.glossary-letter').classList.add('active');
+            } else {
+                document.querySelectorAll('.glossary-letter').forEach(function(el) {
+                    if (el.textContent === letter) el.classList.add('active');
+                });
+            }
+            renderGlossary();
+        }
+
+        function filterGlossary() {
+            activeLetter = 'ALL';
+            document.querySelectorAll('.glossary-letter').forEach(function(el) { el.classList.remove('active'); });
+            document.querySelector('.glossary-letter').classList.add('active');
+            renderGlossary();
+        }
+
+        function renderGlossary() {
+            var search = document.getElementById('glossarySearch').value.toLowerCase().trim();
+            var filtered = glossaryTerms.filter(function(t) {
+                var matchesSearch = !search || t.term.toLowerCase().includes(search) || t.def.toLowerCase().includes(search);
+                var matchesLetter = activeLetter === 'ALL' || t.term[0].toUpperCase() === activeLetter;
+                return matchesSearch && matchesLetter;
+            });
+
+            filtered.sort(function(a, b) { return a.term.localeCompare(b.term); });
+
+            document.getElementById('glossaryCount').textContent = filtered.length + ' of ' + glossaryTerms.length + ' terms';
+
+            var container = document.getElementById('glossaryList');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="glossary-empty">No terms found matching your search.</div>';
+                return;
+            }
+
+            var grouped = {};
+            filtered.forEach(function(t) {
+                var letter = t.term[0].toUpperCase();
+                if (!grouped[letter]) grouped[letter] = [];
+                grouped[letter].push(t);
+            });
+
+            var html = '';
+            Object.keys(grouped).sort().forEach(function(letter) {
+                html += '<div class="glossary-group-label">' + letter + '</div>';
+                grouped[letter].forEach(function(t, i) {
+                    var escapedCode = t.code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    var codeId = 'gcode_' + letter + '_' + i;
+                    html += '<div class="glossary-card">' +
+                        '<div class="glossary-term">' + t.term + '</div>' +
+                        '<div class="glossary-def">' + t.def + '</div>' +
+                        '<div class="glossary-code"><code id="' + codeId + '">' + escapedCode + '</code><button class="glossary-copy-btn" onclick="copyGlossaryCode(\'' + codeId + '\')">Copy</button></div>' +
+                    '</div>';
+                });
+            });
+
+            container.innerHTML = html;
+        }
+
+        function copyGlossaryCode(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var text = el.textContent;
+            copyText(text).then(function() {
+                var btn = el.parentElement.querySelector('.glossary-copy-btn');
+                if (btn) {
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = 'Copy'; }, 1500);
+                }
+            });
+        }
+
+        buildAZ();
+        renderGlossary();
+    </script>
+</body>
+</html>

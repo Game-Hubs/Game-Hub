@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The complete Roblox Luau cheat sheet: syntax, common services, CFrame math, events and Lua tricks. Free Roblox Lua quick reference.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox Luau Cheat Sheet — Syntax, Services & CFrame Reference | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .cheatsheet-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 2rem 3rem;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            color: #888;
+            font-size: 1.05rem;
+            margin-bottom: 1.5rem;
+        }
+        .cs-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .cs-search {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.7rem 1.2rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .cs-search:focus { border-color: rgba(108,92,231,0.5); }
+        .cs-search::placeholder { color: #555; }
+        .btn-print {
+            padding: 0.7rem 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #888;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-print:hover {
+            background: rgba(255,255,255,0.1);
+            color: #e0e0e0;
+        }
+        .cs-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        .cs-filter {
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            color: #888;
+            font-size: 0.8rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .cs-filter:hover { border-color: rgba(108,92,231,0.4); color: #ccc; }
+        .cs-filter.active {
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            border-color: transparent;
+            color: #fff;
+        }
+        .cs-section {
+            margin-bottom: 2rem;
+        }
+        .cs-section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #6c5ce7;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid rgba(108,92,231,0.2);
+        }
+        .cs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 0.8rem;
+        }
+        .cs-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+        }
+        .cs-card-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #00cec9;
+            margin-bottom: 0.4rem;
+        }
+        .cs-code {
+            background: rgba(0,0,0,0.4);
+            border-radius: 6px;
+            padding: 0.6rem 0.8rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #ccc;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre;
+            cursor: pointer;
+            position: relative;
+        }
+        .cs-code:hover::after {
+            content: 'Click to copy';
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 0.65rem;
+            color: #6c5ce7;
+            font-family: 'Inter', sans-serif;
+        }
+        .cs-hidden { display: none; }
+        .copy-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #6c5ce7, #00cec9);
+            color: #fff;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .copy-toast.show { opacity: 1; transform: translateY(0); }
+
+        @media print {
+            .navbar, .cs-controls, .cs-filters, .footer, .global-particles, .btn-print, .copy-toast { display: none !important; }
+            .cheatsheet-container { padding-top: 1rem; }
+            .cs-code:hover::after { display: none; }
+            body { background: #fff !important; color: #000 !important; }
+            .cs-section-title { color: #333 !important; -webkit-text-fill-color: #333; }
+            .cs-card { border-color: #ddd; background: #f9f9f9; }
+            .cs-card-title { color: #0a7a77; }
+            .cs-code { background: #eee; color: #333; }
+            .section-title { color: #333 !important; -webkit-text-fill-color: #333 !important; }
+        }
+
+        @media (max-width: 768px) {
+            .cs-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Light theme overrides */
+        [data-theme="light"] .cs-search {
+            background: #f8f8fa;
+            border-color: rgba(0,0,0,0.12);
+            color: #1a1a2e;
+        }
+        [data-theme="light"] .cs-search:focus { background: #fff; border-color: rgba(108,92,231,0.5); }
+        [data-theme="light"] .cs-search::placeholder { color: #999; }
+        [data-theme="light"] .cs-filter {
+            background: rgba(0,0,0,0.03);
+            border-color: rgba(0,0,0,0.1);
+            color: #666;
+        }
+        [data-theme="light"] .cs-filter:hover { color: #333; }
+        [data-theme="light"] .cs-card {
+            background: #fff;
+            border-color: rgba(0,0,0,0.08);
+            box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+        }
+        [data-theme="light"] .cs-code { background: #f0f0f4; color: #333; }
+        [data-theme="light"] .cs-section-title { border-bottom-color: rgba(108,92,231,0.15); }
+        [data-theme="light"] .btn-print {
+            background: rgba(0,0,0,0.04);
+            border-color: rgba(0,0,0,0.1);
+            color: #555;
+        }
+        [data-theme="light"] .section-subtitle { color: #777; }
+    </style>
+    <meta property="og:title" content="Roblox Luau Cheat Sheet — Syntax, Services & CFrame Reference | Game-Hub">
+    <meta property="og:description" content="The complete Roblox Luau cheat sheet: syntax, common services, CFrame math, events and Lua tricks. Free Roblox Lua quick reference.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/cheatsheet.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox Luau Cheat Sheet — Syntax, Services & CFrame Reference | Game-Hub">
+    <meta name="twitter:description" content="The complete Roblox Luau cheat sheet: syntax, common services, CFrame math, events and Lua tricks. Free Roblox Lua quick reference.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link active">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="cheatsheet-container">
+        <h1 class="section-title">Luau Cheat Sheet</h1>
+        <p class="section-subtitle">Quick reference for Roblox Luau scripting. Click any code block to copy.</p>
+
+        <div class="cs-controls">
+            <input type="text" class="cs-search" id="csSearch" placeholder="Search cheat sheet..." oninput="filterCheatSheet()">
+            <button class="btn-print" onclick="window.print()">Print This Page</button>
+        </div>
+
+        <div class="cs-filters" id="csFilters">
+            <button class="cs-filter active" data-section="all" onclick="filterSection('all', this)">All</button>
+            <button class="cs-filter" data-section="variables" onclick="filterSection('variables', this)">Variables</button>
+            <button class="cs-filter" data-section="operators" onclick="filterSection('operators', this)">Operators</button>
+            <button class="cs-filter" data-section="control" onclick="filterSection('control', this)">Control Flow</button>
+            <button class="cs-filter" data-section="functions" onclick="filterSection('functions', this)">Functions</button>
+            <button class="cs-filter" data-section="tables" onclick="filterSection('tables', this)">Tables</button>
+            <button class="cs-filter" data-section="strings" onclick="filterSection('strings', this)">Strings</button>
+            <button class="cs-filter" data-section="math" onclick="filterSection('math', this)">Math</button>
+            <button class="cs-filter" data-section="services" onclick="filterSection('services', this)">Services</button>
+            <button class="cs-filter" data-section="events" onclick="filterSection('events', this)">Events</button>
+            <button class="cs-filter" data-section="patterns" onclick="filterSection('patterns', this)">Patterns</button>
+        </div>
+
+        <!-- Variables & Types -->
+        <div class="cs-section" data-section="variables">
+            <h2 class="cs-section-title">Variables & Types</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">Local Variables</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local name = "Steve"
+local score = 100
+local alive = true
+local nothing = nil</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Type Annotations</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local name: string = "Steve"
+local score: number = 100
+local alive: boolean = true
+local items: {string} = {"Sword", "Shield"}</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Type Checking</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">print(type(name))     -- "string"
+print(type(score))    -- "number"
+print(type(alive))    -- "boolean"
+print(typeof(part))   -- "Instance"</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Type Casting</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local num = tonumber("42")    -- 42
+local str = tostring(42)      -- "42"</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Operators -->
+        <div class="cs-section" data-section="operators">
+            <h2 class="cs-section-title">Operators</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">Arithmetic</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local a = 10 + 5   -- 15
+local b = 10 - 5   -- 5
+local c = 10 * 5   -- 50
+local d = 10 / 5   -- 2
+local e = 10 % 3   -- 1 (modulo)
+local f = 10 ^ 2   -- 100 (power)
+local g = -a       -- -15 (negate)</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Comparison</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">a == b   -- equal
+a ~= b   -- not equal
+a > b    -- greater than
+a < b    -- less than
+a >= b   -- greater or equal
+a <= b   -- less or equal</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Logical</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">a and b   -- true if both true
+a or b    -- true if either true
+not a     -- inverts boolean
+
+-- Short circuit:
+local x = a or defaultVal
+local y = a and b or c</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">String & Length</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local full = "Hello" .. " World"
+local len = #"Hello"        -- 5
+local tblLen = #{1, 2, 3}   -- 3</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Flow -->
+        <div class="cs-section" data-section="control">
+            <h2 class="cs-section-title">Control Flow</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">If / Elseif / Else</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">if score > 100 then
+    print("High score!")
+elseif score > 50 then
+    print("Good score")
+else
+    print("Keep trying")
+end</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Numeric For Loop</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">-- for start, end, step do
+for i = 1, 10 do
+    print(i)
+end
+
+for i = 10, 1, -1 do
+    print(i)  -- countdown
+end</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Generic For (ipairs / pairs)</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local fruits = {"Apple", "Banana", "Cherry"}
+
+for i, fruit in ipairs(fruits) do
+    print(i, fruit)
+end
+
+local stats = {HP = 100, MP = 50}
+for key, val in pairs(stats) do
+    print(key, val)
+end</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">While & Repeat</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">while health > 0 do
+    takeDamage()
+end
+
+repeat
+    tryConnect()
+    task.wait(1)
+until connected == true</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Continue & Break</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">for i = 1, 10 do
+    if i == 5 then
+        continue  -- skip 5
+    end
+    if i == 8 then
+        break     -- stop at 8
+    end
+    print(i)
+end</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Functions -->
+        <div class="cs-section" data-section="functions">
+            <h2 class="cs-section-title">Functions</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">Basic Function</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local function greet(name: string)
+    print("Hello, " .. name)
+end
+
+greet("Player1")</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Return Values</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local function add(a: number, b: number): number
+    return a + b
+end
+
+local function swap(a, b)
+    return b, a  -- multiple returns
+end
+
+local x, y = swap(1, 2)</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Anonymous & Callbacks</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local square = function(x)
+    return x * x
+end
+
+button.Activated:Connect(function()
+    print("Clicked!")
+end)</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Variadic Functions</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local function sum(...): number
+    local total = 0
+    for _, v in ipairs({...}) do
+        total += v
+    end
+    return total
+end
+
+print(sum(1, 2, 3, 4)) -- 10</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tables -->
+        <div class="cs-section" data-section="tables">
+            <h2 class="cs-section-title">Tables</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">Arrays</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local arr = {10, 20, 30}
+print(arr[1])  -- 10 (1-indexed)
+table.insert(arr, 40)
+table.remove(arr, 2)
+print(#arr)  -- length</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Dictionaries</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local player = {
+    Name = "Steve",
+    Level = 5,
+    HP = 100,
+}
+print(player.Name)
+print(player["Level"])
+player.HP = 80</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Table Methods</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">table.insert(t, value)     -- append
+table.insert(t, 1, value)  -- insert at index
+table.remove(t, index)     -- remove at index
+table.sort(t)              -- sort in place
+table.find(t, value)       -- find index
+table.clear(t)             -- remove all
+table.clone(t)             -- shallow copy
+table.freeze(t)            -- make read-only</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Nested Tables</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local inventory = {
+    weapons = {"Sword", "Bow"},
+    armor = {"Shield", "Helmet"},
+}
+print(inventory.weapons[1])  -- "Sword"</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- String Methods -->
+        <div class="cs-section" data-section="strings">
+            <h2 class="cs-section-title">String Methods</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">Common String Functions</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">string.len("Hello")         -- 5
+string.upper("hello")       -- "HELLO"
+string.lower("HELLO")       -- "hello"
+string.reverse("abc")       -- "cba"
+string.rep("ha", 3)         -- "hahaha"</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Substring & Find</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">string.sub("Hello", 1, 3)   -- "Hel"
+string.sub("Hello", 3)      -- "llo"
+string.find("Hello", "ll")  -- 3, 4
+string.match("v1.2", "%d+") -- "1"</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Format & Split</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">string.format("HP: %d/%d", 80, 100)
+-- "HP: 80/100"
+
+string.format("%.2f", 3.14159)
+-- "3.14"
+
+string.split("a,b,c", ",")
+-- {"a", "b", "c"}</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">String Interpolation</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local name = "Steve"
+local level = 10
+local msg = `Welcome {name}, level {level}!`
+-- "Welcome Steve, level 10!"</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Math Methods -->
+        <div class="cs-section" data-section="math">
+            <h2 class="cs-section-title">Math Methods</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">Rounding & Limits</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">math.floor(4.7)     -- 4
+math.ceil(4.2)      -- 5
+math.round(4.5)     -- 5 (Luau extension)
+math.abs(-5)        -- 5
+math.max(1, 5, 3)   -- 5
+math.min(1, 5, 3)   -- 1
+math.clamp(15, 0, 10) -- 10</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Random</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">math.random()        -- 0 to 1
+math.random(10)      -- 1 to 10
+math.random(5, 20)   -- 5 to 20
+
+-- Better randomness:
+local rng = Random.new()
+rng:NextInteger(1, 100)
+rng:NextNumber(0, 1)</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Trigonometry</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">math.pi              -- 3.14159...
+math.sin(angle)
+math.cos(angle)
+math.atan2(y, x)
+math.rad(degrees)    -- to radians
+math.deg(radians)    -- to degrees
+math.sqrt(16)        -- 4</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Interpolation</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">-- Linear interpolation (lerp)
+local function lerp(a, b, t)
+    return a + (b - a) * t
+end
+
+lerp(0, 100, 0.5)  -- 50
+lerp(0, 100, 0.25) -- 25</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Common Services -->
+        <div class="cs-section" data-section="services">
+            <h2 class="cs-section-title">Common Services</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">Getting Services</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local SS = game:GetService("ServerStorage")
+local SSS = game:GetService("ServerScriptService")
+local TS = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+local DS = game:GetService("DataStoreService")
+local HTTP = game:GetService("HttpService")</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Workspace</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">workspace:FindFirstChild("PartName")
+workspace:GetChildren()
+workspace:GetDescendants()
+workspace:WaitForChild("Model")
+workspace.Gravity = 196.2
+workspace:Raycast(origin, direction)</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Players Service</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">Players.PlayerAdded:Connect(function(plr)
+    print(plr.Name .. " joined")
+end)
+
+Players.PlayerRemoving:Connect(function(plr)
+    print(plr.Name .. " left")
+end)
+
+local allPlayers = Players:GetPlayers()
+local plr = Players:FindFirstChild("Steve")</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">DataStoreService</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local ds = DS:GetDataStore("PlayerData")
+
+-- Save data
+ds:SetAsync("key_" .. plr.UserId, {
+    Coins = 100,
+    Level = 5,
+})
+
+-- Load data
+local data = ds:GetAsync("key_" .. plr.UserId)
+
+-- Update atomically
+ds:UpdateAsync("key", function(old)
+    old = old or {}
+    old.Coins += 10
+    return old
+end)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Common Events -->
+        <div class="cs-section" data-section="events">
+            <h2 class="cs-section-title">Common Events</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">Touch & Proximity</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">part.Touched:Connect(function(hit)
+    local player = Players:GetPlayerFromCharacter(
+        hit.Parent
+    )
+    if player then
+        print(player.Name .. " touched!")
+    end
+end)
+
+part.TouchEnded:Connect(function(hit)
+    print("Touch ended")
+end)</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">RemoteEvents</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">-- Server:
+local remote = RS:WaitForChild("MyEvent")
+remote.OnServerEvent:Connect(function(plr, data)
+    print(plr.Name, data)
+end)
+
+-- Client:
+local remote = RS:WaitForChild("MyEvent")
+remote:FireServer("hello")</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Input Events</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">UIS.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == Enum.KeyCode.E then
+        print("E pressed")
+    end
+end)
+
+UIS.InputEnded:Connect(function(input, gpe)
+    if input.KeyCode == Enum.KeyCode.E then
+        print("E released")
+    end
+end)</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">RunService Loops</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">-- Runs every frame (client)
+RunService.RenderStepped:Connect(function(dt)
+    -- update camera, UI, etc.
+end)
+
+-- Runs every physics step
+RunService.Heartbeat:Connect(function(dt)
+    -- game logic
+end)
+
+-- Runs before physics
+RunService.Stepped:Connect(function(time, dt)
+    -- pre-physics
+end)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Common Patterns -->
+        <div class="cs-section" data-section="patterns">
+            <h2 class="cs-section-title">Common Patterns</h2>
+            <div class="cs-grid">
+                <div class="cs-card">
+                    <div class="cs-card-title">Debounce</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local debounce = false
+
+part.Touched:Connect(function(hit)
+    if debounce then return end
+    debounce = true
+
+    -- Do something once
+    print("Touched!")
+
+    task.wait(2) -- Cooldown
+    debounce = false
+end)</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Protected Calls (pcall)</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local success, result = pcall(function()
+    return ds:GetAsync("key_123")
+end)
+
+if success then
+    print("Data:", result)
+else
+    warn("Error:", result)
+end</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Module Scripts</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">-- ModuleScript (in ReplicatedStorage)
+local MyModule = {}
+
+function MyModule.greet(name: string)
+    return "Hello, " .. name
+end
+
+return MyModule
+
+-- Usage in another script:
+local MyModule = require(RS:WaitForChild("MyModule"))
+print(MyModule.greet("Steve"))</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Tweening</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">local info = TweenInfo.new(
+    1,                         -- duration
+    Enum.EasingStyle.Quad,     -- style
+    Enum.EasingDirection.Out,  -- direction
+    0,                         -- repeat count
+    false,                     -- reverses
+    0                          -- delay
+)
+
+local tween = TS:Create(part, info, {
+    Position = Vector3.new(0, 10, 0),
+    Transparency = 0.5,
+})
+tween:Play()</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Leaderstats</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">Players.PlayerAdded:Connect(function(plr)
+    local ls = Instance.new("Folder")
+    ls.Name = "leaderstats"
+    ls.Parent = plr
+
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins"
+    coins.Value = 0
+    coins.Parent = ls
+end)</div>
+                </div>
+                <div class="cs-card">
+                    <div class="cs-card-title">Spawn & Respawn</div>
+                    <div class="cs-code" onclick="copyText(this.textContent)">Players.PlayerAdded:Connect(function(plr)
+    plr.CharacterAdded:Connect(function(char)
+        local humanoid = char:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(plr.Name .. " died")
+            task.wait(5)
+            plr:LoadCharacter()
+        end)
+    end)
+end)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="copy-toast" id="copyToast">Copied to clipboard</div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/learn.html">Learn</a>
+                <a href="/formatter.html">Formatter</a>
+                <a href="/snippets.html">Snippets</a>
+                <a href="/api-explorer.html">API Explorer</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    var activeSection = 'all';
+
+    function filterSection(section, btn) {
+        activeSection = section;
+        document.querySelectorAll('.cs-filter').forEach(function(f) { f.classList.remove('active'); });
+        btn.classList.add('active');
+        applyFilters();
+    }
+
+    function filterCheatSheet() {
+        applyFilters();
+    }
+
+    function applyFilters() {
+        var query = document.getElementById('csSearch').value.toLowerCase();
+        var sections = document.querySelectorAll('.cs-section');
+
+        sections.forEach(function(sec) {
+            var secType = sec.getAttribute('data-section');
+            var sectionMatch = (activeSection === 'all' || secType === activeSection);
+
+            if (!sectionMatch) {
+                sec.classList.add('cs-hidden');
+                return;
+            }
+
+            if (!query) {
+                sec.classList.remove('cs-hidden');
+                sec.querySelectorAll('.cs-card').forEach(function(card) {
+                    card.classList.remove('cs-hidden');
+                });
+                return;
+            }
+
+            var cards = sec.querySelectorAll('.cs-card');
+            var anyVisible = false;
+
+            cards.forEach(function(card) {
+                var title = card.querySelector('.cs-card-title').textContent.toLowerCase();
+                var code = card.querySelector('.cs-code').textContent.toLowerCase();
+                if (title.indexOf(query) !== -1 || code.indexOf(query) !== -1) {
+                    card.classList.remove('cs-hidden');
+                    anyVisible = true;
+                } else {
+                    card.classList.add('cs-hidden');
+                }
+            });
+
+            if (anyVisible) {
+                sec.classList.remove('cs-hidden');
+            } else {
+                sec.classList.add('cs-hidden');
+            }
+        });
+    }
+
+    // Show toast on copy
+    var origCopyText = window.copyText;
+    function copyText(text) {
+        if (typeof origCopyText === 'function') {
+            origCopyText(text);
+        } else {
+            navigator.clipboard.writeText(text).catch(function() {});
+        }
+        var toast = document.getElementById('copyToast');
+        toast.textContent = 'Copied to clipboard';
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 2000);
+    }
+    </script>
+</body>
+</html>

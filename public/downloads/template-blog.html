@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevLog — Tech Blog</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:#0d1117;color:#c9d1d9}
+
+        /* Nav */
+        nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid #21262d;position:sticky;top:0;background:rgba(13,17,23,.95);backdrop-filter:blur(10px);z-index:100}
+        .nav-brand{font-size:1.2rem;font-weight:700;color:#f0f6fc}
+        .nav-brand span{color:#58a6ff}
+        .nav-links{display:flex;gap:1.5rem}
+        .nav-links a{color:#8b949e;text-decoration:none;font-size:.9rem;transition:color .2s;cursor:pointer}
+        .nav-links a:hover,.nav-links a.active{color:#58a6ff}
+        .nav-search{padding:.4rem .8rem;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#c9d1d9;font-size:.85rem;outline:none;width:200px}
+        .nav-search:focus{border-color:#58a6ff}
+
+        /* Page system */
+        .page{display:none;min-height:calc(100vh - 60px)}
+        .page.active{display:block}
+
+        /* Container */
+        .container{max-width:900px;margin:0 auto;padding:2rem}
+        .wide-container{max-width:1100px;margin:0 auto;padding:2rem}
+
+        /* Hero */
+        .blog-hero{padding:4rem 2rem;text-align:center;border-bottom:1px solid #21262d}
+        .blog-hero h1{font-size:2.5rem;color:#f0f6fc;margin-bottom:.5rem}
+        .blog-hero p{color:#8b949e;font-size:1.1rem}
+
+        /* Tag */
+        .tag{display:inline-block;padding:.15rem .6rem;border-radius:20px;font-size:.7rem;font-weight:600}
+        .tag-blue{background:rgba(88,166,255,.15);color:#58a6ff}
+        .tag-green{background:rgba(63,185,80,.15);color:#3fb950}
+        .tag-purple{background:rgba(188,140,255,.15);color:#bc8cff}
+        .tag-orange{background:rgba(210,153,34,.15);color:#d29922}
+
+        /* Post List */
+        .post-list{display:flex;flex-direction:column;gap:1.5rem;margin-top:2rem}
+        .post-card{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:1.5rem;transition:border-color .2s;cursor:pointer}
+        .post-card:hover{border-color:#30363d}
+        .post-card h2{font-size:1.3rem;color:#f0f6fc;margin-bottom:.4rem}
+        .post-card h2 a{color:inherit;text-decoration:none}
+        .post-card h2 a:hover{color:#58a6ff}
+        .post-meta{font-size:.8rem;color:#8b949e;margin-bottom:.6rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+        .post-excerpt{color:#8b949e;line-height:1.6;font-size:.95rem}
+        .post-tags{display:flex;gap:.4rem;margin-top:.8rem;flex-wrap:wrap}
+        .read-more{color:#58a6ff;font-size:.85rem;text-decoration:none;display:inline-block;margin-top:.5rem}
+
+        /* Featured */
+        .featured-post{background:linear-gradient(135deg,#161b22,#1c2333);border:1px solid #30363d;border-radius:12px;padding:2.5rem;margin-bottom:2rem}
+        .featured-label{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:#58a6ff;font-weight:600;margin-bottom:.8rem}
+        .featured-post h2{font-size:1.8rem;color:#f0f6fc;margin-bottom:.5rem}
+
+        /* Article Page */
+        .article-header{padding:3rem 0 1.5rem;border-bottom:1px solid #21262d;margin-bottom:2rem}
+        .article-header h1{font-size:2.2rem;color:#f0f6fc;margin-bottom:.8rem;line-height:1.3}
+        .article-author{display:flex;align-items:center;gap:.8rem;margin-top:1rem}
+        .author-avatar{width:40px;height:40px;border-radius:50%;background:#21262d;display:flex;align-items:center;justify-content:center;color:#8b949e;font-size:.7rem}
+        .author-info .author-name{color:#f0f6fc;font-weight:600;font-size:.9rem}
+        .author-info .author-date{color:#8b949e;font-size:.8rem}
+        .article-body{line-height:1.8;font-size:1.05rem}
+        .article-body h2{color:#f0f6fc;font-size:1.5rem;margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid #21262d}
+        .article-body h3{color:#f0f6fc;font-size:1.2rem;margin:1.5rem 0 .5rem}
+        .article-body p{margin-bottom:1rem;color:#c9d1d9}
+        .article-body a{color:#58a6ff}
+        .article-body ul,.article-body ol{padding-left:1.5rem;margin-bottom:1rem}
+        .article-body li{margin-bottom:.4rem}
+        .article-body code{background:#161b22;padding:.15rem .4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.85rem;color:#79c0ff}
+        .article-body pre{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:1.2rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.85rem;color:#c9d1d9;margin:1rem 0;line-height:1.5}
+        .article-body blockquote{border-left:3px solid #58a6ff;padding:1rem 1.5rem;margin:1rem 0;background:rgba(88,166,255,.05);border-radius:0 8px 8px 0}
+        .article-body blockquote p{color:#8b949e;margin:0}
+        .article-body img{max-width:100%;border-radius:8px;margin:1rem 0}
+        .article-body .img-placeholder{width:100%;height:300px;background:#161b22;border:1px solid #21262d;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#30363d;margin:1.5rem 0}
+
+        /* Sidebar for article */
+        .article-layout{display:grid;grid-template-columns:1fr 280px;gap:3rem}
+        .article-sidebar{position:sticky;top:80px;align-self:start}
+        .sidebar-widget{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:1.2rem;margin-bottom:1rem}
+        .sidebar-widget h4{color:#f0f6fc;font-size:.85rem;margin-bottom:.8rem}
+        .sidebar-widget .toc-link{display:block;color:#8b949e;text-decoration:none;font-size:.85rem;padding:.3rem 0;transition:color .2s}
+        .sidebar-widget .toc-link:hover{color:#58a6ff}
+        .sidebar-widget .related-post{display:block;color:#c9d1d9;text-decoration:none;padding:.5rem 0;border-bottom:1px solid #21262d;font-size:.85rem}
+        .sidebar-widget .related-post:last-child{border:none}
+        .sidebar-widget .related-post:hover{color:#58a6ff}
+
+        /* About Page */
+        .about-section{padding:3rem 0}
+        .about-section h2{font-size:1.8rem;color:#f0f6fc;margin-bottom:1rem}
+        .about-section p{color:#8b949e;line-height:1.8;margin-bottom:1rem;font-size:1.05rem}
+        .stats-row{display:flex;gap:3rem;margin:2rem 0;flex-wrap:wrap}
+        .stat-item{text-align:center}
+        .stat-item .stat-num{font-size:2rem;font-weight:700;color:#f0f6fc}
+        .stat-item .stat-label{color:#8b949e;font-size:.8rem;margin-top:.2rem}
+
+        /* Newsletter */
+        .newsletter{background:linear-gradient(135deg,#161b22,#1c2333);border:1px solid #21262d;border-radius:12px;padding:2.5rem;text-align:center;margin:3rem 0}
+        .newsletter h3{color:#f0f6fc;font-size:1.3rem;margin-bottom:.5rem}
+        .newsletter p{color:#8b949e;margin-bottom:1.5rem}
+        .newsletter-form{display:flex;gap:.5rem;max-width:400px;margin:0 auto}
+        .newsletter-form input{flex:1;padding:.6rem 1rem;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#c9d1d9;font-family:'Inter',sans-serif}
+        .newsletter-form button{padding:.6rem 1.5rem;background:#238636;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+
+        /* Footer */
+        footer{border-top:1px solid #21262d;padding:2rem;text-align:center;color:#484f58;font-size:.8rem;margin-top:3rem}
+        footer a{color:#58a6ff;text-decoration:none}
+
+        @media(max-width:768px){
+            .article-layout{grid-template-columns:1fr}
+            .article-sidebar{display:none}
+            .nav-search{display:none}
+            .blog-hero h1{font-size:1.8rem}
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">&lt;<span>DevLog</span>/&gt;</div>
+        <div class="nav-links">
+            <a class="active" onclick="showPage('home')">Blog</a>
+            <a onclick="showPage('about')">About</a>
+        </div>
+        <input type="text" class="nav-search" placeholder="Search posts...">
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+        <div class="blog-hero">
+            <h1>DevLog</h1>
+            <p>Thoughts on code, games, and building things on the internet</p>
+        </div>
+        <div class="container">
+            <div class="featured-post" onclick="showPage('article1')">
+                <div class="featured-label">Featured Post</div>
+                <h2><a href="#" onclick="event.preventDefault()">Building a Complete Website from Scratch in 2026</a></h2>
+                <div class="post-meta"><span>March 26, 2026</span><span>12 min read</span></div>
+                <p class="post-excerpt">A deep dive into modern web development — from HTML basics to deploying on Vercel. Everything I learned building the Game-Hub website.</p>
+                <div class="post-tags"><span class="tag tag-blue">Tutorial</span><span class="tag tag-green">Web Dev</span></div>
+            </div>
+            <div class="post-list" id="postList"></div>
+            <div class="newsletter">
+                <h3>Subscribe to DevLog</h3>
+                <p>Get new posts delivered to your inbox. No spam, ever.</p>
+                <form class="newsletter-form" onsubmit="event.preventDefault();alert('Subscribed! (demo)')"><input type="email" placeholder="you@example.com" required><button type="submit">Subscribe</button></form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ARTICLE PAGE -->
+    <div class="page" id="page-article1">
+        <div class="container">
+            <a href="#" onclick="event.preventDefault();showPage('home')" style="color:#58a6ff;text-decoration:none;font-size:.9rem">&larr; Back to all posts</a>
+            <div class="article-header">
+                <div class="post-tags"><span class="tag tag-blue">Tutorial</span><span class="tag tag-green">Web Dev</span></div>
+                <h1>Building a Complete Website from Scratch in 2026</h1>
+                <div class="post-meta"><span>March 26, 2026</span><span>12 min read</span></div>
+                <div class="article-author">
+                    <div class="author-avatar">You</div>
+                    <div class="author-info"><div class="author-name">Your Name</div><div class="author-date">Posted March 26, 2026</div></div>
+                </div>
+            </div>
+            <div class="article-layout">
+                <article class="article-body">
+                    <p>When I started building the Game-Hub website, I had no idea how much I'd learn along the way. This post covers every step of the journey — from the first <code>&lt;h1&gt;</code> tag to deploying a full-stack Node.js app on Vercel.</p>
+                    <div class="img-placeholder">Featured Image</div>
+                    <h2>Why Build a Website?</h2>
+                    <p>In 2026, having a web presence is more important than ever. Whether you're building for a gaming community, a portfolio, or a business — understanding how the web works gives you a superpower.</p>
+                    <blockquote><p>The best way to learn web development is to build something you actually care about.</p></blockquote>
+                    <h2>The Tech Stack</h2>
+                    <p>Here's what I used:</p>
+                    <ul>
+                        <li><strong>HTML/CSS/JS</strong> — The fundamentals. No framework needed for most projects.</li>
+                        <li><strong>Node.js + Express</strong> — Backend for APIs, authentication, and data.</li>
+                        <li><strong>Vercel</strong> — Free deployment with automatic HTTPS and CI/CD.</li>
+                        <li><strong>Claude Code</strong> — AI assistant that helped me write code faster.</li>
+                    </ul>
+                    <h2>Setting Up the Project</h2>
+                    <p>Every project starts the same way:</p>
+                    <pre>mkdir my-website
+cd my-website
+npm init -y
+npm install express
+touch server.js</pre>
+                    <p>Then create your <code>public/</code> folder for static files:</p>
+                    <pre>mkdir public
+touch public/index.html
+touch public/style.css
+touch public/script.js</pre>
+                    <h2>The Frontend</h2>
+                    <p>I kept it simple — vanilla HTML, CSS, and JavaScript. No React, no Vue, no build tools. Just files that the browser can read directly.</p>
+                    <h3>CSS Tips I Learned</h3>
+                    <ul>
+                        <li>Use <code>CSS Grid</code> for page layouts, <code>Flexbox</code> for components</li>
+                        <li><code>clamp()</code> for responsive font sizes</li>
+                        <li>CSS custom properties (variables) for consistent theming</li>
+                        <li>Always add <code>box-sizing: border-box</code> to everything</li>
+                    </ul>
+                    <h2>The Backend</h2>
+                    <p>Express makes it easy to add API endpoints:</p>
+                    <pre>app.get('/api/data', (req, res) => {
+    res.json({ message: 'Hello!' });
+});</pre>
+                    <h2>Deployment</h2>
+                    <p>Vercel makes deployment dead simple. Push to GitHub, connect the repo, and it auto-deploys on every push. Free HTTPS, custom domains, and serverless functions.</p>
+                    <h2>What I'd Do Differently</h2>
+                    <ul>
+                        <li>Use a CSS methodology like BEM from the start</li>
+                        <li>Set up a proper database instead of in-memory storage</li>
+                        <li>Write tests for the API endpoints</li>
+                        <li>Add proper error handling everywhere</li>
+                    </ul>
+                    <p>Building a website is one of the most rewarding things you can do as a developer. Start small, ship fast, and iterate. You'll be amazed at what you can create.</p>
+                </article>
+                <aside class="article-sidebar">
+                    <div class="sidebar-widget">
+                        <h4>Table of Contents</h4>
+                        <a class="toc-link" href="#">Why Build a Website?</a>
+                        <a class="toc-link" href="#">The Tech Stack</a>
+                        <a class="toc-link" href="#">Setting Up the Project</a>
+                        <a class="toc-link" href="#">The Frontend</a>
+                        <a class="toc-link" href="#">The Backend</a>
+                        <a class="toc-link" href="#">Deployment</a>
+                        <a class="toc-link" href="#">What I'd Do Differently</a>
+                    </div>
+                    <div class="sidebar-widget">
+                        <h4>Related Posts</h4>
+                        <a class="related-post" href="#">10 CSS Tricks Every Developer Should Know</a>
+                        <a class="related-post" href="#">Getting Started with Node.js</a>
+                        <a class="related-post" href="#">Why I Use Vanilla JS in 2026</a>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <div class="page" id="page-about">
+        <div class="container">
+            <div class="about-section">
+                <h2>About DevLog</h2>
+                <p>DevLog is a personal blog about web development, game development, and technology. I write about what I'm learning, building, and thinking about.</p>
+                <p>I'm a developer who loves building things for the Roblox community. When I'm not coding, I'm playing games, designing UI, or experimenting with new tech.</p>
+                <div class="stats-row">
+                    <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Articles</div></div>
+                    <div class="stat-item"><div class="stat-num">10K</div><div class="stat-label">Monthly Readers</div></div>
+                    <div class="stat-item"><div class="stat-num">2026</div><div class="stat-label">Since</div></div>
+                </div>
+                <h2>Topics I Write About</h2>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem">
+                    <span class="tag tag-blue" style="font-size:.85rem;padding:.3rem .8rem">Web Development</span>
+                    <span class="tag tag-green" style="font-size:.85rem;padding:.3rem .8rem">Roblox / Lua</span>
+                    <span class="tag tag-purple" style="font-size:.85rem;padding:.3rem .8rem">Game Design</span>
+                    <span class="tag tag-orange" style="font-size:.85rem;padding:.3rem .8rem">AI & Tools</span>
+                    <span class="tag tag-blue" style="font-size:.85rem;padding:.3rem .8rem">JavaScript</span>
+                    <span class="tag tag-green" style="font-size:.85rem;padding:.3rem .8rem">CSS</span>
+                </div>
+            </div>
+            <div class="newsletter">
+                <h3>Stay Updated</h3>
+                <p>Get notified when I publish new posts.</p>
+                <form class="newsletter-form" onsubmit="event.preventDefault();alert('Subscribed! (demo)')"><input type="email" placeholder="you@example.com" required><button type="submit">Subscribe</button></form>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 DevLog. Built with <a href="#">vanilla JS</a> and lots of coffee.</p>
+    </footer>
+
+    <script>
+        const POSTS = [
+            {title:"10 CSS Tricks Every Developer Should Know",date:"March 24, 2026",read:"6 min",excerpt:"From container queries to scroll-driven animations, these CSS features will change how you write styles.",tags:[{t:"CSS",c:"blue"},{t:"Tips",c:"green"}]},
+            {title:"Getting Started with Node.js in 2026",date:"March 20, 2026",read:"9 min",excerpt:"A beginner-friendly guide to building your first server with Express, handling routes, and deploying to production.",tags:[{t:"Node.js",c:"green"},{t:"Tutorial",c:"blue"}]},
+            {title:"Why I Use Vanilla JS Instead of React",date:"March 15, 2026",read:"5 min",excerpt:"React is great, but for most projects vanilla JavaScript is faster, simpler, and has zero bundle size. Here's my take.",tags:[{t:"JavaScript",c:"orange"},{t:"Opinion",c:"purple"}]},
+            {title:"Making Roblox Games with AI",date:"March 10, 2026",read:"8 min",excerpt:"How I use Claude Code and the Roblox Studio MCP to build complete game systems in minutes instead of hours.",tags:[{t:"Roblox",c:"green"},{t:"AI",c:"purple"}]},
+            {title:"Designing Dark Mode UI That Doesn't Suck",date:"March 5, 2026",read:"7 min",excerpt:"Dark mode is more than inverting colors. Learn about contrast ratios, text readability, and creating depth with subtle backgrounds.",tags:[{t:"Design",c:"purple"},{t:"CSS",c:"blue"}]},
+        ];
+
+        function showPage(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));window.scrollTo(0,0)}
+
+        document.getElementById('postList').innerHTML = POSTS.map(p => `
+            <div class="post-card">
+                <h2><a href="#" onclick="event.preventDefault()">${p.title}</a></h2>
+                <div class="post-meta"><span>${p.date}</span><span>${p.read} read</span></div>
+                <p class="post-excerpt">${p.excerpt}</p>
+                <div class="post-tags">${p.tags.map(t=>`<span class="tag tag-${t.c}">${t.t}</span>`).join('')}</div>
+            </div>
+        `).join('');
+    </script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free Roblox GUI design studio. Drag-and-drop UI builder that exports to PNG, SVG, JSON and Lua. Build Roblox GUIs in your browser.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Roblox GUI Design Studio — Free Drag-and-Drop UI Builder | Game-Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <meta property="og:title" content="Roblox GUI Design Studio — Free Drag-and-Drop UI Builder | Game-Hub">
+    <meta property="og:description" content="Free Roblox GUI design studio. Drag-and-drop UI builder that exports to PNG, SVG, JSON and Lua. Build Roblox GUIs in your browser.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/design.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roblox GUI Design Studio — Free Drag-and-Drop UI Builder | Game-Hub">
+    <meta name="twitter:description" content="Free Roblox GUI design studio. Drag-and-drop UI builder that exports to PNG, SVG, JSON and Lua. Build Roblox GUIs in your browser.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+</head>
+<body>
+    <div class="global-particles" id="globalParticles"></div>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas.html" class="nav-link">Ideas</a>
+            <a href="/tutorials.html" class="nav-link">Tutorials</a>
+            <a href="/docs.html" class="nav-link">Docs</a>
+            <a href="/learn.html" class="nav-link">Learn</a>
+            <a href="/design.html" class="nav-link active">Design</a>
+            <a href="/play.html" class="nav-link">Play</a>
+            <a href="/commissions.html" class="nav-link">Commissions</a>
+            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="design-container">
+        <a href="/" class="nav-back">&larr; Back to Home</a>
+        <h2 class="section-title">Design Studio</h2>
+        <p class="section-desc">Build Roblox GUI layouts and general UI mockups with pre-built templates</p>
+
+        <!-- Tabs -->
+        <div class="design-tabs">
+            <button class="design-tab active" data-tab="gallery">Templates</button>
+            <button class="design-tab" data-tab="editor">Editor</button>
+            <button class="design-tab" data-tab="code">Export</button>
+        </div>
+
+        <!-- Tab 1: Template Gallery -->
+        <div id="galleryTab" class="design-tab-content active">
+            <div class="template-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="roblox">Roblox GUI</button>
+                <button class="filter-btn" data-filter="general">General UI</button>
+            </div>
+            <div class="template-grid" id="templateGrid"></div>
+            <div style="text-align:center; margin-top:1.5rem;">
+                <button class="btn btn-tool" onclick="startBlank()" style="max-width:260px;">Start Blank Canvas</button>
+            </div>
+        </div>
+
+        <!-- Tab 2: Editor -->
+        <div id="editorTab" class="design-tab-content">
+            <div class="editor-layout">
+                <!-- Left Sidebar -->
+                <div class="editor-sidebar">
+                    <div class="sidebar-section">
+                        <h4>GUI Elements</h4>
+                        <div class="toolbox-grid">
+                            <button class="toolbox-btn" onclick="addElement('Frame')" title="Frame">
+                                <span class="toolbox-icon">&#9634;</span>Frame
+                            </button>
+                            <button class="toolbox-btn" onclick="addElement('TextLabel')" title="TextLabel">
+                                <span class="toolbox-icon">T</span>TextLabel
+                            </button>
+                            <button class="toolbox-btn" onclick="addElement('TextButton')" title="TextButton">
+                                <span class="toolbox-icon">&#9744;</span>TextButton
+                            </button>
+                            <button class="toolbox-btn" onclick="addElement('TextBox')" title="TextBox">
+                                <span class="toolbox-icon">&#9998;</span>TextBox
+                            </button>
+                            <button class="toolbox-btn" onclick="addElement('ImageLabel')" title="ImageLabel">
+                                <span class="toolbox-icon">&#9724;</span>ImageLabel
+                            </button>
+                            <button class="toolbox-btn" onclick="addElement('ImageButton')" title="ImageButton">
+                                <span class="toolbox-icon">&#9745;</span>ImageBtn
+                            </button>
+                            <button class="toolbox-btn" onclick="addElement('ScrollingFrame')" title="ScrollingFrame">
+                                <span class="toolbox-icon">&#8661;</span>Scrolling
+                            </button>
+                            <button class="toolbox-btn" onclick="addElement('ViewportFrame')" title="ViewportFrame">
+                                <span class="toolbox-icon">&#9635;</span>Viewport
+                            </button>
+                            <button class="toolbox-btn" onclick="addElement('CanvasGroup')" title="CanvasGroup">
+                                <span class="toolbox-icon">&#9633;</span>CanvasGrp
+                            </button>
+                            <button class="toolbox-btn" onclick="addElement('VideoFrame')" title="VideoFrame">
+                                <span class="toolbox-icon">&#9654;</span>Video
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sidebar-section">
+                        <h4>UI Modifiers</h4>
+                        <div class="toolbox-grid">
+                            <button class="toolbox-btn" onclick="addModifier('UICorner')" title="UICorner - rounds corners of parent">
+                                <span class="toolbox-icon">&#9711;</span>UICorner
+                            </button>
+                            <button class="toolbox-btn" onclick="addModifier('UIStroke')" title="UIStroke - adds outline to parent">
+                                <span class="toolbox-icon">&#9633;</span>UIStroke
+                            </button>
+                            <button class="toolbox-btn" onclick="addModifier('UIGradient')" title="UIGradient - gradient fill on parent">
+                                <span class="toolbox-icon">&#9680;</span>UIGradient
+                            </button>
+                            <button class="toolbox-btn" onclick="addModifier('UIPadding')" title="UIPadding - inner padding on parent">
+                                <span class="toolbox-icon">&#8703;</span>UIPadding
+                            </button>
+                            <button class="toolbox-btn" onclick="addModifier('UIListLayout')" title="UIListLayout - auto-arrange children">
+                                <span class="toolbox-icon">&#9776;</span>ListLayout
+                            </button>
+                            <button class="toolbox-btn" onclick="addModifier('UIGridLayout')" title="UIGridLayout - grid arrange children">
+                                <span class="toolbox-icon">&#9638;</span>GridLayout
+                            </button>
+                            <button class="toolbox-btn" onclick="addModifier('UIAspectRatioConstraint')" title="UIAspectRatioConstraint">
+                                <span class="toolbox-icon">&#8596;</span>AspectRatio
+                            </button>
+                            <button class="toolbox-btn" onclick="addModifier('UISizeConstraint')" title="UISizeConstraint">
+                                <span class="toolbox-icon">&#8697;</span>SizeConstr
+                            </button>
+                            <button class="toolbox-btn" onclick="addModifier('UIScale')" title="UIScale - scales parent">
+                                <span class="toolbox-icon">&#8593;</span>UIScale
+                            </button>
+                            <button class="toolbox-btn" onclick="addModifier('UIFlexItem')" title="UIFlexItem - flex behavior in layouts">
+                                <span class="toolbox-icon">&#8651;</span>FlexItem
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sidebar-section">
+                        <h4>Layers</h4>
+                        <div id="layerList" class="layer-list"></div>
+                    </div>
+                </div>
+
+                <!-- Center Canvas -->
+                <div class="editor-canvas-wrapper">
+                    <div class="canvas-toolbar">
+                        <button class="toolbar-btn" onclick="editorUndo()" title="Undo (Ctrl+Z)">&#8617; Undo</button>
+                        <button class="toolbar-btn" onclick="editorRedo()" title="Redo (Ctrl+Y)">&#8618; Redo</button>
+                        <span class="toolbar-sep"></span>
+                        <button class="toolbar-btn" onclick="deleteSelected()" title="Delete selected">&#128465; Delete</button>
+                        <button class="toolbar-btn" onclick="duplicateSelected()" title="Duplicate selected">&#10697; Duplicate</button>
+                        <span class="toolbar-sep"></span>
+                        <button class="toolbar-btn" id="gridToggle" onclick="toggleGrid()" title="Toggle grid">Grid: On</button>
+                    </div>
+                    <div class="editor-canvas" id="designCanvas">
+                        <div class="canvas-empty" id="canvasEmpty">Select a template or add elements to start designing</div>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar: Properties -->
+                <div class="editor-properties" id="propertiesPanel">
+                    <h4>Properties</h4>
+                    <div id="propsContent" class="props-empty">
+                        Select an element to edit its properties
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Export -->
+        <div id="codeTab" class="design-tab-content">
+            <!-- Export Options Grid -->
+            <div class="export-grid">
+                <div class="export-card">
+                    <div class="export-icon">&#128248;</div>
+                    <h3>PNG Image</h3>
+                    <p>Download a screenshot of your design as a PNG image</p>
+                    <div class="export-options">
+                        <label class="tool-label">Scale</label>
+                        <select class="tool-input" id="pngScale">
+                            <option value="1">1x</option>
+                            <option value="2" selected>2x (Recommended)</option>
+                            <option value="3">3x</option>
+                            <option value="4">4x</option>
+                        </select>
+                        <label class="tool-label">Background</label>
+                        <select class="tool-input" id="pngBg">
+                            <option value="dark">Dark (#111118)</option>
+                            <option value="transparent">Transparent</option>
+                            <option value="white">White</option>
+                            <option value="black">Black</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-tool" onclick="exportPNG()">Download PNG</button>
+                </div>
+
+                <div class="export-card">
+                    <div class="export-icon">&#128196;</div>
+                    <h3>Lua Script</h3>
+                    <p>Generate Roblox Luau code to paste into a LocalScript</p>
+                    <div class="export-options">
+                        <button class="btn btn-tool" onclick="generateLua()" style="margin-bottom:0.5rem;">Generate Code</button>
+                        <div class="export-btn-row">
+                            <button class="toolbar-btn" onclick="copyCode()" id="copyCodeBtn">Copy Code</button>
+                            <button class="toolbar-btn" onclick="downloadLua()">Download .lua</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="export-card">
+                    <div class="export-icon">&#128230;</div>
+                    <h3>JSON Project</h3>
+                    <p>Save your design as a JSON file to load later</p>
+                    <div class="export-options">
+                        <div class="export-btn-row">
+                            <button class="btn btn-tool" onclick="exportJSON()" style="flex:1">Save JSON</button>
+                            <button class="btn btn-tool" onclick="document.getElementById('jsonImport').click()" style="flex:1;background:linear-gradient(135deg,#2d2d44,#444466);">Load JSON</button>
+                        </div>
+                        <input type="file" id="jsonImport" accept=".json" style="display:none" onchange="importJSON(event)">
+                    </div>
+                </div>
+
+                <div class="export-card">
+                    <div class="export-icon">&#127912;</div>
+                    <h3>SVG Vector</h3>
+                    <p>Export as a scalable vector graphic for editing in design tools</p>
+                    <div class="export-options">
+                        <button class="btn btn-tool" onclick="exportSVG()">Download SVG</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lua Code Preview -->
+            <div id="luaPreview" style="display:none; margin-top:1.5rem;">
+                <h3 style="color:#a29bfe; font-family:'Orbitron',sans-serif; font-size:0.9rem; margin-bottom:0.8rem;">Lua Code Preview</h3>
+                <pre class="code-block" id="luaCodeBlock">-- Click "Generate Code" to see the output here</pre>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="https://www.roblox.com/groups" target="_blank">Roblox Group</a>
+                <a href="/#games">Games</a>
+                <a href="/#events">Events</a>
+                <a href="/tutorials.html">Tutorials</a>
+                <a href="/docs.html">Docs</a>
+                <a href="/design.html">Design</a>
+            </div>
+            <div class="footer-links" style="margin-top:0.5rem;">
+                <a href="/privacy.html">Privacy Policy</a>
+                <a href="/terms.html">Terms of Service</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="design-templates.js"></script>
+    <script src="design.js"></script>
+</body>
+</html>
