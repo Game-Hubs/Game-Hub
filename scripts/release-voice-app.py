@@ -12,11 +12,15 @@ Usage:
 What it does:
   1. (Optionally) bumps the version in voice-app/package.json
   2. Runs `npm run build:win` in voice-app/
-  3. Copies the .exe to public/downloads/ with a versioned name
-  4. Deletes older voice-changer .exe files to keep the folder clean
-  5. Computes SHA-256 + file size
-  6. Updates voice.html with the new download URL, version, size, and hash
-  7. Prints a deploy reminder (does NOT auto-deploy)
+  3. Computes SHA-256 + file size
+  4. Creates a GitHub Release on Game-Hubs/Game-Hub with the .exe attached
+     (uses `gh release create`; requires `gh auth login` once)
+  5. Updates voice.html with the new GitHub download URL, version, size, and hash
+  6. Prints a deploy reminder (does NOT auto-deploy)
+
+Note: We no longer host the .exe on Vercel — too big, slow deploys, and Chrome
+flags direct .exe downloads from new domains. GitHub Releases has better
+reputation and unlimited asset size.
 """
 import sys, os, re, json, shutil, subprocess, hashlib
 from pathlib import Path
@@ -89,36 +93,58 @@ def main():
     size = src_exe.stat().st_size
     print(f"\nBuilt: {src_exe.name} ({size:,} bytes, {size/1024/1024:.1f} MB)")
 
-    # 4. Copy to downloads/ with URL-friendly name + clean up old releases
-    DOWNLOADS.mkdir(parents=True, exist_ok=True)
-    new_name = f"gamehub-voice-changer-{target}-setup.exe"
-    dst = DOWNLOADS / new_name
-    shutil.copy2(src_exe, dst)
-    print(f"Copied to: public/downloads/{new_name}")
-
-    for old in DOWNLOADS.glob("gamehub-voice-changer-*-setup.exe"):
-        if old.name != new_name:
-            old.unlink()
-            print(f"  removed old: {old.name}")
-
-    # 5. Hash
+    # 4. Hash
     h = hashlib.sha256()
-    with dst.open("rb") as f:
+    with src_exe.open("rb") as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     sha = h.hexdigest()
     size_mb = f"{size / 1024 / 1024:.1f}"
     print(f"SHA-256: {sha}")
 
-    # 6. Patch voice.html — only the parts that change between releases
+    # 5. Publish GitHub Release with the .exe attached
+    tag = f"v{target}"
+    gh_url = f"https://github.com/Game-Hubs/Game-Hub/releases/download/{tag}/{src_exe.name.replace(' ', '.')}"
+    print(f"\nCreating GitHub Release {tag}...")
+    notes = f"""Voice Changer {tag} for Windows.
+
+## Install
+1. Download the .exe below
+2. Windows will warn "Windows protected your PC" (unsigned build) — click **More info → Run anyway**
+3. Run the installer
+
+## Verify (optional)
+```powershell
+Get-FileHash '{src_exe.name}' -Algorithm SHA256
+```
+Expected SHA-256: `{sha}`
+
+## Requirements
+- Windows 10 or 11 (64-bit)
+- Optional: [VB-CABLE](https://vb-audio.com/Cable/) for routing into Discord/Roblox/Zoom
+"""
+    gh = r"C:\Program Files\GitHub CLI\gh.exe"
+    if not Path(gh).exists():
+        gh = "gh"  # try PATH
+    r2 = subprocess.run(
+        [gh, "release", "create", tag,
+         f"{src_exe}#Game-Hub Voice Changer (Windows installer)",
+         "--title", f"Voice Changer {tag}",
+         "--notes", notes,
+         "--repo", "Game-Hubs/Game-Hub"],
+        cwd=ROOT)
+    if r2.returncode != 0:
+        die("gh release create failed — check that gh is installed and authed (`gh auth status`)")
+
+    # 6. Patch voice.html
     html = VOICE_HTML.read_text(encoding="utf-8")
 
-    # download link href
+    # download link href -> GitHub Release asset URL
     html, n1 = re.subn(
-        r'href="/downloads/gamehub-voice-changer-[^"]+\.exe"',
-        f'href="/downloads/{new_name}"',
+        r'href="https://github\.com/Game-Hubs/Game-Hub/releases/[^"]+\.exe"',
+        f'href="{gh_url}"',
         html, count=1)
-    if n1 == 0: die("Couldn't find download link href in voice.html")
+    if n1 == 0: die("Couldn't find GitHub download link href in voice.html")
 
     # version + size line (matches "v0.1.0-beta &middot; 91.7 MB &middot; ...")
     html, n2 = re.subn(
@@ -127,10 +153,10 @@ def main():
         html, count=1)
     if n2 == 0: die("Couldn't find version/size line in voice.html")
 
-    # verify-command filename
+    # verify-command filename — wrap in single quotes (filename has spaces)
     html, n3 = re.subn(
-        r'Get-FileHash gamehub-voice-changer-[^\s]+\.exe',
-        f'Get-FileHash {new_name}',
+        r"Get-FileHash '[^']+\.exe'",
+        f"Get-FileHash '{src_exe.name}'",
         html, count=1)
     if n3 == 0: print("WARN: verify-command line not updated (continuing)")
 
@@ -144,11 +170,14 @@ def main():
     VOICE_HTML.write_text(html, encoding="utf-8")
     print(f"\nUpdated public/voice.html (4 patches)")
 
-    print("\nDONE. To publish:")
-    print("  1. Review the diff in public/voice.html")
-    print("  2. vercel --prod --yes")
-    print(f"\nDownload URL after deploy:")
-    print(f"  https://gamehubsofficial.com/downloads/{new_name}")
+    print("\nDONE. To publish the new website version:")
+    print("  1. git add -A && git commit -m 'Release voice-app " + tag + "' && git push")
+    print("  2. Review the diff in public/voice.html")
+    print("  3. vercel --prod --yes")
+    print(f"\nGitHub Release:")
+    print(f"  https://github.com/Game-Hubs/Game-Hub/releases/tag/{tag}")
+    print(f"Direct download URL:")
+    print(f"  {gh_url}")
 
 if __name__ == "__main__":
     main()
