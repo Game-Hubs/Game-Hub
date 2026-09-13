@@ -371,6 +371,20 @@ const PACK_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const PACK_CONTROL_CHARS = new RegExp('[\\u0000-\\u001f\\u007f]', 'g');
 const PACK_ALLOWED_EXT = ['.mcpack', '.mcaddon', '.mcworld', '.zip'];
 const PACK_EDITIONS = ['bedrock', 'java', 'both'];
+const PACK_LINK_KEYS = [
+    { key: 'modrinth', label: 'Modrinth' },
+    { key: 'curseforge', label: 'CurseForge' }
+];
+
+// '' for blank, null for invalid. https only.
+function packUrl(v) {
+    const s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    let u;
+    try { u = new URL(s); } catch { return null; }
+    if (u.protocol !== 'https:' || !u.hostname) return null;
+    return u.toString().slice(0, 300);
+}
 const PACK_MAX_BYTES = 4 * 1024 * 1024;
 const PACK_ICON_MAX_BYTES = 512 * 1024;
 
@@ -401,6 +415,9 @@ function packPublicView(p) {
         icon: p.icon ? p.icon.url : null,
         file: p.file ? { filename: p.file.filename, size: p.file.size } : null,
         downloadUrl: p.file ? `/dl/${p.slug}` : null,
+        links: PACK_LINK_KEYS
+            .filter(l => p.links && p.links[l.key])
+            .map(l => ({ key: l.key, label: l.label, url: p.links[l.key] })),
         createdAt: p.createdAt,
         updatedAt: p.updatedAt
     };
@@ -531,6 +548,15 @@ app.post('/api/packs', packRawBody, (req, res) => {
             return res.status(400).json({ error: `Edition must be one of ${PACK_EDITIONS.join(', ')}` });
         }
 
+        const links = {};
+        for (const l of PACK_LINK_KEYS) {
+            const url = packUrl(data[l.key]);
+            if (url === null) {
+                return res.status(400).json({ error: `${l.label} link must be a full https:// URL` });
+            }
+            if (url) links[l.key] = url;
+        }
+
         let pack = storedPacks.find(p => p.slug === s);
         if (!pack) {
             pack = { slug: s, downloads: 0, createdAt: Date.now(), file: null, icon: null };
@@ -542,6 +568,7 @@ app.post('/api/packs', packRawBody, (req, res) => {
         pack.version = packText(data.version, 24);
         pack.edition = edition || pack.edition || 'bedrock';
         pack.minecraft = packText(data.minecraft, 40);
+        pack.links = links;
         pack.updatedAt = Date.now();
         return res.json({ success: true, pack: packPublicView(pack) });
     }

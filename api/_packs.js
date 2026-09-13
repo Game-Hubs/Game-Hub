@@ -11,7 +11,10 @@
 // Metadata lives in Redis (same STORAGE_URL/KV_URL/REDIS_URL chain as the other handlers).
 // Binaries live in Vercel Blob, because Vercel has no writable filesystem.
 
-const { getUserFromCookies, rateLimit, ADMIN_IDS, parseBody } = require('./_helpers');
+// Dispatched from api/system.js as ?route=packs. Underscore-prefixed so Vercel
+// does not count it as its own Serverless Function (Hobby plan caps at 12).
+// Rate limiting is applied by system.js before this runs.
+const { getUserFromCookies, ADMIN_IDS, parseBody } = require('./_helpers');
 const { createClient } = require('redis');
 
 const PACKS_KEY = 'gamehub_packs';
@@ -24,6 +27,23 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const CONTROL_CHARS = new RegExp('[\\u0000-\\u001f\\u007f]', 'g');
 const ALLOWED_PACK_EXT = ['.mcpack', '.mcaddon', '.mcworld', '.zip'];
 const EDITIONS = ['bedrock', 'java', 'both'];
+// External mirrors shown in the download dropdown, in this order.
+const LINK_KEYS = [
+    { key: 'modrinth', label: 'Modrinth' },
+    { key: 'curseforge', label: 'CurseForge' }
+];
+
+// Returns '' for blank, null for invalid. https only — an http or javascript:
+// URL must never reach an href on the public page.
+function sanitizeUrl(v) {
+    const s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    let u;
+    try { u = new URL(s); } catch { return null; }
+    if (u.protocol !== 'https:') return null;
+    if (!u.hostname) return null;
+    return u.toString().slice(0, 300);
+}
 
 let redisClient = null;
 
@@ -115,14 +135,15 @@ function publicView(p) {
         icon: p.icon ? p.icon.url : null,
         file: p.file ? { filename: p.file.filename, size: p.file.size } : null,
         downloadUrl: p.file ? `/dl/${p.slug}` : null,
+        links: LINK_KEYS
+            .filter(l => p.links && p.links[l.key])
+            .map(l => ({ key: l.key, label: l.label, url: p.links[l.key] })),
         createdAt: p.createdAt,
         updatedAt: p.updatedAt
     };
 }
 
 module.exports = async function handler(req, res) {
-    if (rateLimit(req, res)) return;
-
     const url = new URL(req.url, 'https://x');
     const action = url.searchParams.get('action') || '';
     const slug = (url.searchParams.get('slug') || '').toLowerCase();
@@ -260,6 +281,15 @@ module.exports = async function handler(req, res) {
             return json(res, 400, { error: `Edition must be one of ${EDITIONS.join(', ')}` });
         }
 
+        const links = {};
+        for (const l of LINK_KEYS) {
+            const url = sanitizeUrl(data[l.key]);
+            if (url === null) {
+                return json(res, 400, { error: `${l.label} link must be a full https:// URL` });
+            }
+            if (url) links[l.key] = url;
+        }
+
         const packs = await getPacks();
         let pack = packs.find(p => p.slug === s);
         if (!pack) {
@@ -272,6 +302,7 @@ module.exports = async function handler(req, res) {
         pack.version = sanitizeText(data.version, 24);
         pack.edition = edition || pack.edition || 'bedrock';
         pack.minecraft = sanitizeText(data.minecraft, 40);
+        pack.links = links;
         pack.updatedAt = Date.now();
 
         await setPacks(packs);

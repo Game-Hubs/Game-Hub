@@ -28,10 +28,9 @@
     }
   ],
   "rewrites": [
-    { "source": "/", "has": [{ "type": "host", "value": "packs.gamehubsofficial.com" }], "destination": "/packs.html" },
-    { "source": "/:slug", "has": [{ "type": "host", "value": "packs.gamehubsofficial.com" }], "destination": "/packs.html" },
-    { "source": "/packs/:slug", "destination": "/packs.html" },
-    { "source": "/dl/:slug", "destination": "/api/packs?action=download&slug=:slug" },
+    { "source": "/packs/:slug", "destination": "/packs" },
+    { "source": "/dl/:slug", "destination": "/api/system?route=packs&action=download&slug=:slug" },
+    { "source": "/api/packs", "destination": "/api/system?route=packs" },
     { "source": "/auth/patreon", "destination": "/api/patreon-auth" },
     { "source": "/auth/patreon/callback", "destination": "/api/patreon-auth" },
     { "source": "/auth/:path*", "destination": "/api/auth" },

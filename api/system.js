@@ -54,6 +54,7 @@ function getRoute(req) {
     if (matched.includes('/api/youtube')) return 'youtube';
     if (matched.includes('/api/admin-check')) return 'admin-check';
     if (matched.includes('/api/discord-status')) return 'discord-status';
+    if (matched.includes('/api/packs') || matched.includes('/dl/')) return 'packs';
     const path = url.pathname;
     if (path.includes('/api/notification')) return 'notifications';
     if (path.includes('/api/analytic')) return 'analytics';
@@ -62,6 +63,7 @@ function getRoute(req) {
     if (path.includes('/api/youtube')) return 'youtube';
     if (path.includes('/api/admin-check')) return 'admin-check';
     if (path.includes('/api/discord-status')) return 'discord-status';
+    if (path.includes('/api/packs') || path.includes('/dl/')) return 'packs';
     return null;
 }
 
@@ -78,6 +80,7 @@ module.exports = async function handler(req, res) {
     if (route === 'youtube') return handleYouTube(req, res);
     if (route === 'admin-check') return handleAdminCheck(req, res);
     if (route === 'discord-status') return handleDiscordStatus(req, res);
+    if (route === 'packs') return require('./_packs')(req, res);
 
     respond(res, 400, { error: 'Unknown route' });
 };

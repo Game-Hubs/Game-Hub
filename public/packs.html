@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Download Game-Hub packs - Minecraft Bedrock resource packs and add-ons, free to install.">
+    <meta name="description" content="Download Game-Hub packs - free Minecraft resource packs and add-ons for Bedrock and Java.">
     <link rel="icon" href="/logo.webp" type="image/webp">
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/logo.webp">
@@ -11,12 +11,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Packs &mdash; Game - Hub</title>
-    <link rel="canonical" href="https://packs.gamehubsofficial.com/">
+    <link rel="canonical" href="https://gamehubsofficial.com/packs">
     <link rel="stylesheet" href="/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <meta property="og:title" content="Packs &mdash; Game - Hub">
-    <meta property="og:description" content="Minecraft Bedrock resource packs and add-ons from Game - Hub.">
-    <meta property="og:url" content="https://packs.gamehubsofficial.com/">
+    <meta property="og:description" content="Minecraft resource packs and add-ons for Bedrock and Java, from Game - Hub.">
+    <meta property="og:url" content="https://gamehubsofficial.com/packs">
     <meta property="og:image" content="https://gamehubsofficial.com/logo.png">
     <style>
         .packs-container { max-width: 1000px; margin: 0 auto; padding: 6rem 2rem 3rem; }
@@ -39,6 +39,20 @@
         .pack-download { padding: 0.55rem 1.3rem; border-radius: 8px; border: none; background: linear-gradient(135deg, #6c5ce7, #00cec9); color: #fff; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: opacity 0.3s; }
         .pack-download:hover { opacity: 0.85; }
         .pack-downloads { color: #555; font-size: 0.76rem; }
+
+        /* Split download button + source dropdown */
+        .pack-dl-group { position: relative; display: inline-flex; }
+        .pack-dl-group .pack-download { border-radius: 8px 0 0 8px; }
+        .pack-dl-toggle { padding: 0.55rem 0.7rem; border: none; border-left: 1px solid rgba(0,0,0,0.25); border-radius: 0 8px 8px 0; background: linear-gradient(135deg, #6c5ce7, #00cec9); color: #fff; cursor: pointer; font-size: 0.7rem; line-height: 1.2; transition: opacity 0.3s; }
+        .pack-dl-toggle:hover { opacity: 0.85; }
+        .pack-dl-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 210px; background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.35rem; z-index: 40; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+        .pack-dl-menu.open { display: block; }
+        .pack-dl-menu a { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 7px; color: #ccc; text-decoration: none; font-size: 0.84rem; }
+        .pack-dl-menu a:hover { background: rgba(108,92,231,0.18); color: #fff; }
+        .pack-dl-src { color: #555; font-size: 0.72rem; margin-left: auto; }
+
+        [data-theme="light"] .pack-dl-menu { background: #fff !important; border-color: rgba(0,0,0,0.12) !important; }
+        [data-theme="light"] .pack-dl-menu a { color: #333 !important; }
         .pack-empty { text-align: center; color: #666; padding: 3rem 1rem; }
         .pack-back { display: inline-block; margin-bottom: 1.2rem; color: #888; text-decoration: none; font-size: 0.85rem; }
         .pack-back:hover { color: #00cec9; }
@@ -112,7 +126,7 @@
     <div class="packs-container">
         <div class="packs-header">
             <h1 class="packs-title">Packs</h1>
-            <p class="packs-subtitle">Minecraft Bedrock resource packs and add-ons from Game - Hub.</p>
+            <p class="packs-subtitle">Minecraft resource packs and add-ons for Bedrock and Java.</p>
         </div>
         <div id="packsView"><p class="pack-empty">Loading packs...</p></div>
     </div>
@@ -162,6 +176,94 @@
         }
 
         var EDITION_LABEL = { bedrock: 'Bedrock', java: 'Java', both: 'Bedrock + Java' };
+
+        // Never trust a stored URL into an href — https only.
+        function safeUrl(u) {
+            try { return new URL(u, location.origin).protocol === 'https:' ? u : null; }
+            catch (e) { return null; }
+        }
+
+        function externalLink(link) {
+            var url = safeUrl(link.url);
+            if (!url) return null;
+            var a = el('a', null, link.label);
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.appendChild(el('span', 'pack-dl-src', 'external'));
+            return a;
+        }
+
+        // Direct download plus any mirrors. Primary action is the direct file when
+        // there is one, otherwise the first working mirror.
+        function downloadControl(pack, primaryLabel) {
+            var mirrors = (pack.links || []).map(externalLink).filter(Boolean);
+            var group = el('div', 'pack-dl-group');
+
+            if (pack.downloadUrl) {
+                var main = el('a', 'pack-download', primaryLabel || 'Download');
+                main.href = pack.downloadUrl;
+                group.appendChild(main);
+            } else if (mirrors.length) {
+                var first = pack.links.filter(function (l) { return safeUrl(l.url); })[0];
+                var alt = el('a', 'pack-download', 'Get on ' + first.label);
+                alt.href = safeUrl(first.url);
+                alt.target = '_blank';
+                alt.rel = 'noopener noreferrer';
+                group.appendChild(alt);
+                if (mirrors.length < 2) return group;
+            } else {
+                return el('span', 'pack-downloads', 'No file uploaded yet');
+            }
+
+            if (!mirrors.length) return group;
+
+            var toggle = el('button', 'pack-dl-toggle', '▼');
+            toggle.type = 'button';
+            toggle.setAttribute('aria-label', 'Other download sources');
+            toggle.setAttribute('aria-expanded', 'false');
+
+            var menu = el('div', 'pack-dl-menu');
+            if (pack.downloadUrl) {
+                var direct = el('a', null, 'Direct download');
+                direct.href = pack.downloadUrl;
+                direct.appendChild(el('span', 'pack-dl-src', pack.file ? fmtSize(pack.file.size) : ''));
+                menu.appendChild(direct);
+            }
+            mirrors.forEach(function (m) { menu.appendChild(m); });
+
+            toggle.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var isOpen = menu.classList.contains('open');
+                // only one menu open at a time
+                Array.prototype.forEach.call(
+                    document.querySelectorAll('.pack-dl-menu.open'),
+                    function (m) { m.classList.remove('open'); }
+                );
+                if (!isOpen) {
+                    menu.classList.add('open');
+                    toggle.setAttribute('aria-expanded', 'true');
+                } else {
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            };
+
+            group.appendChild(toggle);
+            group.appendChild(menu);
+            return group;
+        }
+
+        document.addEventListener('click', function () {
+            Array.prototype.forEach.call(
+                document.querySelectorAll('.pack-dl-menu.open'),
+                function (m) { m.classList.remove('open'); }
+            );
+            Array.prototype.forEach.call(
+                document.querySelectorAll('.pack-dl-toggle'),
+                function (t) { t.setAttribute('aria-expanded', 'false'); }
+            );
+        });
 
         function metaLine(pack) {
             var meta = el('div', 'pack-meta');
@@ -222,13 +324,7 @@
             c.appendChild(el('p', 'pack-desc', pack.description || 'No description yet.'));
 
             var actions = el('div', 'pack-actions');
-            if (pack.downloadUrl) {
-                var a = el('a', 'pack-download', 'Download');
-                a.href = pack.downloadUrl;
-                actions.appendChild(a);
-            } else {
-                actions.appendChild(el('span', 'pack-downloads', 'No file uploaded yet'));
-            }
+            actions.appendChild(downloadControl(pack));
             actions.appendChild(el('span', 'pack-downloads', (pack.downloads || 0) + ' downloads'));
             c.appendChild(actions);
             return c;
@@ -265,12 +361,7 @@
             d.appendChild(el('p', 'pack-desc', pack.description || 'No description yet.'));
 
             var actions = el('div', 'pack-actions');
-            if (pack.downloadUrl) {
-                var label = pack.file ? 'Download ' + pack.file.filename : 'Download';
-                var a = el('a', 'pack-download', label);
-                a.href = pack.downloadUrl;
-                actions.appendChild(a);
-            }
+            actions.appendChild(downloadControl(pack, pack.file ? 'Download ' + pack.file.filename : 'Download'));
             actions.appendChild(el('span', 'pack-downloads', (pack.downloads || 0) + ' downloads'));
             d.appendChild(actions);
 
@@ -284,12 +375,10 @@
             view.appendChild(el('p', 'pack-empty', msg));
         }
 
-        // Works on both hosts: packs.gamehubsofficial.com/<slug> and
-        // gamehubsofficial.com/packs/<slug>. BASE keeps generated links on the
-        // host the visitor is actually using.
+        // Lives at gamehubsofficial.com/packs, detail pages at /packs/<slug>.
+        var BASE = '/packs';
         var parts = location.pathname.replace(/^\/+/, '').replace(/\/+$/, '').split('/');
-        var BASE = parts[0] === 'packs' ? '/packs' : '';
-        var slug = (parts[0] === 'packs' ? parts[1] : parts[0]) || null;
+        var slug = (parts[0] === 'packs' ? parts[1] : null) || null;
 
         if (slug) {
             fetch('/api/packs?slug=' + encodeURIComponent(slug))

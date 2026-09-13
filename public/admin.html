@@ -347,7 +347,7 @@
         <div id="tab-packs" class="admin-tab-content">
             <div class="admin-card">
                 <h3><span>&#128230;</span> Publish a Pack</h3>
-                <p style="color:#666; font-size:0.85rem; margin-bottom:1rem;">Publishes to <strong>packs.gamehubsofficial.com</strong> instantly &mdash; no redeploy. The slug becomes the URL, so <code>xray</code> gives <code>packs.gamehubsofficial.com/xray</code>.</p>
+                <p style="color:#666; font-size:0.85rem; margin-bottom:1rem;">Publishes to <strong>gamehubsofficial.com/packs</strong> instantly &mdash; no redeploy. The slug becomes the URL, so <code>xray</code> gives <code>gamehubsofficial.com/packs/xray</code>.</p>
                 <div class="form-group">
                     <label>Slug (URL)</label>
                     <input type="text" id="packSlug" placeholder="xray" autocomplete="off">
@@ -375,6 +375,14 @@
                 <div class="form-group">
                     <label>Description</label>
                     <textarea id="packDesc" rows="3" placeholder="See through stone and deepslate."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Modrinth link <span style="color:#555;font-weight:400;">(optional)</span></label>
+                    <input type="url" id="packModrinth" placeholder="https://modrinth.com/resourcepack/..." autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>CurseForge link <span style="color:#555;font-weight:400;">(optional)</span></label>
+                    <input type="url" id="packCurseforge" placeholder="https://www.curseforge.com/minecraft/..." autocomplete="off">
                 </div>
                 <div class="quick-actions">
                     <button class="btn btn-tool" onclick="savePackMeta()">Save Details</button>
@@ -453,7 +461,9 @@
                         version: packVal('packVersion'),
                         edition: document.getElementById('packEdition').value,
                         minecraft: packVal('packMinecraft'),
-                        description: packVal('packDesc')
+                        description: packVal('packDesc'),
+                        modrinth: packVal('packModrinth'),
+                        curseforge: packVal('packCurseforge')
                     })
                 });
                 const data = await res.json();
