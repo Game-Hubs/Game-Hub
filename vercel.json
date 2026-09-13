@@ -1,4 +1,6 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -26,14 +28,22 @@
     }
   ],
   "rewrites": [
+    { "source": "/", "has": [{ "type": "host", "value": "packs.gamehubsofficial.com" }], "destination": "/packs.html" },
+    { "source": "/:slug", "has": [{ "type": "host", "value": "packs.gamehubsofficial.com" }], "destination": "/packs.html" },
+    { "source": "/packs/:slug", "destination": "/packs.html" },
+    { "source": "/dl/:slug", "destination": "/api/packs?action=download&slug=:slug" },
+    { "source": "/auth/patreon", "destination": "/api/patreon-auth" },
+    { "source": "/auth/patreon/callback", "destination": "/api/patreon-auth" },
     { "source": "/auth/:path*", "destination": "/api/auth" },
-    { "source": "/api/group-info", "destination": "/api/group" },
-    { "source": "/api/group-rank/:userId", "destination": "/api/group" },
+    { "source": "/api/group-info", "destination": "/api/community?route=group-info" },
+    { "source": "/api/group-rank/:userId", "destination": "/api/community?route=group-rank&userId=:userId" },
     { "source": "/api/game-data/:universeId", "destination": "/api/game-data" },
     { "source": "/api/events", "destination": "/api/events" },
     { "source": "/api/ideas", "destination": "/api/ideas" },
     { "source": "/api/docs", "destination": "/api/docs" },
     { "source": "/api/voice-access", "destination": "/api/voice-access" },
+    { "source": "/api/orbs", "destination": "/api/orbs" },
+    { "source": "/api/discord-status", "destination": "/api/system?route=discord-status" },
     { "source": "/api/profile/:userId", "destination": "/api/community?route=profiles&userId=:userId" },
     { "source": "/api/profile", "destination": "/api/community?route=profiles" },
     { "source": "/api/profiles", "destination": "/api/community?route=profiles" },
@@ -45,6 +55,7 @@
     { "source": "/api/analytics", "destination": "/api/system?route=analytics" },
     { "source": "/api/gotw", "destination": "/api/system?route=gotw" },
     { "source": "/api/youtube", "destination": "/api/system?route=youtube" },
+    { "source": "/api/admin-check", "destination": "/api/system?route=admin-check" },
     { "source": "/api/shared-scripts", "destination": "/api/community?route=shared-scripts" },
     { "source": "/api/qa", "destination": "/api/community?route=qa" },
     { "source": "/api/portfolios", "destination": "/api/community?route=portfolios" },

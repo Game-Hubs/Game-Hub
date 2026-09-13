@@ -16,6 +16,7 @@
   "type": "commonjs",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.85.0",
+    "@vercel/blob": "^2.8.0",
     "@vercel/kv": "^3.0.0",
     "cookie": "^1.1.1",
     "jsonwebtoken": "^9.0.3",

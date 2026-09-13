@@ -1748,3 +1748,88 @@ Lead with code. Explain after.`;
         input.focus();
     };
 })();
+
+// ===== Discord: nav icon (live count) + footer link — injected on every page =====
+(function() {
+    const FALLBACK_INVITE = 'https://discord.gg/bZbV6fHG8C';
+    const DISCORD_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.317 4.369A19.79 19.79 0 0 0 16.558 3a14.6 14.6 0 0 0-.657 1.348 18.27 18.27 0 0 0-5.802 0A14.4 14.4 0 0 0 9.442 3 19.7 19.7 0 0 0 5.68 4.372C1.826 10.13.795 15.735 1.31 21.263a19.9 19.9 0 0 0 6.06 3.057 14.7 14.7 0 0 0 1.294-2.099 12.8 12.8 0 0 1-2.038-.976c.17-.125.338-.256.499-.39 3.926 1.803 8.181 1.803 12.061 0 .163.134.33.265.5.39a12.9 12.9 0 0 1-2.041.977c.377.737.807 1.442 1.294 2.099a19.9 19.9 0 0 0 6.06-3.057c.605-6.408-1.03-11.963-4.681-16.895ZM8.68 17.868c-1.183 0-2.157-1.085-2.157-2.42 0-1.335.957-2.42 2.157-2.42s2.176 1.093 2.157 2.42c0 1.335-.957 2.42-2.157 2.42Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.42 0-1.335.956-2.42 2.157-2.42 1.2 0 2.174 1.093 2.156 2.42 0 1.335-.955 2.42-2.157 2.42Z"/></svg>';
+
+    let inviteUrl = FALLBACK_INVITE;
+    let btnEl = null;
+    let countEl = null;
+
+    function injectNavButton() {
+        const navbar = document.querySelector('.navbar');
+        if (!navbar || document.getElementById('discordNavBtn')) return;
+        const themeToggle = navbar.querySelector('.theme-toggle');
+        const btn = document.createElement('a');
+        btn.id = 'discordNavBtn';
+        btn.className = 'discord-nav-btn';
+        btn.href = inviteUrl;
+        btn.target = '_blank';
+        btn.rel = 'noopener';
+        btn.title = 'Join our Discord';
+        btn.innerHTML = DISCORD_SVG;
+        if (themeToggle && themeToggle.parentNode === navbar) {
+            navbar.insertBefore(btn, themeToggle);
+        } else {
+            navbar.appendChild(btn);
+        }
+        btnEl = btn;
+    }
+
+    function ensureCountEl() {
+        if (countEl || !btnEl) return countEl;
+        countEl = document.createElement('span');
+        countEl.className = 'discord-nav-count';
+        btnEl.appendChild(countEl);
+        return countEl;
+    }
+
+    function injectFooterLink() {
+        const links = document.querySelector('.footer-links');
+        if (!links || links.querySelector('.discord-footer-link')) return;
+        const a = document.createElement('a');
+        a.className = 'discord-footer-link';
+        a.href = inviteUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'Discord';
+        links.appendChild(a);
+    }
+
+    async function loadStatus() {
+        try {
+            const r = await fetch('/api/discord-status', { cache: 'no-store' });
+            if (!r.ok) return;
+            const data = await r.json();
+            if (data.invite) {
+                inviteUrl = data.invite;
+                document.querySelectorAll('.discord-nav-btn, .discord-footer-link').forEach(el => {
+                    el.href = inviteUrl;
+                });
+            }
+            if (typeof data.online === 'number') {
+                const el = ensureCountEl();
+                if (el) {
+                    el.textContent = data.online.toLocaleString();
+                    el.classList.add('live');
+                }
+                if (btnEl) btnEl.title = `Join our Discord — ${data.online.toLocaleString()} online, ${(data.members || 0).toLocaleString()} members`;
+            }
+        } catch {}
+    }
+
+    function init() {
+        injectNavButton();
+        injectFooterLink();
+        loadStatus();
+        setInterval(loadStatus, 90 * 1000);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();

@@ -1,4 +1,4 @@
-const { getUserFromCookies, rateLimit, ADMIN_IDS, parseBody: parseBodySafe } = require('./_helpers');
+const { getUserFromCookies, rateLimit, ADMIN_IDS, isAdmin, parseBody: parseBodySafe } = require('./_helpers');
 const { createClient } = require('redis');
 
 function safeServerUrl(u) {
@@ -52,12 +52,16 @@ function getRoute(req) {
     if (matched.includes('/api/gotw')) return 'gotw';
     if (matched.includes('/api/game-jam')) return 'gamejams';
     if (matched.includes('/api/youtube')) return 'youtube';
+    if (matched.includes('/api/admin-check')) return 'admin-check';
+    if (matched.includes('/api/discord-status')) return 'discord-status';
     const path = url.pathname;
     if (path.includes('/api/notification')) return 'notifications';
     if (path.includes('/api/analytic')) return 'analytics';
     if (path.includes('/api/gotw')) return 'gotw';
     if (path.includes('/api/game-jam')) return 'gamejams';
     if (path.includes('/api/youtube')) return 'youtube';
+    if (path.includes('/api/admin-check')) return 'admin-check';
+    if (path.includes('/api/discord-status')) return 'discord-status';
     return null;
 }
 
@@ -72,9 +76,48 @@ module.exports = async function handler(req, res) {
     if (route === 'gotw') return handleGOTW(req, res, url);
     if (route === 'gamejams') return handleGameJams(req, res, url);
     if (route === 'youtube') return handleYouTube(req, res);
+    if (route === 'admin-check') return handleAdminCheck(req, res);
+    if (route === 'discord-status') return handleDiscordStatus(req, res);
 
     respond(res, 400, { error: 'Unknown route' });
 };
+
+// === Discord live status ===
+// Proxies Discord's invite endpoint with counts, caches 60s.
+const DISCORD_INVITE_CODE = process.env.DISCORD_INVITE_CODE || 'bZbV6fHG8C';
+const DISCORD_INVITE_URL = `https://discord.gg/${DISCORD_INVITE_CODE}`;
+const DISCORD_CACHE_MS = 60 * 1000;
+let discordCache = null;
+
+async function handleDiscordStatus(req, res) {
+    if (req.method !== 'GET') return respond(res, 405, { error: 'Method not allowed' });
+    const now = Date.now();
+    if (discordCache && (now - discordCache.at) < DISCORD_CACHE_MS) {
+        return respond(res, 200, { ...discordCache.data, invite: DISCORD_INVITE_URL });
+    }
+    try {
+        const r = await fetch(`https://discord.com/api/v10/invites/${DISCORD_INVITE_CODE}?with_counts=true`, {
+            headers: { 'User-Agent': 'GameHubsWebsite/1.0' }
+        });
+        if (!r.ok) throw new Error(`Discord ${r.status}`);
+        const data = await r.json();
+        const out = {
+            online: Number(data.approximate_presence_count) || 0,
+            members: Number(data.approximate_member_count) || 0
+        };
+        discordCache = { data: out, at: now };
+        respond(res, 200, { ...out, invite: DISCORD_INVITE_URL });
+    } catch (e) {
+        if (discordCache) return respond(res, 200, { ...discordCache.data, invite: DISCORD_INVITE_URL, stale: true });
+        respond(res, 502, { error: 'Discord unavailable', invite: DISCORD_INVITE_URL });
+    }
+}
+
+// === Admin check ===
+function handleAdminCheck(req, res) {
+    if (isAdmin(req)) return respond(res, 200, { admin: true });
+    respond(res, 403, { admin: false });
+}
 
 // === YouTube channel feed ===
 // Fetches @gamehubsofficial's most recent uploads via YouTube's per-channel RSS,

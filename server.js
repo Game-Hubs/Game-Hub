@@ -55,6 +55,36 @@ app.use((req, res, next) => {
     next();
 });
 
+// Clean URLs — match Vercel's cleanUrls + trailingSlash:false behavior.
+// /ideas       → serve /ideas.html
+// /ideas.html  → 301 redirect to /ideas
+// /ideas/      → 301 redirect to /ideas
+const fs = require('fs');
+const pathMod = require('path');
+app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const url = req.path;
+    // Skip API + auth paths and any path with a file extension already
+    if (url.startsWith('/api/') || url.startsWith('/auth/')) return next();
+    // Strip trailing slash (except root)
+    if (url.length > 1 && url.endsWith('/')) {
+        return res.redirect(301, url.slice(0, -1) + (req.url.slice(url.length) || ''));
+    }
+    // Redirect /foo.html → /foo
+    if (url.endsWith('.html')) {
+        const clean = url.slice(0, -5);
+        return res.redirect(301, (clean || '/') + (req.url.slice(url.length) || ''));
+    }
+    // Map /foo → /foo.html if foo.html exists in public/
+    if (url !== '/' && !pathMod.extname(url)) {
+        const candidate = pathMod.join(__dirname, 'public', url + '.html');
+        if (fs.existsSync(candidate)) {
+            return res.sendFile(candidate);
+        }
+    }
+    next();
+});
+
 // Serve static files
 app.use(express.static('public'));
 app.use(express.json({ limit: '100kb' }));
@@ -67,6 +97,76 @@ function getUser(req) {
 }
 
 // --- Auth Routes ---
+
+// === Patreon OAuth ===
+const PATREON_CLIENT_ID = process.env.PATREON_CLIENT_ID || '';
+const PATREON_CLIENT_SECRET = process.env.PATREON_CLIENT_SECRET || '';
+function patreonAmountToTier(c) {
+    if (c >= 1000) return 'gold';
+    if (c >= 500) return 'silver';
+    if (c >= 100) return 'bronze';
+    return null;
+}
+app.get('/auth/patreon', (req, res) => {
+    if (!PATREON_CLIENT_ID || !PATREON_CLIENT_SECRET) return res.status(503).send('Patreon OAuth not configured');
+    const user = getUser(req);
+    if (!user) return res.redirect('/auth/login?next=/auth/patreon');
+    const state = crypto.randomBytes(16).toString('hex');
+    const REDIRECT_URI = `http://localhost:${PORT}/auth/patreon/callback`;
+    res.cookie('patreon_state', state, { httpOnly: true, sameSite: 'lax', maxAge: 300000 });
+    const params = new URLSearchParams({
+        response_type: 'code', client_id: PATREON_CLIENT_ID,
+        redirect_uri: REDIRECT_URI, scope: 'identity identity.memberships', state
+    });
+    res.redirect(`https://www.patreon.com/oauth2/authorize?${params}`);
+});
+app.get('/auth/patreon/callback', async (req, res) => {
+    const user = getUser(req);
+    if (!user) return res.redirect('/supporters?patreon_error=not_signed_in');
+    const { code, state, error } = req.query;
+    if (error) return res.redirect(`/supporters?patreon_error=${encodeURIComponent(String(error).slice(0, 60))}`);
+    if (!state || state !== req.cookies.patreon_state) return res.redirect('/supporters?patreon_error=state_mismatch');
+    res.clearCookie('patreon_state');
+    try {
+        const REDIRECT_URI = `http://localhost:${PORT}/auth/patreon/callback`;
+        const tokenRes = await fetch('https://www.patreon.com/api/oauth2/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                code, grant_type: 'authorization_code',
+                client_id: PATREON_CLIENT_ID, client_secret: PATREON_CLIENT_SECRET,
+                redirect_uri: REDIRECT_URI
+            })
+        });
+        if (!tokenRes.ok) return res.redirect('/supporters?patreon_error=token_failed');
+        const tokens = await tokenRes.json();
+        const idParams = new URLSearchParams({
+            'include': 'memberships',
+            'fields[member]': 'patron_status,currently_entitled_amount_cents,last_charge_status'
+        });
+        const idRes = await fetch(`https://www.patreon.com/api/oauth2/v2/identity?${idParams}`, {
+            headers: { Authorization: `Bearer ${tokens.access_token}` }
+        });
+        if (!idRes.ok) return res.redirect('/supporters?patreon_error=identity_failed');
+        const idData = await idRes.json();
+        const memberships = (idData.included || []).filter(x => x.type === 'member');
+        let bestCents = 0;
+        for (const m of memberships) {
+            const a = m.attributes || {};
+            if (a.patron_status !== 'active_patron') continue;
+            if (a.last_charge_status && a.last_charge_status !== 'Paid') continue;
+            const c = Number(a.currently_entitled_amount_cents || 0);
+            if (c > bestCents) bestCents = c;
+        }
+        const tier = patreonAmountToTier(bestCents);
+        if (!tier) return res.redirect('/supporters?patreon_error=not_active_patron');
+        storedSupporters[String(user.id)] = { tier, grantedAt: Date.now(), via: 'patreon', lastVerifiedCents: bestCents };
+        res.redirect(`/supporters?patreon_linked=${tier}`);
+    } catch (e) {
+        console.error('Patreon callback error:', e.message);
+        res.redirect('/supporters?patreon_error=server_error');
+    }
+});
 
 app.get('/auth/login', (req, res) => {
     const state = crypto.randomBytes(16).toString('hex');
@@ -156,6 +256,30 @@ app.get('/auth/logout', (req, res) => {
     res.redirect('/');
 });
 
+// --- Dev-only login ---
+// Roblox OAuth can't complete against localhost unless the callback URL is
+// registered, which blocks local admin work. This signs a local session directly.
+// Inert unless ALLOW_DEV_LOGIN=1, never in production, and localhost-only.
+// Start with:  ALLOW_DEV_LOGIN=1 DEV_LOGIN_ID=<roblox id> npm start
+app.get('/dev-login', (req, res) => {
+    const enabled = process.env.ALLOW_DEV_LOGIN === '1';
+    const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+    // Check the real socket peer, NOT req.hostname — that reads the Host header,
+    // which any LAN client can spoof to "localhost" to mint an admin token.
+    const remote = (req.socket && req.socket.remoteAddress) || '';
+    const localOnly = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+
+    if (!enabled || isProd || !localOnly) return res.status(404).send('Not found');
+
+    const id = String(process.env.DEV_LOGIN_ID || ADMIN_IDS[0] || '').trim();
+    if (!id) return res.status(500).send('Set DEV_LOGIN_ID or ADMIN_IDS to use /dev-login');
+
+    const name = process.env.DEV_LOGIN_NAME || 'Dev Admin';
+    const token = jwt.sign({ id, name, displayName: name, picture: null }, JWT_SECRET, { expiresIn: '24h' });
+    res.cookie('auth_token', token, { httpOnly: true, sameSite: 'lax', maxAge: 24 * 60 * 60 * 1000 });
+    res.redirect(req.query.next || '/admin');
+});
+
 // --- Admin Check ---
 app.get('/api/admin-check', (req, res) => {
     const user = getUser(req);
@@ -206,6 +330,235 @@ let storedAchievements = {};
 let storedAnalytics = { pageViews: {}, toolUsage: {}, gamePlays: {}, totalEvents: 0 };
 let storedGOTW = null;
 let storedVoiceProAllowed = new Set();
+let storedOrbs = [];
+let storedSupporters = {}; // { userId: { tier, grantedAt } }
+let storedYoutubeSubs = {}; // { userId: { grantedAt, claimedAt|null, via } }
+const ORB_QUOTA_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+const ORB_TIER_QUOTAS = { bronze: 1, silver: 3, gold: 5 };
+const VALID_ORB_TIERS = new Set(['bronze', 'silver', 'gold']);
+function randomSpherePos(radius) {
+    const u = Math.random(), v = Math.random();
+    const theta = 2 * Math.PI * u;
+    const phi = Math.acos(2 * v - 1);
+    return { x: radius * Math.sin(phi) * Math.cos(theta), y: radius * Math.sin(phi) * Math.sin(theta), z: radius * Math.cos(phi) };
+}
+function orbTierOf(supporter, isAdmin) {
+    if (supporter && VALID_ORB_TIERS.has(supporter.tier)) return supporter.tier;
+    if (isAdmin) return 'gold';
+    return null;
+}
+function computeOrbQuotaState(orbs, userId, tier) {
+    const now = Date.now();
+    const quota = ORB_TIER_QUOTAS[tier] || 0;
+    const mine = orbs.filter(o => o.userId === String(userId) && !o.youtube);
+    const inWindow = mine.filter(o => (now - (o.addedAt || 0)) < ORB_QUOTA_WINDOW_MS);
+    const used = inWindow.length;
+    let nextSlotAt = null;
+    if (used >= quota && inWindow.length) {
+        const oldest = Math.min(...inWindow.map(o => o.addedAt || 0));
+        nextSlotAt = oldest + ORB_QUOTA_WINDOW_MS;
+    }
+    return { quota, usedThisCycle: used, remainingThisCycle: Math.max(0, quota - used), nextSlotAt, totalOrbs: mine.length };
+}
+
+// --- Packs (dev mirror of api/packs.js) ---
+// Production stores binaries in Vercel Blob; locally we keep them in memory,
+// matching the rest of server.js (data is lost on restart).
+let storedPacks = [];
+const devPackBlobs = new Map(); // `${slug}:${kind}` -> { buf, contentType, filename }
+
+const PACK_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const PACK_CONTROL_CHARS = new RegExp('[\\u0000-\\u001f\\u007f]', 'g');
+const PACK_ALLOWED_EXT = ['.mcpack', '.mcaddon', '.mcworld', '.zip'];
+const PACK_EDITIONS = ['bedrock', 'java', 'both'];
+const PACK_MAX_BYTES = 4 * 1024 * 1024;
+const PACK_ICON_MAX_BYTES = 512 * 1024;
+
+function packText(v, max) {
+    return String(v == null ? '' : v).replace(PACK_CONTROL_CHARS, '').trim().slice(0, max);
+}
+
+function packLooksLikeZip(buf) {
+    return buf.length > 4 && buf[0] === 0x50 && buf[1] === 0x4b &&
+        (buf[2] === 0x03 || buf[2] === 0x05 || buf[2] === 0x07);
+}
+
+function packLooksLikeImage(buf) {
+    const png = buf.length > 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    const jpg = buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    return png || jpg;
+}
+
+function packPublicView(p) {
+    return {
+        slug: p.slug,
+        name: p.name,
+        description: p.description,
+        version: p.version,
+        edition: p.edition || 'bedrock',
+        minecraft: p.minecraft,
+        downloads: p.downloads || 0,
+        icon: p.icon ? p.icon.url : null,
+        file: p.file ? { filename: p.file.filename, size: p.file.size } : null,
+        downloadUrl: p.file ? `/dl/${p.slug}` : null,
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt
+    };
+}
+
+function packIsAdmin(req) {
+    const user = getUser(req);
+    return !!(user && ADMIN_IDS.includes(String(user.id)));
+}
+
+app.get('/api/packs', (req, res) => {
+    const action = req.query.action || '';
+    const slug = String(req.query.slug || '').toLowerCase();
+
+    if (action === 'blob') {
+        const kind = req.query.kind === 'icon' ? 'icon' : 'file';
+        const entry = devPackBlobs.get(`${slug}:${kind}`);
+        if (!entry) return res.status(404).json({ error: 'Not found' });
+        res.setHeader('Content-Type', entry.contentType);
+        if (kind === 'file') res.setHeader('Content-Disposition', `attachment; filename="${entry.filename}"`);
+        return res.end(entry.buf);
+    }
+
+    if (action === 'download') {
+        const pack = storedPacks.find(p => p.slug === slug);
+        if (!pack || !pack.file) return res.status(404).json({ error: 'Pack not found' });
+        pack.downloads = (pack.downloads || 0) + 1;
+        res.setHeader('Cache-Control', 'no-store');
+        return res.redirect(302, pack.file.url);
+    }
+
+    if (slug) {
+        const pack = storedPacks.find(p => p.slug === slug);
+        if (!pack) return res.status(404).json({ error: 'Pack not found' });
+        return res.json(packPublicView(pack));
+    }
+
+    res.json(storedPacks.map(packPublicView));
+});
+
+// Detail pages are client-rendered by packs.html; mirror the Vercel rewrite locally.
+app.get('/packs/:slug', (req, res) => {
+    res.sendFile(pathMod.join(__dirname, 'public', 'packs.html'));
+});
+
+app.get('/dl/:slug', (req, res) => {
+    const slug = String(req.params.slug || '').toLowerCase();
+    res.redirect(302, `/api/packs?action=download&slug=${encodeURIComponent(slug)}`);
+});
+
+// express.raw() throws PayloadTooLargeError past the limit, which would surface as
+// an HTML 500. Convert it to the same JSON 413 the serverless handler returns.
+function packRawBody(req, res, next) {
+    express.raw({ type: 'application/octet-stream', limit: '4mb' })(req, res, err => {
+        if (err) {
+            const tooBig = err.type === 'entity.too.large' || err.status === 413;
+            return res.status(tooBig ? 413 : 400).json({
+                error: tooBig ? 'File exceeds the 4MB limit for this route' : 'Could not read upload'
+            });
+        }
+        next();
+    });
+}
+
+app.post('/api/packs', packRawBody, (req, res) => {
+    if (!packIsAdmin(req)) return res.status(403).json({ error: 'Not authorized' });
+
+    const action = req.query.action || '';
+    const slug = String(req.query.slug || '').toLowerCase();
+
+    if (action === 'upload') {
+        if (!PACK_SLUG_RE.test(slug)) return res.status(400).json({ error: 'Invalid slug' });
+
+        const kind = req.query.kind === 'icon' ? 'icon' : 'file';
+        const filename = packText(req.query.filename, 120).replace(/[^a-zA-Z0-9._-]/g, '_');
+        if (!filename) return res.status(400).json({ error: 'Missing filename' });
+
+        const buf = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+        if (!buf.length) return res.status(400).json({ error: 'Empty upload' });
+
+        const maxBytes = kind === 'icon' ? PACK_ICON_MAX_BYTES : PACK_MAX_BYTES;
+        if (buf.length > maxBytes) {
+            return res.status(413).json({ error: `File exceeds the ${Math.round(maxBytes / 1024 / 1024 * 10) / 10}MB limit for this route` });
+        }
+
+        if (kind === 'file') {
+            const ext = filename.slice(filename.lastIndexOf('.')).toLowerCase();
+            if (!PACK_ALLOWED_EXT.includes(ext)) {
+                return res.status(400).json({ error: `Extension must be one of ${PACK_ALLOWED_EXT.join(', ')}` });
+            }
+            if (!packLooksLikeZip(buf)) {
+                return res.status(400).json({ error: 'File is not a valid pack archive (missing zip signature)' });
+            }
+        } else if (!packLooksLikeImage(buf)) {
+            return res.status(400).json({ error: 'Icon must be a PNG or JPEG' });
+        }
+
+        devPackBlobs.set(`${slug}:${kind}`, {
+            buf,
+            filename,
+            contentType: kind === 'icon' ? (buf[0] === 0x89 ? 'image/png' : 'image/jpeg') : 'application/octet-stream'
+        });
+
+        let pack = storedPacks.find(p => p.slug === slug);
+        if (!pack) {
+            pack = { slug, name: slug, description: '', version: '', edition: 'bedrock', minecraft: '', downloads: 0, createdAt: Date.now() };
+            storedPacks.push(pack);
+        }
+        // Cache-bust: the dev blob URL is otherwise identical across re-uploads,
+        // so a replaced icon would keep showing the old image.
+        const blobUrl = `/api/packs?action=blob&slug=${encodeURIComponent(slug)}&kind=${kind}&v=${Date.now()}`;
+        if (kind === 'icon') pack.icon = { url: blobUrl, size: buf.length };
+        else pack.file = { url: blobUrl, filename, size: buf.length };
+        pack.updatedAt = Date.now();
+
+        return res.json({ success: true, pack: packPublicView(pack) });
+    }
+
+    if (action === 'meta') {
+        const data = req.body && !Buffer.isBuffer(req.body) ? req.body : {};
+        const s = String(data.slug || '').toLowerCase();
+        if (!PACK_SLUG_RE.test(s)) {
+            return res.status(400).json({ error: 'Slug must be lowercase letters, numbers and hyphens (max 40)' });
+        }
+        // Validate everything before mutating, so a rejected request leaves no ghost record.
+        const edition = String(data.edition || '').toLowerCase();
+        if (edition && !PACK_EDITIONS.includes(edition)) {
+            return res.status(400).json({ error: `Edition must be one of ${PACK_EDITIONS.join(', ')}` });
+        }
+
+        let pack = storedPacks.find(p => p.slug === s);
+        if (!pack) {
+            pack = { slug: s, downloads: 0, createdAt: Date.now(), file: null, icon: null };
+            storedPacks.push(pack);
+        }
+
+        pack.name = packText(data.name, 80) || s;
+        pack.description = packText(data.description, 600);
+        pack.version = packText(data.version, 24);
+        pack.edition = edition || pack.edition || 'bedrock';
+        pack.minecraft = packText(data.minecraft, 40);
+        pack.updatedAt = Date.now();
+        return res.json({ success: true, pack: packPublicView(pack) });
+    }
+
+    res.status(400).json({ error: 'Unknown action' });
+});
+
+app.delete('/api/packs', (req, res) => {
+    if (!packIsAdmin(req)) return res.status(403).json({ error: 'Not authorized' });
+    const slug = String(req.query.slug || '').toLowerCase();
+    if (!PACK_SLUG_RE.test(slug)) return res.status(400).json({ error: 'Invalid slug' });
+    if (!storedPacks.some(p => p.slug === slug)) return res.status(404).json({ error: 'Pack not found' });
+    devPackBlobs.delete(`${slug}:file`);
+    devPackBlobs.delete(`${slug}:icon`);
+    storedPacks = storedPacks.filter(p => p.slug !== slug);
+    res.json({ success: true });
+});
 
 // --- Documents ---
 let storedDocs = [];
@@ -603,6 +956,127 @@ app.get('/api/analytics', (req, res) => {
     res.json(storedAnalytics);
 });
 
+// --- Supporter Orbs ---
+app.get('/api/orbs', (req, res) => {
+    const action = req.query.action || 'list';
+    if (action === 'list') {
+        return res.json({ orbs: storedOrbs.map(o => ({
+            name: o.name || null, description: o.description || null,
+            source: o.youtube ? 'youtube' : 'patreon',
+            x: o.x, y: o.y, z: o.z, addedAt: o.addedAt
+        })) });
+    }
+    if (action === 'status') {
+        const user = getUser(req);
+        if (!user) return res.json({ signedIn: false, isSupporter: false });
+        const uid = String(user.id);
+        const isAdm = ADMIN_IDS.includes(uid);
+        const supporter = storedSupporters[uid] || null;
+        const tier = orbTierOf(supporter, isAdm);
+        const isSupporter = !!tier;
+        const q = computeOrbQuotaState(storedOrbs, uid, tier);
+        const ytGrant = storedYoutubeSubs[uid] || null;
+        const youtubeOrbAvailable = !!(ytGrant && !ytGrant.claimedAt);
+        const canClaim = isSupporter && q.remainingThisCycle > 0;
+        return res.json({
+            signedIn: true, isSupporter, tier,
+            quota: q.quota,
+            usedThisCycle: q.usedThisCycle,
+            remainingThisCycle: q.remainingThisCycle,
+            nextSlotAt: q.nextSlotAt,
+            orbCount: q.totalOrbs,
+            canClaim,
+            youtubeOrbAvailable,
+            youtubeOrbClaimed: !!(ytGrant && ytGrant.claimedAt)
+        });
+    }
+    res.status(400).json({ error: 'Unknown GET action' });
+});
+app.post('/api/orbs', (req, res) => {
+    const action = req.query.action || '';
+    const data = req.body || {};
+    if (action === 'claimYoutube') {
+        const user = getUser(req);
+        if (!user) return res.status(401).json({ error: 'Sign in first' });
+        const uid = String(user.id);
+        if (storedYoutubeSubs[uid]) return res.status(400).json({ error: 'Already claimed' });
+        storedYoutubeSubs[uid] = { grantedAt: Date.now(), via: 'self', claimedAt: null };
+        return res.json({ success: true, youtubeOrbAvailable: true });
+    }
+    if (action === 'claim') {
+        const user = getUser(req);
+        if (!user) return res.status(401).json({ error: 'Sign in first' });
+        const uid = String(user.id);
+        const isAdm = ADMIN_IDS.includes(uid);
+        const supporter = storedSupporters[uid] || null;
+        const tier = orbTierOf(supporter, isAdm);
+        const useYoutube = data.source === 'youtube';
+        if (useYoutube) {
+            const grant = storedYoutubeSubs[uid];
+            if (!grant) return res.status(403).json({ error: 'No YouTube orb granted' });
+            if (grant.claimedAt) return res.status(400).json({ error: 'YouTube orb already claimed' });
+        } else {
+            if (!tier) return res.status(403).json({ error: 'Not a supporter' });
+            const q = computeOrbQuotaState(storedOrbs, uid, tier);
+            if (q.remainingThisCycle <= 0) {
+                return res.status(429).json({ error: 'Monthly quota reached', nextSlotAt: q.nextSlotAt });
+            }
+        }
+        const name = String(data.name || '').trim().slice(0, 32);
+        const description = String(data.description || '').trim().slice(0, 200);
+        let pos;
+        const cx = Number(data.x), cy = Number(data.y), cz = Number(data.z);
+        if (Number.isFinite(cx) && Number.isFinite(cy) && Number.isFinite(cz)) {
+            const r = Math.sqrt(cx * cx + cy * cy + cz * cz);
+            if (r < 30 || r > 200) return res.status(400).json({ error: 'Position out of bounds (radius must be 30-200)' });
+            pos = { x: cx, y: cy, z: cz };
+        } else {
+            pos = randomSpherePos(70 + Math.random() * 25);
+        }
+        const orb = {
+            userId: uid, name: name || null, description: description || null,
+            youtube: !!useYoutube,
+            x: pos.x, y: pos.y, z: pos.z, addedAt: Date.now()
+        };
+        storedOrbs.push(orb);
+        if (useYoutube) storedYoutubeSubs[uid].claimedAt = orb.addedAt;
+        return res.json({ success: true, orb: { name: orb.name, description: orb.description, source: orb.youtube ? 'youtube' : 'patreon', x: orb.x, y: orb.y, z: orb.z, addedAt: orb.addedAt } });
+    }
+    // Admin
+    const user = getUser(req);
+    if (!user || !ADMIN_IDS.includes(String(user.id))) return res.status(403).json({ error: 'Admin only' });
+    if (action === 'grant') {
+        const userId = String(data.userId || '').trim();
+        if (!/^\d+$/.test(userId)) return res.status(400).json({ error: 'Invalid userId' });
+        const tier = VALID_ORB_TIERS.has(data.tier) ? data.tier : 'bronze';
+        storedSupporters[userId] = { tier, grantedAt: Date.now() };
+        return res.json({ success: true });
+    }
+    if (action === 'revoke') {
+        delete storedSupporters[String(data.userId || '').trim()];
+        return res.json({ success: true });
+    }
+    if (action === 'grantYoutube') {
+        const userId = String(data.userId || '').trim();
+        if (!/^\d+$/.test(userId)) return res.status(400).json({ error: 'Invalid userId' });
+        if (!storedYoutubeSubs[userId]) {
+            storedYoutubeSubs[userId] = { grantedAt: Date.now(), via: 'admin', claimedAt: null };
+        }
+        return res.json({ success: true });
+    }
+    if (action === 'revokeYoutube') {
+        delete storedYoutubeSubs[String(data.userId || '').trim()];
+        return res.json({ success: true });
+    }
+    if (action === 'supporters') {
+        return res.json({
+            supporters: Object.entries(storedSupporters).map(([userId, info]) => ({ userId, ...info })),
+            youtube: Object.entries(storedYoutubeSubs).map(([userId, info]) => ({ userId, grantedAt: info.grantedAt, claimedAt: info.claimedAt, via: info.via || 'admin' }))
+        });
+    }
+    res.status(400).json({ error: 'Unknown action' });
+});
+
 // --- Voice Changer Pro access ---
 app.get('/api/voice-access', (req, res) => {
     const user = getUser(req);
@@ -642,6 +1116,35 @@ app.post('/api/voice-access', (req, res) => {
         return res.json({ success: true, allowed: [...storedVoiceProAllowed] });
     }
     return res.status(400).json({ error: 'Unknown action' });
+});
+
+// --- Discord live status ---
+const DISCORD_INVITE_CODE = process.env.DISCORD_INVITE_CODE || 'bZbV6fHG8C';
+const DISCORD_INVITE_URL = `https://discord.gg/${DISCORD_INVITE_CODE}`;
+let discordCache = null;
+const DISCORD_CACHE_MS = 60 * 1000;
+
+app.get('/api/discord-status', async (req, res) => {
+    const now = Date.now();
+    if (discordCache && (now - discordCache.at) < DISCORD_CACHE_MS) {
+        return res.json({ ...discordCache.data, invite: DISCORD_INVITE_URL });
+    }
+    try {
+        const r = await fetch(`https://discord.com/api/v10/invites/${DISCORD_INVITE_CODE}?with_counts=true`, {
+            headers: { 'User-Agent': 'GameHubsWebsite/1.0' }
+        });
+        if (!r.ok) throw new Error(`Discord ${r.status}`);
+        const data = await r.json();
+        const out = {
+            online: Number(data.approximate_presence_count) || 0,
+            members: Number(data.approximate_member_count) || 0
+        };
+        discordCache = { data: out, at: now };
+        res.json({ ...out, invite: DISCORD_INVITE_URL });
+    } catch (e) {
+        if (discordCache) return res.json({ ...discordCache.data, invite: DISCORD_INVITE_URL, stale: true });
+        res.status(502).json({ error: 'Discord unavailable', invite: DISCORD_INVITE_URL });
+    }
 });
 
 // --- Game of the Week ---

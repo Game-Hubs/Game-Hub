@@ -1,4 +1,4 @@
-const { getUserFromCookies, rateLimit, ADMIN_IDS } = require('./_helpers');
+const { getUserFromCookies, rateLimit, ADMIN_IDS, GROUP_ID } = require('./_helpers');
 const { createClient } = require('redis');
 
 let redisClient = null;
@@ -64,6 +64,8 @@ function getRoute(req) {
     if (matched.includes('/api/portfolio')) return 'portfolios';
     if (matched.includes('/api/mentor')) return 'mentors';
     if (matched.includes('/api/showcase')) return 'showcase';
+    if (matched.includes('/api/group-info')) return 'group-info';
+    if (matched.includes('/api/group-rank')) return 'group-rank';
     const path = url.pathname;
     if (path.includes('/api/profile')) return 'profiles';
     if (path.includes('/api/leaderboard')) return 'leaderboards';
@@ -74,6 +76,8 @@ function getRoute(req) {
     if (path.includes('/api/portfolio')) return 'portfolios';
     if (path.includes('/api/mentor')) return 'mentors';
     if (path.includes('/api/showcase')) return 'showcase';
+    if (path.includes('/api/group-info')) return 'group-info';
+    if (path.includes('/api/group-rank')) return 'group-rank';
     return null;
 }
 
@@ -92,9 +96,40 @@ module.exports = async function handler(req, res) {
     if (route === 'portfolios') return handlePortfolios(req, res, url);
     if (route === 'mentors') return handleMentors(req, res, url);
     if (route === 'showcase') return handleShowcase(req, res, url);
+    if (route === 'group-info') return handleGroupInfo(req, res);
+    if (route === 'group-rank') return handleGroupRank(req, res, url);
 
     respond(res, 400, { error: 'Unknown route' });
 };
+
+// === Roblox group proxy ===
+async function handleGroupInfo(req, res) {
+    try {
+        const r = await fetch(`https://groups.roblox.com/v1/groups/${GROUP_ID}`);
+        if (!r.ok) return respond(res, r.status, { error: 'Roblox API error' });
+        const data = await r.json();
+        return respond(res, 200, { memberCount: data.memberCount });
+    } catch (err) {
+        console.error('Group info error:', err);
+        return respond(res, 500, { error: 'Failed to fetch group info' });
+    }
+}
+
+async function handleGroupRank(req, res, url) {
+    const userId = url.searchParams.get('userId');
+    if (!userId || !/^\d+$/.test(userId)) return respond(res, 400, { error: 'Invalid userId' });
+    try {
+        const r = await fetch(`https://groups.roblox.com/v2/users/${userId}/groups/roles`);
+        if (!r.ok) return respond(res, r.status, { error: 'Roblox API error' });
+        const data = await r.json();
+        const m = data.data?.find(e => String(e.group.id) === GROUP_ID);
+        if (m) return respond(res, 200, { inGroup: true, role: m.role.name, rank: m.role.rank });
+        return respond(res, 200, { inGroup: false });
+    } catch (err) {
+        console.error('Group rank error:', err);
+        return respond(res, 500, { error: 'Failed to fetch group rank' });
+    }
+}
 
 // === Profiles ===
 async function handleProfiles(req, res, url) {

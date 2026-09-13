@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="description" content="Game - Hub Supporter Constellation — every Patreon supporter gets a glowing orb in our 3D supporter sky.">
+    <title>Supporter Constellation - Game - Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <meta property="og:title" content="Supporter Constellation - Game - Hub">
+    <meta property="og:description" content="A 3D sky of glowing orbs — one per supporter, claimable monthly.">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
+    <meta property="og:url" content="https://gamehubsofficial.com/supporters">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Game - Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Supporter Constellation - Game - Hub">
+    <meta name="twitter:description" content="A 3D sky of glowing orbs — one per supporter, claimable monthly.">
+    <meta name="twitter:image" content="https://gamehubsofficial.com/logo.webp">
+    <style>
+        .sup-stage {
+            position: relative;
+            width: 100vw; height: 100vh;
+            min-height: 100vh;
+            margin: 0;
+            background: #05070d;
+            overflow: hidden;
+        }
+        .sup-canvas-wrap {
+            position: absolute; inset: 0;
+            padding-top: 4rem;
+        }
+        canvas#orbCanvas { display: block; width: 100%; height: 100%; }
+
+        .sup-overlay {
+            position: absolute; top: 4.5rem; left: 1.5rem; right: 1.5rem;
+            z-index: 5; pointer-events: none;
+            display: flex; flex-wrap: wrap; gap: 1rem;
+            justify-content: space-between; align-items: flex-start;
+        }
+        .sup-panel {
+            background: rgba(8, 11, 22, 0.65);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 1rem 1.3rem;
+            backdrop-filter: blur(8px);
+            pointer-events: auto;
+            max-width: 360px;
+            color: #ddd;
+        }
+        .sup-title {
+            font-family: 'Orbitron', sans-serif; font-weight: 800;
+            font-size: 1.2rem; margin-bottom: 0.25rem;
+            background: linear-gradient(135deg, #ffd700, #6c5ce7);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .sup-sub { color: #8a8aa0; font-size: 0.82rem; }
+        .sup-stats {
+            display: flex; gap: 1rem; margin-top: 0.6rem;
+            font-size: 0.78rem; color: #aaa;
+        }
+        .sup-stats span strong { color: #ffd700; font-family: 'Orbitron', sans-serif; }
+
+        .sup-actions {
+            display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem;
+        }
+        .sup-btn {
+            background: linear-gradient(135deg, #ffd700, #ff7b00);
+            color: #1a1a2e;
+            border: none; border-radius: 999px;
+            padding: 0.65rem 1.4rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.82rem; font-weight: 700;
+            letter-spacing: 0.4px;
+            cursor: pointer; transition: all 0.3s;
+            box-shadow: 0 4px 16px rgba(255,215,0,0.25);
+        }
+        .sup-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,215,0,0.35); }
+        .sup-btn:disabled {
+            background: rgba(255,255,255,0.08); color: #777;
+            box-shadow: none; cursor: not-allowed;
+        }
+        .sup-hint {
+            background: rgba(8, 11, 22, 0.65);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.72rem; color: #888;
+            backdrop-filter: blur(8px);
+        }
+
+        /* Click-to-open orb info panel (right-side slide-in) */
+        .orb-info {
+            position: fixed; top: 5rem; right: 1.5rem;
+            width: 320px; max-width: calc(100vw - 3rem);
+            background: rgba(8, 11, 22, 0.92);
+            border: 1px solid rgba(255,215,0,0.45);
+            border-radius: 14px;
+            padding: 1.2rem 1.3rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            z-index: 25;
+            display: none;
+            color: #ddd;
+        }
+        .orb-info.show { display: block; animation: orbSlide 0.25s ease-out; }
+        @keyframes orbSlide { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .orb-info .close-x {
+            position: absolute; top: 0.55rem; right: 0.7rem;
+            background: none; border: none; color: #666; cursor: pointer;
+            font-size: 1.1rem; padding: 0.2rem 0.5rem;
+        }
+        .orb-info .close-x:hover { color: #fff; }
+        .orb-info .orb-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.05rem; color: #fff;
+            margin: 0 0 0.4rem; padding-right: 1.5rem;
+        }
+        .orb-info .orb-tier-pill {
+            display: inline-block;
+            padding: 0.1rem 0.55rem; border-radius: 6px;
+            font-size: 0.65rem; font-weight: 800;
+            font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 0.7rem;
+        }
+        .orb-info .orb-date {
+            color: #888; font-size: 0.75rem;
+            margin-bottom: 0.6rem;
+        }
+        .orb-info .orb-desc {
+            color: #bbb; font-size: 0.86rem; line-height: 1.55;
+            padding: 0.6rem 0.8rem;
+            background: rgba(255,255,255,0.03);
+            border-left: 2px solid rgba(255,215,0,0.4);
+            border-radius: 6px;
+            white-space: pre-wrap; word-wrap: break-word;
+        }
+        .orb-info .orb-desc.empty { color: #555; font-style: italic; border-left-color: rgba(255,255,255,0.1); }
+        .orb-info .focus-btn {
+            margin-top: 0.8rem; width: 100%;
+            background: rgba(108,92,231,0.18);
+            border: 1px solid rgba(108,92,231,0.4);
+            color: #a29bfe;
+            padding: 0.45rem; border-radius: 8px;
+            font-family: 'Inter', sans-serif; font-size: 0.82rem;
+            cursor: pointer;
+        }
+        .orb-info .focus-btn:hover { background: rgba(108,92,231,0.28); color: #fff; }
+
+        .claim-modal {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(0,0,0,0.78);
+            display: none; align-items: center; justify-content: center;
+            padding: 1rem;
+        }
+        .claim-modal.show { display: flex; }
+        .claim-card {
+            background: #0e1224;
+            border: 1px solid rgba(255,215,0,0.3);
+            border-radius: 14px;
+            padding: 1.8rem 1.5rem;
+            max-width: 420px; width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+        }
+        .claim-card h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: #ffd700; font-size: 1.1rem;
+            margin: 0 0 0.5rem;
+        }
+        .claim-card p { color: #aaa; font-size: 0.88rem; margin: 0.3rem 0 1rem; }
+        .claim-card label { color: #888; font-size: 0.75rem; display:block; margin-bottom: 0.3rem; }
+        .claim-card input {
+            width: 100%; padding: 0.6rem 0.9rem; box-sizing: border-box;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px; color: #fff;
+            font-family: 'Inter', sans-serif; font-size: 0.9rem;
+            outline: none;
+        }
+        .claim-card input:focus { border-color: rgba(255,215,0,0.5); }
+        .claim-card .hint { color: #555; font-size: 0.72rem; margin-top: 0.3rem; }
+        .claim-card .row { display: flex; gap: 0.6rem; margin-top: 1.2rem; }
+        .claim-card .row button { flex: 1; padding: 0.65rem; font-size: 0.85rem; cursor: pointer; }
+        .btn-cancel {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #aaa; border-radius: 8px;
+            font-family: 'Inter', sans-serif; font-weight: 600;
+        }
+        .btn-confirm {
+            background: linear-gradient(135deg, #ffd700, #ff7b00);
+            color: #1a1a2e; border: none; border-radius: 8px;
+            font-family: 'Orbitron', sans-serif; font-weight: 700;
+        }
+
+        .legend {
+            position: absolute; bottom: 1rem; left: 1.5rem;
+            background: rgba(8, 11, 22, 0.65);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 0.5rem 0.8rem;
+            backdrop-filter: blur(8px);
+            font-size: 0.72rem; color: #aaa;
+            display: flex; gap: 0.9rem; align-items: center;
+            z-index: 5; pointer-events: none;
+        }
+        .legend-dot {
+            display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+            margin-right: 0.3rem; vertical-align: middle;
+        }
+
+        @media (max-width: 700px) {
+            .sup-overlay { top: 4rem; left: 0.8rem; right: 0.8rem; gap: 0.6rem; }
+            .sup-panel { padding: 0.7rem 0.9rem; }
+            .sup-title { font-size: 1rem; }
+            .legend { left: 0.8rem; bottom: 0.7rem; font-size: 0.65rem; gap: 0.5rem; }
+        }
+
+        /* Placement mode banner */
+        .placement-bar {
+            position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+            z-index: 30;
+            background: rgba(8, 11, 22, 0.92);
+            border: 1px solid rgba(255,215,0,0.55);
+            border-radius: 12px;
+            padding: 0.8rem 1.2rem;
+            display: none;
+            align-items: center; gap: 0.9rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 30px rgba(255,215,0,0.18);
+        }
+        .placement-bar.show { display: flex; }
+        .placement-bar .msg {
+            color: #ffd47a; font-size: 0.88rem;
+            font-family: 'Inter', sans-serif;
+        }
+        .placement-bar .msg strong { color: #ffd700; }
+        .placement-bar button {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: #ccc;
+            padding: 0.4rem 0.9rem;
+            border-radius: 8px; cursor: pointer;
+            font-family: 'Inter', sans-serif; font-size: 0.78rem;
+        }
+        .placement-bar button:hover { background: rgba(255,255,255,0.14); color: #fff; }
+        canvas#orbCanvas.placing { cursor: crosshair; }
+    </style>
+</head>
+<body style="margin:0;background:#05070d;overflow:hidden;">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas" class="nav-link">Ideas</a>
+            <a href="/tutorials" class="nav-link">Tutorials</a>
+            <a href="/docs" class="nav-link">Docs</a>
+            <a href="/learn" class="nav-link">Learn</a>
+            <a href="/design" class="nav-link">Design</a>
+            <a href="/play" class="nav-link">Play</a>
+            <a href="/packs" class="nav-link">Packs</a>
+            <a href="/commissions" class="nav-link">Commissions</a>
+            <a href="/chatbot" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <div class="sup-stage">
+        <div class="sup-canvas-wrap">
+            <canvas id="orbCanvas"></canvas>
+        </div>
+
+        <div class="sup-overlay">
+            <div class="sup-panel">
+                <div class="sup-title">Supporter Constellation</div>
+                <div class="sup-sub">Patreon supporters get monthly orbs (Bronze 1 · Silver 3 · Gold 5). YouTube subscribers also get one bonus orb. Drag to rotate, scroll to zoom, click any orb to see who placed it.</div>
+                <div class="sup-stats">
+                    <span><strong id="orbCount">…</strong> orbs</span>
+                    <span><strong id="supCount">…</strong> supporters</span>
+                </div>
+            </div>
+            <div class="sup-actions">
+                <button class="sup-btn" id="claimBtn" disabled>Loading…</button>
+                <button class="sup-btn" id="ytBtn" style="display:none; background:linear-gradient(135deg,#ff0000,#cc0000); color:#fff;">▶ YouTube orb</button>
+                <a class="sup-btn" id="patreonBtn" href="/auth/patreon"
+                   style="background:linear-gradient(135deg,#ff424d,#ff7b00); color:#fff; text-decoration:none; font-size:0.78rem; padding:0.5rem 1rem;">
+                   Link Patreon
+                </a>
+                <div class="sup-hint" id="claimHint">Checking status…</div>
+            </div>
+        </div>
+
+        <div class="orb-info" id="orbInfo">
+            <button class="close-x" onclick="closeOrbInfo()">✕</button>
+            <h3 class="orb-name" id="orbInfoName">—</h3>
+            <span class="orb-tier-pill" id="orbInfoSource">—</span>
+            <div class="orb-date" id="orbInfoDate">—</div>
+            <div class="orb-desc" id="orbInfoDesc">No description</div>
+            <button class="focus-btn" onclick="focusOnOrb()">📍 Focus camera</button>
+        </div>
+
+        <div class="placement-bar" id="placementBar">
+            <span class="msg">📍 <strong>Click anywhere in the 3D space</strong> to place your orb. Drag to rotate the view first.</span>
+            <button onclick="cancelPlacement()">Cancel</button>
+        </div>
+    </div>
+
+    <div class="claim-modal" id="claimModal">
+        <div class="claim-card">
+            <h2>✨ Name your orb</h2>
+            <p>Add a display name and description (both optional). Both show when someone clicks your orb.</p>
+            <label for="claimName">Display name (optional)</label>
+            <input type="text" id="claimName" maxlength="32" placeholder="Anonymous">
+            <div class="hint">Max 32 characters.</div>
+            <label for="claimDesc" style="margin-top:1rem;">Description (optional)</label>
+            <textarea id="claimDesc" maxlength="200" rows="3" placeholder="A short message that shows when someone clicks your orb…"
+                      style="width:100%; padding:0.6rem 0.9rem; box-sizing:border-box; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-family:'Inter',sans-serif; font-size:0.9rem; outline:none; resize:vertical;"></textarea>
+            <div class="hint">Max 200 characters.</div>
+            <div class="row">
+                <button class="btn-cancel" onclick="closeClaimModal()">Cancel</button>
+                <button class="btn-confirm" onclick="submitClaim()">Place my orb</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // === SCENE SETUP ===
+        const canvas = document.getElementById('orbCanvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const resize = () => {
+            const w = canvas.clientWidth || window.innerWidth;
+            const h = canvas.clientHeight || window.innerHeight;
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+        };
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x05070d, 0.0035);
+
+        const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 2000);
+        camera.position.set(0, 30, 230);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 60;
+        controls.maxDistance = 600;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.25;
+
+        // Ambient light
+        scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+        const point = new THREE.PointLight(0xa29bfe, 0.7, 800);
+        point.position.set(0, 80, 0);
+        scene.add(point);
+
+        // Starfield background
+        function makeStarfield(count, radius) {
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+            const tmp = new THREE.Color();
+            for (let i = 0; i < count; i++) {
+                const u = Math.random(), v = Math.random();
+                const theta = 2 * Math.PI * u;
+                const phi = Math.acos(2 * v - 1);
+                const r = radius * (0.6 + Math.random() * 0.4);
+                positions[i * 3 + 0] = r * Math.sin(phi) * Math.cos(theta);
+                positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+                positions[i * 3 + 2] = r * Math.cos(phi);
+                tmp.setHSL(0.55 + Math.random() * 0.2, 0.4, 0.7 + Math.random() * 0.25);
+                colors[i * 3 + 0] = tmp.r;
+                colors[i * 3 + 1] = tmp.g;
+                colors[i * 3 + 2] = tmp.b;
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            const mat = new THREE.PointsMaterial({ size: 1.2, vertexColors: true, sizeAttenuation: true, transparent: true, opacity: 0.85 });
+            return new THREE.Points(geo, mat);
+        }
+        scene.add(makeStarfield(1200, 700));
+
+        // === ORBS ===
+        const orbGroup = new THREE.Group();
+        scene.add(orbGroup);
+        // Glow sprite — a soft radial glow texture, drawn at runtime
+        function makeGlowTexture() {
+            const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+            const g = c.getContext('2d');
+            const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+            grad.addColorStop(0,   'rgba(255,255,255,1)');
+            grad.addColorStop(0.3, 'rgba(255,255,255,0.55)');
+            grad.addColorStop(1,   'rgba(255,255,255,0)');
+            g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+            const tex = new THREE.CanvasTexture(c);
+            tex.needsUpdate = true;
+            return tex;
+        }
+        const glowTexture = makeGlowTexture();
+
+        const ORB_COLOR_HEX = 0xffd700;
+        const ORB_SIZE = 1.3;
+        function addOrb(orb) {
+            const color = new THREE.Color(ORB_COLOR_HEX);
+            const geo = new THREE.SphereGeometry(ORB_SIZE, 24, 16);
+            const mat = new THREE.MeshStandardMaterial({
+                color, emissive: color, emissiveIntensity: 0.9,
+                roughness: 0.4, metalness: 0.1
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(orb.x, orb.y, orb.z);
+            const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: glowTexture, color, transparent: true, opacity: 0.6,
+                blending: THREE.AdditiveBlending, depthWrite: false
+            }));
+            glow.scale.set(ORB_SIZE * 6, ORB_SIZE * 6, 1);
+            mesh.add(glow);
+            mesh.userData = {
+                name: orb.name, description: orb.description,
+                source: orb.source || 'patreon', addedAt: orb.addedAt
+            };
+            orbGroup.add(mesh);
+        }
+
+        // ====== INVISIBLE PLACEMENT SPHERE + GHOST ORB ======
+        // Sphere we raycast against when picking a position. Invisible but raycast-able.
+        const placementSphere = new THREE.Mesh(
+            new THREE.SphereGeometry(85, 32, 16),
+            new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })
+        );
+        scene.add(placementSphere);
+
+        // Ghost orb that follows the cursor during placement
+        const ghostOrb = new THREE.Mesh(
+            new THREE.SphereGeometry(1.4, 24, 16),
+            new THREE.MeshStandardMaterial({
+                color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 1.2,
+                transparent: true, opacity: 0.55
+            })
+        );
+        const ghostGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: glowTexture, color: 0xffd700, transparent: true, opacity: 0.5,
+            blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        ghostGlow.scale.set(10, 10, 1);
+        ghostOrb.add(ghostGlow);
+        ghostOrb.visible = false;
+        scene.add(ghostOrb);
+
+        // Faint wireframe to hint at the placement surface (only visible in placement mode)
+        const placementHint = new THREE.Mesh(
+            new THREE.SphereGeometry(85, 24, 16),
+            new THREE.MeshBasicMaterial({
+                color: 0xffd700, wireframe: true, transparent: true, opacity: 0.06
+            })
+        );
+        placementHint.visible = false;
+        scene.add(placementHint);
+
+        // === DATA FETCH ===
+        async function loadOrbs() {
+            try {
+                const r = await fetch('/api/orbs?action=list');
+                if (!r.ok) return;
+                const data = await r.json();
+                (data.orbs || []).forEach(addOrb);
+                document.getElementById('orbCount').textContent = data.orbs.length;
+                // Count distinct names (approximation of unique supporters)
+                document.getElementById('supCount').textContent = data.orbs.length;
+            } catch {}
+        }
+
+        const YT_CHANNEL_URL = 'https://www.youtube.com/channel/UCFYuc-1Y--khjOofJEPAaxg';
+        let claimSource = 'patreon'; // 'patreon' or 'youtube' — chosen by which button was pressed
+
+        async function loadStatus() {
+            try {
+                const r = await fetch('/api/orbs?action=status');
+                const data = await r.json();
+                const btn = document.getElementById('claimBtn');
+                const ytBtn = document.getElementById('ytBtn');
+                const hint = document.getElementById('claimHint');
+
+                // YouTube button: visible whenever signed in, until that one-off orb is placed
+                if (data.signedIn && !data.youtubeOrbClaimed) {
+                    ytBtn.style.display = '';
+                    if (data.youtubeOrbAvailable) {
+                        ytBtn.textContent = '✨ Place YouTube orb';
+                        ytBtn.onclick = () => { claimSource = 'youtube'; startPlacement(); };
+                    } else {
+                        ytBtn.textContent = '▶ Subscribe to claim YT orb';
+                        ytBtn.onclick = handleYoutubeClaim;
+                    }
+                } else {
+                    ytBtn.style.display = 'none';
+                }
+
+                if (!data.signedIn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Sign in to claim';
+                    btn.onclick = () => { window.location.href = '/auth/login'; };
+                    hint.textContent = 'Sign in with Roblox first';
+                    return;
+                }
+                if (!data.isSupporter) {
+                    btn.disabled = false;
+                    btn.textContent = 'Become a supporter';
+                    btn.onclick = () => { window.open('https://www.patreon.com/c/gamehubsofficial/membership', '_blank'); };
+                    hint.textContent = 'Patreon: Bronze 1 · Silver 3 · Gold 5 orbs / month';
+                    return;
+                }
+                const tierLabel = data.tier ? data.tier.toUpperCase() + ' supporter' : 'Supporter';
+                if (!data.canClaim) {
+                    const days = data.nextSlotAt ? Math.max(1, Math.ceil((data.nextSlotAt - Date.now()) / (24 * 60 * 60 * 1000))) : null;
+                    btn.disabled = true;
+                    btn.textContent = days ? `Next orb in ${days}d` : 'Quota reached';
+                    hint.textContent = `${tierLabel} · ${data.usedThisCycle}/${data.quota} this month · ${data.orbCount} total`;
+                    return;
+                }
+                btn.disabled = false;
+                btn.textContent = '✨ Claim my orb';
+                btn.onclick = () => { claimSource = 'patreon'; startPlacement(); };
+                hint.textContent = `${tierLabel} · ${data.remainingThisCycle} of ${data.quota} left this month · ${data.orbCount} total`;
+            } catch {
+                document.getElementById('claimHint').textContent = 'Could not check status';
+            }
+        }
+
+        async function handleYoutubeClaim() {
+            window.open(YT_CHANNEL_URL, '_blank');
+            const confirmed = confirm('Subscribe to Game-Hub on YouTube, then click OK to claim your bonus orb.\n\n(One-time. Honor system — please only confirm if you actually subscribed.)');
+            if (!confirmed) return;
+            try {
+                const r = await fetch('/api/orbs?action=claimYoutube', { method: 'POST' });
+                const d = await r.json();
+                if (!r.ok || !d.success) { alert(d.error || 'Could not unlock'); return; }
+                await loadStatus();
+            } catch { alert('Network error'); }
+        }
+
+        // === RAYCAST + INPUT ===
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let placingMode = false;
+        let selectedOrbMesh = null;
+        let pendingPos = null;  // chosen position before name modal opens
+        let downX = 0, downY = 0; // drag-vs-click discriminator
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            if (placingMode) updateGhost();
+        });
+        canvas.addEventListener('mousedown', (e) => {
+            controls.autoRotate = false;
+            downX = e.clientX; downY = e.clientY;
+        });
+        canvas.addEventListener('mouseup', (e) => {
+            const dx = Math.abs(e.clientX - downX), dy = Math.abs(e.clientY - downY);
+            if (dx > 4 || dy > 4) return; // it was a drag, ignore for click intent
+            if (placingMode) confirmPlacement();
+            else handleOrbClick();
+        });
+        // Touch support — single tap = click
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            const t = e.touches[0];
+            downX = t.clientX; downY = t.clientY;
+        }, { passive: true });
+        canvas.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length !== 1) return;
+            const t = e.changedTouches[0];
+            const rect = canvas.getBoundingClientRect();
+            pointer.x = ((t.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((t.clientY - rect.top) / rect.height) * 2 + 1;
+            const dx = Math.abs(t.clientX - downX), dy = Math.abs(t.clientY - downY);
+            if (dx > 6 || dy > 6) return;
+            if (placingMode) { updateGhost(); confirmPlacement(); }
+            else handleOrbClick();
+        }, { passive: true });
+
+        function updateGhost() {
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObject(placementSphere);
+            if (hits.length) {
+                ghostOrb.position.copy(hits[0].point);
+                ghostOrb.visible = true;
+            } else {
+                ghostOrb.visible = false;
+            }
+        }
+
+        function handleOrbClick() {
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(orbGroup.children, false);
+            if (!hits.length) { closeOrbInfo(); return; }
+            const m = hits[0].object;
+            selectedOrbMesh = m;
+            const u = m.userData;
+            document.getElementById('orbInfoName').textContent = u.name || 'Anonymous orb';
+            const pill = document.getElementById('orbInfoSource');
+            if (u.source === 'youtube') {
+                pill.textContent = '▶ YOUTUBE';
+                pill.style.background = '#ff0000';
+                pill.style.color = '#fff';
+            } else {
+                pill.textContent = 'SUPPORTER';
+                pill.style.background = '#ffd700';
+                pill.style.color = '#1a1a2e';
+            }
+            const date = u.addedAt ? new Date(u.addedAt) : null;
+            document.getElementById('orbInfoDate').textContent = date
+                ? 'Placed ' + date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+                : 'Date unknown';
+            const descEl = document.getElementById('orbInfoDesc');
+            if (u.description && u.description.trim()) {
+                descEl.textContent = u.description;
+                descEl.classList.remove('empty');
+            } else {
+                descEl.textContent = 'No description';
+                descEl.classList.add('empty');
+            }
+            document.getElementById('orbInfo').classList.add('show');
+        }
+        window.closeOrbInfo = function () {
+            document.getElementById('orbInfo').classList.remove('show');
+            selectedOrbMesh = null;
+        };
+        window.focusOnOrb = function () {
+            if (!selectedOrbMesh) return;
+            const target = selectedOrbMesh.position;
+            // Tween camera target to the orb (snap for simplicity)
+            controls.target.copy(target);
+            controls.update();
+        };
+
+        // === PLACEMENT MODE ===
+        function startPlacement() {
+            placingMode = true;
+            canvas.classList.add('placing');
+            placementHint.visible = true;
+            document.getElementById('placementBar').classList.add('show');
+            // Don't show ghost until mouse moves
+            ghostOrb.visible = false;
+        }
+        function endPlacement() {
+            placingMode = false;
+            canvas.classList.remove('placing');
+            placementHint.visible = false;
+            ghostOrb.visible = false;
+            document.getElementById('placementBar').classList.remove('show');
+        }
+        function confirmPlacement() {
+            if (!ghostOrb.visible) return; // user clicked but ghost wasn't on the sphere
+            pendingPos = { x: ghostOrb.position.x, y: ghostOrb.position.y, z: ghostOrb.position.z };
+            endPlacement();
+            openClaimModal();
+        }
+        window.cancelPlacement = function () {
+            pendingPos = null;
+            endPlacement();
+        };
+
+        // === MODAL ===
+        window.openClaimModal = function () {
+            document.getElementById('claimName').value = '';
+            document.getElementById('claimDesc').value = '';
+            document.getElementById('claimModal').classList.add('show');
+        };
+        window.closeClaimModal = function () {
+            document.getElementById('claimModal').classList.remove('show');
+            // If user cancels naming after choosing position, discard the position too
+            pendingPos = null;
+        };
+        window.submitClaim = async function () {
+            const name = document.getElementById('claimName').value.trim();
+            const description = document.getElementById('claimDesc').value.trim();
+            const btn = document.querySelector('.btn-confirm');
+            btn.disabled = true; btn.textContent = 'Placing…';
+            const body = { name, description, source: claimSource };
+            if (pendingPos) Object.assign(body, pendingPos);
+            try {
+                const res = await fetch('/api/orbs?action=claim', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.error || 'Claim failed');
+                    btn.disabled = false; btn.textContent = 'Place my orb';
+                    return;
+                }
+                pendingPos = null;
+                document.getElementById('claimModal').classList.remove('show');
+                while (orbGroup.children.length) orbGroup.remove(orbGroup.children[0]);
+                await loadOrbs();
+                await loadStatus();
+            } catch {
+                alert('Network error');
+                btn.disabled = false; btn.textContent = 'Place my orb';
+            }
+        };
+        document.getElementById('claimModal').addEventListener('click', (e) => {
+            if (e.target.id === 'claimModal') closeClaimModal();
+        });
+
+        // === RENDER LOOP ===
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            // Gentle orb pulse
+            const t = performance.now() * 0.001;
+            orbGroup.children.forEach((m, i) => {
+                m.material.emissiveIntensity = 0.7 + Math.sin(t * 1.5 + i * 0.3) * 0.25;
+            });
+            renderer.render(scene, camera);
+        }
+
+        // Show a one-time banner reflecting Patreon link result from the URL.
+        (function showPatreonResult() {
+            const q = new URLSearchParams(window.location.search);
+            const linked = q.get('patreon_linked');
+            const err = q.get('patreon_error');
+            if (!linked && !err) return;
+            const banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed;top:5rem;left:50%;transform:translateX(-50%);z-index:200;padding:0.7rem 1.2rem;border-radius:10px;font-family:Inter,sans-serif;font-size:0.9rem;backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(0,0,0,0.4);';
+            if (linked) {
+                banner.style.background = 'rgba(0,184,148,0.18)';
+                banner.style.border = '1px solid rgba(0,184,148,0.5)';
+                banner.style.color = '#7fffc4';
+                const monthly = { bronze: 1, silver: 3, gold: 5 }[linked] || 1;
+                banner.textContent = `✓ Patreon linked — ${linked.toUpperCase()} supporter (${monthly} orb${monthly === 1 ? '' : 's'} / month)`;
+            } else {
+                const msgs = {
+                    not_signed_in: 'Sign in with Roblox first, then link Patreon.',
+                    state_mismatch: 'Security check failed — please try again.',
+                    token_failed: 'Patreon rejected the login. Try again.',
+                    identity_failed: 'Could not read your Patreon profile.',
+                    not_active_patron: 'No active Game - Hub pledge found on your Patreon. Become a patron first.',
+                    server_error: 'Server error — try again in a moment.'
+                };
+                banner.style.background = 'rgba(231,76,60,0.18)';
+                banner.style.border = '1px solid rgba(231,76,60,0.5)';
+                banner.style.color = '#ff9b9b';
+                banner.textContent = msgs[err] || `Patreon error: ${err}`;
+            }
+            document.body.appendChild(banner);
+            // Clean the URL so a refresh doesn't re-show
+            history.replaceState({}, '', window.location.pathname);
+            setTimeout(() => { banner.style.opacity = '0'; banner.style.transition = 'opacity 0.4s'; }, 5000);
+            setTimeout(() => { banner.remove(); }, 5500);
+        })();
+
+        // Hide the Link Patreon button if user is already a confirmed Patreon supporter
+        async function refreshPatreonBtn() {
+            try {
+                const r = await fetch('/api/orbs?action=status');
+                const data = await r.json();
+                const btn = document.getElementById('patreonBtn');
+                if (!btn) return;
+                if (!data.signedIn) {
+                    btn.textContent = 'Sign in to link Patreon';
+                    btn.href = '/auth/login?next=/supporters';
+                } else if (data.isSupporter) {
+                    btn.textContent = 'Refresh Patreon link';
+                }
+            } catch {}
+        }
+        refreshPatreonBtn();
+
+        window.addEventListener('resize', resize);
+        resize();
+        animate();
+        loadOrbs();
+        loadStatus();
+    </script>
+</body>
+</html>

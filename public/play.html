@@ -71,7 +71,7 @@
     <meta property="og:title" content="Free HTML5 Browser Games — Snake, Pong, Breakout & More | Game-Hub">
     <meta property="og:description" content="Play free HTML5 browser games on Game-Hub: Snake, Pong, Breakout, Maze Dash, Drone Dodge and a level-builder. No install required.">
     <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
-    <meta property="og:url" content="https://gamehubsofficial.com/play.html">
+    <meta property="og:url" content="https://gamehubsofficial.com/play">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Game - Hub">
     <meta name="twitter:card" content="summary_large_image">
@@ -91,14 +91,15 @@
             <a href="/#games" class="nav-link">Games</a>
             <a href="/#events" class="nav-link">Events</a>
             <a href="/#tools" class="nav-link">Tools</a>
-            <a href="/ideas.html" class="nav-link">Ideas</a>
-            <a href="/tutorials.html" class="nav-link">Tutorials</a>
-            <a href="/docs.html" class="nav-link">Docs</a>
-            <a href="/learn.html" class="nav-link">Learn</a>
-            <a href="/design.html" class="nav-link">Design</a>
-            <a href="/play.html" class="nav-link active">Play</a>
-            <a href="/commissions.html" class="nav-link">Commissions</a>
-            <a href="/chatbot.html" class="nav-link">Claude AI</a>
+            <a href="/ideas" class="nav-link">Ideas</a>
+            <a href="/tutorials" class="nav-link">Tutorials</a>
+            <a href="/docs" class="nav-link">Docs</a>
+            <a href="/learn" class="nav-link">Learn</a>
+            <a href="/design" class="nav-link">Design</a>
+            <a href="/play" class="nav-link active">Play</a>
+            <a href="/packs" class="nav-link">Packs</a>
+            <a href="/commissions" class="nav-link">Commissions</a>
+            <a href="/chatbot" class="nav-link">Claude AI</a>
         </div>
         <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
         <div class="notif-wrapper" id="notifWrapper" style="display:none;">
@@ -170,6 +171,12 @@
                 <p>Create pixel art</p>
                 <span class="game-tag themed">FreeForm</span>
             </div>
+            <div class="game-select-card" onclick="loadGame('wordle')">
+                <span class="game-emoji">&#128292;</span>
+                <h3>Wordle</h3>
+                <p>Guess the 5-letter word in 6 tries</p>
+                <span class="game-tag arcade">Word Game</span>
+            </div>
         </div>
 
         <!-- Game Player -->
@@ -220,9 +227,9 @@
             </div>
             <div class="footer-links">
                 <a href="/">Home</a>
-                <a href="/play.html">Play</a>
-                <a href="/design.html">Design</a>
-                <a href="/docs.html">Docs</a>
+                <a href="/play">Play</a>
+                <a href="/design">Design</a>
+                <a href="/docs">Docs</a>
             </div>
             <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
         </div>
@@ -235,6 +242,7 @@
     <script src="games/maze-dash.js"></script>
     <script src="games/drone-dodge.js"></script>
     <script src="games/block-builder.js"></script>
+    <script src="games/wordle.js"></script>
     <script>
         const GAMES = {
             snake: { name: 'Snake', obj: window.GameHub_snake },
@@ -242,7 +250,8 @@
             breakout: { name: 'Breakout', obj: window.GameHub_breakout },
             mazedash: { name: 'Maze Dash', obj: window.GameHub_mazedash },
             dronedodge: { name: 'Drone Dodge', obj: window.GameHub_dronedodge },
-            blockbuilder: { name: 'Block Builder', obj: window.GameHub_blockbuilder }
+            blockbuilder: { name: 'Block Builder', obj: window.GameHub_blockbuilder },
+            wordle: { name: 'Wordle', obj: window.GameHub_wordle }
         };
 
         let currentGame = null;

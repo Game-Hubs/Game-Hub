@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Download Game-Hub packs - Minecraft Bedrock resource packs and add-ons, free to install.">
+    <link rel="icon" href="/logo.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.webp">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Packs &mdash; Game - Hub</title>
+    <link rel="canonical" href="https://packs.gamehubsofficial.com/">
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <meta property="og:title" content="Packs &mdash; Game - Hub">
+    <meta property="og:description" content="Minecraft Bedrock resource packs and add-ons from Game - Hub.">
+    <meta property="og:url" content="https://packs.gamehubsofficial.com/">
+    <meta property="og:image" content="https://gamehubsofficial.com/logo.png">
+    <style>
+        .packs-container { max-width: 1000px; margin: 0 auto; padding: 6rem 2rem 3rem; }
+        .packs-header { text-align: center; margin-bottom: 2.5rem; }
+        .packs-title { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; background: linear-gradient(135deg, #6c5ce7, #00cec9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.5rem; }
+        .packs-subtitle { color: #888; font-size: 1rem; }
+
+        .packs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; }
+        .pack-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.3rem; transition: border-color 0.3s, transform 0.3s; display: flex; flex-direction: column; }
+        .pack-card:hover { border-color: rgba(108,92,231,0.3); transform: translateY(-2px); }
+        .pack-card-top { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 0.9rem; }
+        .pack-icon { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); image-rendering: pixelated; }
+        .pack-icon-fallback { width: 64px; height: 64px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: #fff; background: linear-gradient(135deg, #6c5ce7, #00cec9); }
+        .pack-name { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; color: #fff; margin-bottom: 0.25rem; word-break: break-word; }
+        .pack-name a { color: inherit; text-decoration: none; }
+        .pack-name a:hover { color: #00cec9; }
+        .pack-meta { color: #555; font-size: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .pack-desc { color: #888; font-size: 0.87rem; line-height: 1.6; flex-grow: 1; margin-bottom: 1rem; }
+        .pack-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+        .pack-download { padding: 0.55rem 1.3rem; border-radius: 8px; border: none; background: linear-gradient(135deg, #6c5ce7, #00cec9); color: #fff; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: opacity 0.3s; }
+        .pack-download:hover { opacity: 0.85; }
+        .pack-downloads { color: #555; font-size: 0.76rem; }
+        .pack-empty { text-align: center; color: #666; padding: 3rem 1rem; }
+        .pack-back { display: inline-block; margin-bottom: 1.2rem; color: #888; text-decoration: none; font-size: 0.85rem; }
+        .pack-back:hover { color: #00cec9; }
+        .pack-detail { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 2rem; }
+        .pack-install { margin-top: 1.6rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1.2rem; }
+        .pack-install h3 { font-family: 'Orbitron', sans-serif; font-size: 0.95rem; color: #fff; margin-bottom: 0.7rem; }
+        .pack-install ol { color: #888; font-size: 0.87rem; line-height: 1.9; padding-left: 1.2rem; }
+        .pack-install-sub { color: #00cec9; font-size: 0.8rem; font-weight: 600; margin: 0.9rem 0 0.2rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pack-edition { background: rgba(108,92,231,0.15); color: #a29bfe; padding: 0.1rem 0.5rem; border-radius: 5px; font-weight: 600; }
+
+        [data-theme="light"] .packs-subtitle { color: #666 !important; }
+        [data-theme="light"] .pack-card, [data-theme="light"] .pack-detail { background: #fff !important; border-color: rgba(0,0,0,0.1) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        [data-theme="light"] .pack-name, [data-theme="light"] .pack-install h3 { color: #1a1a2e !important; }
+        [data-theme="light"] .pack-desc, [data-theme="light"] .pack-install ol { color: #555 !important; }
+        [data-theme="light"] .pack-meta, [data-theme="light"] .pack-downloads { color: #999 !important; }
+
+        @media (max-width: 768px) {
+            .packs-container { padding: 5rem 1rem 2rem; }
+            .packs-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+            <a href="/" style="text-decoration:none"><span class="brand-text">Game - Hub</span></a>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#games" class="nav-link">Games</a>
+            <a href="/#events" class="nav-link">Events</a>
+            <a href="/#tools" class="nav-link">Tools</a>
+            <a href="/ideas" class="nav-link">Ideas</a>
+            <a href="/tutorials" class="nav-link">Tutorials</a>
+            <a href="/docs" class="nav-link">Docs</a>
+            <a href="/learn" class="nav-link">Learn</a>
+            <a href="/design" class="nav-link">Design</a>
+            <a href="/play" class="nav-link">Play</a>
+            <a href="/packs" class="nav-link active">Packs</a>
+            <a href="/commissions" class="nav-link">Commissions</a>
+            <a href="/chatbot" class="nav-link">Claude AI</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">&#9790;</button>
+        <div class="notif-wrapper" id="notifWrapper" style="display:none;">
+            <button class="notif-bell" onclick="toggleNotifs()">&#128276;<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span class="notif-header-title">Notifications</span>
+                    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"><div class="notif-empty">No notifications</div></div>
+            </div>
+        </div>
+        <button class="btn-donate" onclick="openDonateMenu()">Donate</button>
+        <div class="donate-menu" id="donateMenu">
+            <div class="donate-menu-header">Support Game - Hub</div>
+            <a href="https://www.roblox.com/games/132517408476944" target="_blank" class="donate-option">
+                <img src="/robux-icon.png" alt="Robux" class="donate-option-img">
+                <div>
+                    <div class="donate-option-title">Donate Robux</div>
+                    <div class="donate-option-desc">100 / 500 / 1,000 R$ — join the donation hub</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <div class="nav-hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+    <div class="packs-container">
+        <div class="packs-header">
+            <h1 class="packs-title">Packs</h1>
+            <p class="packs-subtitle">Minecraft Bedrock resource packs and add-ons from Game - Hub.</p>
+        </div>
+        <div id="packsView"><p class="pack-empty">Loading packs...</p></div>
+    </div>
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <img src="/logo.webp" alt="Game - Hub" class="brand-logo">
+                <span>Game - Hub</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/learn">Learn</a>
+                <a href="/ideas">Ideas</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 Game - Hub. All rights reserved. &middot; v2.5.1</p>
+        </div>
+    </footer>
+    <script src="/script.js"></script>
+    <script>
+    (function () {
+        var view = document.getElementById('packsView');
+
+        function fmtSize(bytes) {
+            if (bytes == null) return '';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+        }
+
+        // textContent everywhere - pack fields are never injected as markup.
+        function el(tag, cls, text) {
+            var n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (text != null) n.textContent = text;
+            return n;
+        }
+
+        function iconNode(pack) {
+            if (pack.icon) {
+                var img = el('img', 'pack-icon');
+                img.src = pack.icon;
+                img.alt = (pack.name || 'pack') + ' icon';
+                img.loading = 'lazy';
+                return img;
+            }
+            return el('div', 'pack-icon-fallback', (pack.name || '?').charAt(0).toUpperCase());
+        }
+
+        var EDITION_LABEL = { bedrock: 'Bedrock', java: 'Java', both: 'Bedrock + Java' };
+
+        function metaLine(pack) {
+            var meta = el('div', 'pack-meta');
+            if (pack.version) meta.appendChild(el('span', null, 'v' + pack.version));
+            meta.appendChild(el('span', 'pack-edition', EDITION_LABEL[pack.edition] || 'Bedrock'));
+            if (pack.minecraft) meta.appendChild(el('span', null, 'MC ' + pack.minecraft));
+            if (pack.file && pack.file.size) meta.appendChild(el('span', null, fmtSize(pack.file.size)));
+            return meta;
+        }
+
+        var INSTALL_STEPS = {
+            bedrock: [
+                'Download the file above.',
+                'Open it - Minecraft imports it automatically.',
+                'In Minecraft, go to Settings, then Global Resources (or a world’s Resource Packs).',
+                'Activate the pack and rejoin your world.'
+            ],
+            java: [
+                'Download the .zip - do not unzip it.',
+                'In Minecraft, go to Options, then Resource Packs, then Open Pack Folder.',
+                'Drop the .zip into the folder that opens.',
+                'Move the pack to the selected column and click Done.'
+            ]
+        };
+
+        function installBlock(pack) {
+            var wrap = el('div', 'pack-install');
+            var ed = pack.edition || 'bedrock';
+            var parts = ed === 'both' ? ['bedrock', 'java'] : [ed];
+
+            wrap.appendChild(el('h3', null, 'How to install'));
+            parts.forEach(function (key) {
+                if (parts.length > 1) wrap.appendChild(el('h4', 'pack-install-sub', EDITION_LABEL[key]));
+                var ol = document.createElement('ol');
+                (INSTALL_STEPS[key] || INSTALL_STEPS.bedrock).forEach(function (s) {
+                    ol.appendChild(el('li', null, s));
+                });
+                wrap.appendChild(ol);
+            });
+            return wrap;
+        }
+
+        function card(pack) {
+            var c = el('div', 'pack-card');
+            var top = el('div', 'pack-card-top');
+            top.appendChild(iconNode(pack));
+
+            var info = el('div');
+            var nameEl = el('div', 'pack-name');
+            var nameLink = el('a', null, pack.name);
+            nameLink.href = BASE + '/' + pack.slug;
+            nameEl.appendChild(nameLink);
+            info.appendChild(nameEl);
+            info.appendChild(metaLine(pack));
+            top.appendChild(info);
+            c.appendChild(top);
+
+            c.appendChild(el('p', 'pack-desc', pack.description || 'No description yet.'));
+
+            var actions = el('div', 'pack-actions');
+            if (pack.downloadUrl) {
+                var a = el('a', 'pack-download', 'Download');
+                a.href = pack.downloadUrl;
+                actions.appendChild(a);
+            } else {
+                actions.appendChild(el('span', 'pack-downloads', 'No file uploaded yet'));
+            }
+            actions.appendChild(el('span', 'pack-downloads', (pack.downloads || 0) + ' downloads'));
+            c.appendChild(actions);
+            return c;
+        }
+
+        function renderList(packs) {
+            view.innerHTML = '';
+            if (!packs.length) {
+                view.appendChild(el('p', 'pack-empty', 'No packs published yet. Check back soon.'));
+                return;
+            }
+            var grid = el('div', 'packs-grid');
+            packs.forEach(function (p) { grid.appendChild(card(p)); });
+            view.appendChild(grid);
+        }
+
+        function renderDetail(pack) {
+            document.title = pack.name + ' - Game - Hub Packs';
+            view.innerHTML = '';
+
+            var back = el('a', 'pack-back', 'All packs');
+            back.href = BASE || '/';
+            view.appendChild(back);
+
+            var d = el('div', 'pack-detail');
+            var top = el('div', 'pack-card-top');
+            top.appendChild(iconNode(pack));
+            var info = el('div');
+            info.appendChild(el('div', 'pack-name', pack.name));
+            info.appendChild(metaLine(pack));
+            top.appendChild(info);
+            d.appendChild(top);
+
+            d.appendChild(el('p', 'pack-desc', pack.description || 'No description yet.'));
+
+            var actions = el('div', 'pack-actions');
+            if (pack.downloadUrl) {
+                var label = pack.file ? 'Download ' + pack.file.filename : 'Download';
+                var a = el('a', 'pack-download', label);
+                a.href = pack.downloadUrl;
+                actions.appendChild(a);
+            }
+            actions.appendChild(el('span', 'pack-downloads', (pack.downloads || 0) + ' downloads'));
+            d.appendChild(actions);
+
+            d.appendChild(installBlock(pack));
+
+            view.appendChild(d);
+        }
+
+        function fail(msg) {
+            view.innerHTML = '';
+            view.appendChild(el('p', 'pack-empty', msg));
+        }
+
+        // Works on both hosts: packs.gamehubsofficial.com/<slug> and
+        // gamehubsofficial.com/packs/<slug>. BASE keeps generated links on the
+        // host the visitor is actually using.
+        var parts = location.pathname.replace(/^\/+/, '').replace(/\/+$/, '').split('/');
+        var BASE = parts[0] === 'packs' ? '/packs' : '';
+        var slug = (parts[0] === 'packs' ? parts[1] : parts[0]) || null;
+
+        if (slug) {
+            fetch('/api/packs?slug=' + encodeURIComponent(slug))
+                .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+                .then(renderDetail)
+                .catch(function () { fail('That pack could not be found.'); });
+        } else {
+            fetch('/api/packs')
+                .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+                .then(renderList)
+                .catch(function () { fail('Could not load packs right now.'); });
+        }
+    })();
+    </script>
+</body>
+</html>

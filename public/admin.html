@@ -105,7 +105,7 @@
     <meta property="og:title" content="Admin Panel - Game Hub">
     <meta property="og:description" content="Free Roblox game development tools, AI coding assistant, real template kits, tutorials, and community.">
     <meta property="og:image" content="https://gamehubsofficial.com/logo.webp">
-    <meta property="og:url" content="https://gamehubsofficial.com/admin.html">
+    <meta property="og:url" content="https://gamehubsofficial.com/admin">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Game - Hub">
     <meta name="twitter:card" content="summary_large_image">
@@ -122,7 +122,7 @@
         </div>
         <div class="nav-links">
             <a href="/" class="nav-link">Home</a>
-            <a href="/admin.html" class="nav-link active">Admin</a>
+            <a href="/admin" class="nav-link active">Admin</a>
         </div>
         <div class="nav-auth" id="navAuth"></div>
         <div class="nav-hamburger" onclick="toggleMenu()">
@@ -187,7 +187,9 @@
             <button class="admin-tab" data-tab="ideas">Ideas</button>
             <button class="admin-tab" data-tab="gotw">Game of the Week</button>
             <button class="admin-tab" data-tab="voicepro">Voice Pro</button>
-            <a href="/analytics.html" class="admin-tab" style="text-decoration:none;">Analytics</a>
+            <button class="admin-tab" data-tab="orbs">Orb Supporters</button>
+            <button class="admin-tab" data-tab="packs">Packs</button>
+            <a href="/analytics" class="admin-tab" style="text-decoration:none;">Analytics</a>
         </div>
 
         <!-- Events Tab -->
@@ -226,7 +228,7 @@
         <!-- Docs Tab -->
         <div id="tab-docs" class="admin-tab-content">
             <div class="admin-card">
-                <h3><span>&#128196;</span> Add New Document <a href="/doc-editor.html" class="quick-btn" style="margin-left:auto;font-size:0.75rem;"><span>&#9998;</span> Open Rich Text Editor</a></h3>
+                <h3><span>&#128196;</span> Add New Document <a href="/doc-editor" class="quick-btn" style="margin-left:auto;font-size:0.75rem;"><span>&#9998;</span> Open Rich Text Editor</a></h3>
                 <div class="form-group">
                     <label>Title</label>
                     <input type="text" id="docTitle" placeholder="e.g. Getting Started Guide">
@@ -313,6 +315,92 @@
                 <div id="voiceProList" class="item-list" style="margin-top:0.5rem;"><div class="empty-state">Click Refresh to load.</div></div>
             </div>
         </div>
+
+        <!-- Orb Supporters Tab -->
+        <div id="tab-orbs" class="admin-tab-content">
+            <div class="admin-card">
+                <h3><span>&#127775;</span> Supporter Constellation</h3>
+                <p style="color:#666; font-size:0.85rem; margin-bottom:1rem;">Grant a Roblox user the "supporter" badge so they can claim one orb per 30 days on <code>/supporters</code>. Tier sets orb color and size.</p>
+                <div class="form-group">
+                    <label>Roblox User ID</label>
+                    <input type="text" id="orbUid" placeholder="e.g. 2291107133" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <label>Tier</label>
+                    <select id="orbTier" style="width:100%; padding:0.6rem 1rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-size:0.9rem;">
+                        <option value="bronze">Bronze (#cd7f32, small)</option>
+                        <option value="silver">Silver (#c0c0c0, medium)</option>
+                        <option value="gold">Gold (#ffd700, large)</option>
+                    </select>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn btn-tool" onclick="grantOrb()">Grant Supporter</button>
+                    <button class="quick-btn" onclick="revokeOrb()" style="background:rgba(231,76,60,0.15); border-color:rgba(231,76,60,0.3); color:#e74c3c;"><span>&#10060;</span> Revoke</button>
+                    <button class="quick-btn" onclick="loadOrbSupporters()"><span>&#128260;</span> Refresh</button>
+                </div>
+                <h4 style="margin-top:1.2rem; color:#fff; font-size:0.95rem;">Active supporters</h4>
+                <div id="orbSupList" class="item-list" style="margin-top:0.5rem;"><div class="empty-state">Click Refresh to load.</div></div>
+            </div>
+        </div>
+
+        <!-- Packs Tab -->
+        <div id="tab-packs" class="admin-tab-content">
+            <div class="admin-card">
+                <h3><span>&#128230;</span> Publish a Pack</h3>
+                <p style="color:#666; font-size:0.85rem; margin-bottom:1rem;">Publishes to <strong>packs.gamehubsofficial.com</strong> instantly &mdash; no redeploy. The slug becomes the URL, so <code>xray</code> gives <code>packs.gamehubsofficial.com/xray</code>.</p>
+                <div class="form-group">
+                    <label>Slug (URL)</label>
+                    <input type="text" id="packSlug" placeholder="xray" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Display name</label>
+                    <input type="text" id="packName" placeholder="X-Ray" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Version</label>
+                    <input type="text" id="packVersion" placeholder="1.0.3" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Edition</label>
+                    <select id="packEdition" style="width:100%; padding:0.6rem 1rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-size:0.9rem;">
+                        <option value="bedrock">Bedrock (.mcpack / .mcaddon)</option>
+                        <option value="java">Java (.zip in resourcepacks)</option>
+                        <option value="both">Both editions</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Minecraft version</label>
+                    <input type="text" id="packMinecraft" placeholder="1.26+" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="packDesc" rows="3" placeholder="See through stone and deepslate."></textarea>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn btn-tool" onclick="savePackMeta()">Save Details</button>
+                    <button class="quick-btn" onclick="loadPacks()"><span>&#128260;</span> Refresh</button>
+                </div>
+
+                <h4 style="margin-top:1.4rem; color:#fff; font-size:0.95rem;">Files</h4>
+                <p style="color:#666; font-size:0.8rem; margin:0.4rem 0 0.8rem;">Save the details above first, then upload. Pack files max 4MB, icons max 512KB.</p>
+                <div class="form-group">
+                    <label>Pack file (.mcpack / .mcaddon / .mcworld / .zip)</label>
+                    <input type="file" id="packFile" accept=".mcpack,.mcaddon,.mcworld,.zip">
+                </div>
+                <div class="form-group">
+                    <label>Icon (PNG or JPEG, optional)</label>
+                    <input type="file" id="packIcon" accept="image/png,image/jpeg">
+                </div>
+                <div class="quick-actions">
+                    <button class="btn btn-tool" onclick="uploadPackAsset('file')">Upload Pack File</button>
+                    <button class="quick-btn" onclick="uploadPackAsset('icon')"><span>&#128444;</span> Upload Icon</button>
+                </div>
+                <div id="packUploadStatus" style="color:#888; font-size:0.82rem; margin-top:0.7rem;"></div>
+
+                <h4 style="margin-top:1.4rem; color:#fff; font-size:0.95rem;">Published packs</h4>
+                <div id="packList" class="item-list" style="margin-top:0.5rem;"><div class="empty-state">Click Refresh to load.</div></div>
+            </div>
+        </div>
     </div>
 
     <!-- Toast -->
@@ -338,6 +426,140 @@
             toast.textContent = msg;
             toast.className = 'status-toast ' + type + ' show';
             setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        // --- Packs ---
+        function packVal(id) { return document.getElementById(id).value.trim(); }
+
+        function fmtPackSize(bytes) {
+            if (bytes == null) return '';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+        }
+
+        async function savePackMeta() {
+            const slug = packVal('packSlug').toLowerCase();
+            if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(slug)) {
+                return showToast('Slug must be lowercase letters, numbers and hyphens', 'error');
+            }
+            try {
+                const res = await fetch('/api/packs?action=meta', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        slug,
+                        name: packVal('packName'),
+                        version: packVal('packVersion'),
+                        edition: document.getElementById('packEdition').value,
+                        minecraft: packVal('packMinecraft'),
+                        description: packVal('packDesc')
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) return showToast(data.error || 'Save failed', 'error');
+                showToast('Pack details saved', 'success');
+                loadPacks();
+            } catch (e) {
+                showToast('Save failed: ' + e.message, 'error');
+            }
+        }
+
+        async function uploadPackAsset(kind) {
+            const slug = packVal('packSlug').toLowerCase();
+            if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(slug)) {
+                return showToast('Enter a valid slug first', 'error');
+            }
+            const input = document.getElementById(kind === 'icon' ? 'packIcon' : 'packFile');
+            const file = input.files && input.files[0];
+            if (!file) return showToast('Choose a file first', 'error');
+
+            const cap = kind === 'icon' ? 512 * 1024 : 4 * 1024 * 1024;
+            if (file.size > cap) {
+                return showToast(`That file is ${fmtPackSize(file.size)} — the limit is ${fmtPackSize(cap)}`, 'error');
+            }
+
+            const status = document.getElementById('packUploadStatus');
+            status.textContent = `Uploading ${file.name} (${fmtPackSize(file.size)})...`;
+            try {
+                const url = `/api/packs?action=upload&slug=${encodeURIComponent(slug)}&kind=${kind}` +
+                            `&filename=${encodeURIComponent(file.name)}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/octet-stream' },
+                    body: file
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    status.textContent = '';
+                    return showToast(data.error || 'Upload failed', 'error');
+                }
+                status.textContent = `Uploaded ${file.name}`;
+                input.value = '';
+                showToast('Upload complete', 'success');
+                loadPacks();
+            } catch (e) {
+                status.textContent = '';
+                showToast('Upload failed: ' + e.message, 'error');
+            }
+        }
+
+        async function deletePack(slug) {
+            if (!confirm(`Delete "${slug}" and its uploaded files? This cannot be undone.`)) return;
+            try {
+                const res = await fetch('/api/packs?slug=' + encodeURIComponent(slug), { method: 'DELETE' });
+                const data = await res.json();
+                if (!res.ok) return showToast(data.error || 'Delete failed', 'error');
+                showToast('Pack deleted', 'success');
+                loadPacks();
+            } catch (e) {
+                showToast('Delete failed: ' + e.message, 'error');
+            }
+        }
+
+        async function loadPacks() {
+            const list = document.getElementById('packList');
+            list.textContent = '';
+            let packs;
+            try {
+                const res = await fetch('/api/packs');
+                packs = await res.json();
+            } catch {
+                list.innerHTML = '<div class="empty-state">Could not load packs.</div>';
+                return;
+            }
+            if (!packs.length) {
+                list.innerHTML = '<div class="empty-state">No packs published yet.</div>';
+                return;
+            }
+            packs.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'item';
+
+                const info = document.createElement('div');
+                const title = document.createElement('div');
+                title.style.cssText = 'color:#fff; font-weight:600; font-size:0.9rem;';
+                title.textContent = p.name + (p.version ? ' v' + p.version : '');
+                const sub = document.createElement('div');
+                sub.style.cssText = 'color:#666; font-size:0.78rem; margin-top:0.2rem;';
+                const editionLabel = { bedrock: 'Bedrock', java: 'Java', both: 'Bedrock + Java' }[p.edition] || 'Bedrock';
+                const bits = ['/' + p.slug, editionLabel, (p.downloads || 0) + ' downloads'];
+                if (p.file) bits.push(p.file.filename + ' (' + fmtPackSize(p.file.size) + ')');
+                else bits.push('no file uploaded');
+                sub.textContent = bits.join('  ·  ');
+                info.appendChild(title);
+                info.appendChild(sub);
+
+                const del = document.createElement('button');
+                del.className = 'quick-btn';
+                del.style.cssText = 'background:rgba(231,76,60,0.15);border-color:rgba(231,76,60,0.3);color:#e74c3c;';
+                del.textContent = 'Delete';
+                del.onclick = () => deletePack(p.slug);
+
+                row.appendChild(info);
+                row.appendChild(del);
+                list.appendChild(row);
+            });
         }
 
         // Auth check
@@ -612,6 +834,60 @@
             } catch { showToast('Network error', 'error'); }
         }
 
+        // ==================== ORB SUPPORTERS ====================
+        async function loadOrbSupporters() {
+            try {
+                const res = await fetch('/api/orbs?action=supporters', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                const data = await res.json();
+                if (!res.ok) { showToast(data.error || 'Failed to load', 'error'); return; }
+                const list = document.getElementById('orbSupList');
+                if (!data.supporters || !data.supporters.length) {
+                    list.innerHTML = '<div class="empty-state"><span>&#127775;</span>No supporters yet</div>';
+                    return;
+                }
+                list.innerHTML = data.supporters.map(s => {
+                    const tierColors = { bronze: '#cd7f32', silver: '#c0c0c0', gold: '#ffd700' };
+                    const color = tierColors[s.tier] || '#cd7f32';
+                    return `<div class="item-row">
+                        <div class="item-info">
+                            <h4>${esc(s.userId)}</h4>
+                            <div class="item-meta">
+                                <span class="item-badge" style="background:${color};color:#1a1a2e;font-weight:700;">${esc((s.tier || 'bronze').toUpperCase())}</span>
+                                <span class="item-badge">since ${new Date(s.grantedAt).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-icon danger" onclick="revokeOrbDirect('${esc(s.userId)}')" title="Revoke">&#10060;</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch { showToast('Failed to load supporter list', 'error'); }
+        }
+        async function grantOrb() {
+            const userId = (document.getElementById('orbUid').value || '').trim();
+            const tier = document.getElementById('orbTier').value;
+            if (!/^\d+$/.test(userId)) { showToast('Enter a valid Roblox user ID', 'error'); return; }
+            try {
+                const res = await fetch('/api/orbs?action=grant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, tier }) });
+                const data = await res.json();
+                if (data.success) { showToast(`Granted ${tier} to ${userId}`, 'success'); document.getElementById('orbUid').value = ''; loadOrbSupporters(); }
+                else showToast(data.error || 'Grant failed', 'error');
+            } catch { showToast('Network error', 'error'); }
+        }
+        async function revokeOrb() {
+            const userId = (document.getElementById('orbUid').value || '').trim();
+            if (!userId) { showToast('Enter the user ID to revoke', 'error'); return; }
+            await revokeOrbDirect(userId);
+        }
+        async function revokeOrbDirect(userId) {
+            try {
+                const res = await fetch('/api/orbs?action=revoke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId }) });
+                const data = await res.json();
+                if (data.success) { showToast(`Revoked ${userId}`, 'success'); loadOrbSupporters(); }
+                else showToast(data.error || 'Revoke failed', 'error');
+            } catch { showToast('Network error', 'error'); }
+        }
+
         // ==================== TEMPLATE DOCS ====================
         const TEMPLATE_DOCS = [
             {
@@ -684,7 +960,7 @@
                 title: "Getting Started with Game-Hub Development",
                 category: "guide",
                 icon: "&#128640;",
-                content: `<h2>Welcome!</h2><p>This guide helps new developers get set up to contribute to Game-Hub games.</p><h2>Requirements</h2><ul><li><strong>Roblox Studio</strong> — Download from roblox.com</li><li><strong>Claude Code</strong> — AI coding assistant (<a href="/claude-setup.html">Setup Guide</a>)</li><li><strong>Roblox Studio MCP</strong> — Connects Claude to your Studio place</li></ul><h2>Project Structure</h2><ul><li><strong>ServerScriptService</strong> — Server-side code (game logic, data)</li><li><strong>ReplicatedStorage</strong> — Shared modules, RemoteEvents</li><li><strong>StarterPlayerScripts</strong> — Client-side code (UI, input)</li><li><strong>StarterGui</strong> — GUI screens</li></ul><h2>Development Workflow</h2><ol><li>Open the game in Roblox Studio</li><li>Start Claude Code in your project folder</li><li>Use skills like <code>/setup-datastore</code> to scaffold systems</li><li>Test in Studio (F5 to play)</li><li>Publish when ready</li></ol><h2>Code Standards</h2><ul><li>Use <strong>ModuleScripts</strong> for reusable code</li><li>Validate all client input on the server</li><li>Use <strong>RemoteEvents</strong> for client-server communication</li><li>Comment complex logic</li></ul>`
+                content: `<h2>Welcome!</h2><p>This guide helps new developers get set up to contribute to Game-Hub games.</p><h2>Requirements</h2><ul><li><strong>Roblox Studio</strong> — Download from roblox.com</li><li><strong>Claude Code</strong> — AI coding assistant (<a href="/claude-setup">Setup Guide</a>)</li><li><strong>Roblox Studio MCP</strong> — Connects Claude to your Studio place</li></ul><h2>Project Structure</h2><ul><li><strong>ServerScriptService</strong> — Server-side code (game logic, data)</li><li><strong>ReplicatedStorage</strong> — Shared modules, RemoteEvents</li><li><strong>StarterPlayerScripts</strong> — Client-side code (UI, input)</li><li><strong>StarterGui</strong> — GUI screens</li></ul><h2>Development Workflow</h2><ol><li>Open the game in Roblox Studio</li><li>Start Claude Code in your project folder</li><li>Use skills like <code>/setup-datastore</code> to scaffold systems</li><li>Test in Studio (F5 to play)</li><li>Publish when ready</li></ol><h2>Code Standards</h2><ul><li>Use <strong>ModuleScripts</strong> for reusable code</li><li>Validate all client input on the server</li><li>Use <strong>RemoteEvents</strong> for client-server communication</li><li>Comment complex logic</li></ul>`
             },
             {
                 title: "Changelog — Latest Updates",

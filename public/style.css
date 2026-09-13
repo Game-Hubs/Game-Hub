@@ -1813,6 +1813,84 @@ textarea.tool-input::-webkit-scrollbar-thumb {
 }
 .theme-toggle:hover { background: rgba(108,92,231,0.2); color: #fff; }
 
+/* === DISCORD NAV BUTTON === */
+.discord-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 0.7rem;
+    background: rgba(88,101,242,0.14);
+    border: 1px solid rgba(88,101,242,0.35);
+    color: #a5adfa;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+    transition: all 0.25s;
+}
+.discord-nav-btn:hover {
+    background: #5865F2;
+    border-color: #5865F2;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(88,101,242,0.45);
+}
+.discord-nav-btn svg {
+    display: block;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-1px);
+}
+.discord-nav-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding-left: 0.4rem;
+    height: 14px;
+    border-left: 1px solid rgba(255,255,255,0.18);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    line-height: 14px;
+}
+.discord-nav-count.live::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #43b581;
+    box-shadow: 0 0 0 0 rgba(67,181,129,0.7);
+    animation: discord-pulse 2s infinite;
+}
+@keyframes discord-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(67,181,129,0.6); }
+    70% { box-shadow: 0 0 0 6px rgba(67,181,129,0); }
+    100% { box-shadow: 0 0 0 0 rgba(67,181,129,0); }
+}
+[data-theme="light"] .discord-nav-btn {
+    background: rgba(88,101,242,0.08);
+    color: #4752c4;
+    border-color: rgba(88,101,242,0.3);
+}
+[data-theme="light"] .discord-nav-btn:hover {
+    background: #5865F2;
+    color: #fff;
+}
+[data-theme="light"] .discord-nav-count.live { border-left-color: rgba(0,0,0,0.15); }
+[data-theme="light"] .discord-nav-btn:hover .discord-nav-count.live { border-left-color: rgba(255,255,255,0.4); }
+.discord-footer-link { color: inherit; }
+.discord-footer-link:hover { color: #5865F2 !important; }
+@media (max-width: 900px) {
+    .discord-nav-btn { padding: 0.3rem 0.5rem; font-size: 0.72rem; }
+    .discord-nav-count { display: none !important; }
+}
+
 /* === LIGHT THEME === */
 [data-theme="light"] {
     background: #f5f5f7 !important;
