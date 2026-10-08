@@ -514,6 +514,25 @@
             }
         }
 
+        // Saving sends every field, so blanks would overwrite stored values.
+        // Load the pack into the form first, then edit what you need.
+        function editPack(p) {
+            document.getElementById('packSlug').value = p.slug || '';
+            document.getElementById('packName').value = p.name || '';
+            document.getElementById('packVersion').value = p.version || '';
+            document.getElementById('packEdition').value = p.edition || 'bedrock';
+            document.getElementById('packMinecraft').value = p.minecraft || '';
+            document.getElementById('packDesc').value = p.description || '';
+
+            const byKey = {};
+            (p.links || []).forEach(l => { byKey[l.key] = l.url; });
+            document.getElementById('packModrinth').value = byKey.modrinth || '';
+            document.getElementById('packCurseforge').value = byKey.curseforge || '';
+
+            document.getElementById('packSlug').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('Loaded "' + (p.name || p.slug) + '" into the form', 'success');
+        }
+
         async function deletePack(slug) {
             if (!confirm(`Delete "${slug}" and its uploaded files? This cannot be undone.`)) return;
             try {
@@ -560,14 +579,24 @@
                 info.appendChild(title);
                 info.appendChild(sub);
 
+                const btns = document.createElement('div');
+                btns.style.cssText = 'display:flex; gap:0.4rem;';
+
+                const edit = document.createElement('button');
+                edit.className = 'quick-btn';
+                edit.textContent = 'Edit';
+                edit.onclick = () => editPack(p);
+
                 const del = document.createElement('button');
                 del.className = 'quick-btn';
                 del.style.cssText = 'background:rgba(231,76,60,0.15);border-color:rgba(231,76,60,0.3);color:#e74c3c;';
                 del.textContent = 'Delete';
                 del.onclick = () => deletePack(p.slug);
 
+                btns.appendChild(edit);
+                btns.appendChild(del);
                 row.appendChild(info);
-                row.appendChild(del);
+                row.appendChild(btns);
                 list.appendChild(row);
             });
         }

@@ -42,7 +42,8 @@
 
         /* Split download button + source dropdown */
         .pack-dl-group { position: relative; display: inline-flex; }
-        .pack-dl-group .pack-download { border-radius: 8px 0 0 8px; }
+        /* Only square off the right side when a caret is actually attached. */
+        .pack-dl-group.has-menu .pack-download { border-radius: 8px 0 0 8px; }
         .pack-dl-toggle { padding: 0.55rem 0.7rem; border: none; border-left: 1px solid rgba(0,0,0,0.25); border-radius: 0 8px 8px 0; background: linear-gradient(135deg, #6c5ce7, #00cec9); color: #fff; cursor: pointer; font-size: 0.7rem; line-height: 1.2; transition: opacity 0.3s; }
         .pack-dl-toggle:hover { opacity: 0.85; }
         .pack-dl-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 210px; background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.35rem; z-index: 40; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
@@ -249,6 +250,7 @@
                 }
             };
 
+            group.classList.add('has-menu');
             group.appendChild(toggle);
             group.appendChild(menu);
             return group;
